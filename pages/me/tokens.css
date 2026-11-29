@@ -1,4 +1,4 @@
-/* Design tokens of the new personal page (src/me/). Four colorways from the
+/* Design tokens of the new personal page (pages/me/). Four colorways from the
    /tryout session; <html data-look="…"> picks one (default sumi). Components
    only ever use the semantic names below, never a hex value.
 

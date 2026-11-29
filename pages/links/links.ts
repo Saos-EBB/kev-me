@@ -2,8 +2,8 @@
 // portfolio. The screens in public/more-stuff/ are shots of the live pages. Public
 // page, so only what those pages show themselves goes in here.
 import "./links.css";
-import { LANG, pick } from "../i18n";
-import { UI } from "../i18n/ui";
+import { LANG, pick } from "../../src/i18n";
+import { UI } from "../../src/i18n/ui";
 
 const t = (de: string, en: string, ru: string, ja: string) => pick({ de, en, ru, ja });
 
