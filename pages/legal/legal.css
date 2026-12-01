@@ -1,0 +1,16 @@
+/* Impressum / Datenschutz: the /me header and footer (base.css), always
+   visible and still; plain readable text, no effects. */
+.legal-page .me-bar--top { grid-template-columns: auto auto; justify-content: space-between; }
+.legal-page .me-bar { opacity: 1; translate: 0 0; pointer-events: auto; backdrop-filter: none; background: var(--bg); }
+.legal-page { padding-top: calc(var(--bar-h) + var(--s5)); }
+.legal { max-width: 46rem; margin: 0 auto; padding: 0 var(--gutter) var(--s6); }
+.legal-title { font: 400 var(--fs-h2)/1.1 var(--font-display); margin: 0 0 var(--s4); overflow-wrap: anywhere; }
+.legal h2 { font: 700 1.15rem/1.3 var(--font-body); margin: var(--s5) 0 var(--s2); color: var(--accent); }
+.legal p { margin: 0 0 var(--s3); }
+.legal-note { color: var(--text-soft); }
+.legal a { color: var(--accent); }
+.nosale { margin: 0 0 var(--s4); }
+.nosale-arrow { display: none; }
+.nosale-box { border-left: 3px solid var(--accent); padding: var(--s2) var(--s3); background: color-mix(in srgb, var(--text) 6%, transparent); }
+.nosale-box p { margin: var(--s1) 0 0; }
+.legal-consents:empty { display: none; }

@@ -3,8 +3,6 @@
 // saying so (UI.legalNote). Statute names, the authority and its address
 // stay in their original German form in every language, so they remain
 // unambiguous.
-import { live } from "../i18n";
-
 export interface LegalText {
   title: string;
   html: string;
@@ -18,7 +16,10 @@ const DSB = `<a href="https://www.dsb.gv.at" target="_blank" rel="noopener noref
 const joinCjk = (html: string) =>
   html.replace(/([^\x00-\x7F])\s*\n\s*(?=[^\x00-\x7F])/g, "$1");
 
-export const IMPRESSUM: LegalText = live<LegalText>({
+export type LegalLang = "de" | "en" | "ru" | "ja";
+export type LegalTexts = Record<LegalLang, LegalText>;
+
+export const IMPRESSUM: LegalTexts = {
   de: {
     title: "Impressum",
     html: `
@@ -173,9 +174,9 @@ export const IMPRESSUM: LegalText = live<LegalText>({
       </p>
     `),
   },
-});
+};
 
-export const DATENSCHUTZ: LegalText = live<LegalText>({
+export const DATENSCHUTZ: LegalTexts = {
   de: {
     title: "Datenschutzerklärung",
     html: `
@@ -718,4 +719,4 @@ export const DATENSCHUTZ: LegalText = live<LegalText>({
       </p>
     `),
   },
-});
+};
