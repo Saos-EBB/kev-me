@@ -4,7 +4,7 @@ import { execSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { buildTree, listHtml, sanitize } from "./pages/me/journey-tree/data.ts";
-import { DATENSCHUTZ, IMPRESSUM } from "./src/legal/legal-content.ts";
+import { kevMeTexts } from "./src/legal/kev-me-legal.ts";
 import { fillHoloHtml } from "./pages/me/holo-markup.ts";
 
 const root = (path: string) => fileURLToPath(new URL(path, import.meta.url));
@@ -179,7 +179,7 @@ export default defineConfig({
       },
     },
     // /impressum and /datenschutz: the texts of src/legal/legal-content.ts (DE
-    // and EN) written into the HTML where <!-- legal-content --> stands, so
+    // and EN; what kev-me shows of them: src/legal/kev-me-legal.ts) written into the HTML where <!-- legal-content --> stands, so
     // they read without JS (pages/legal/legal.ts shows the chosen language).
     {
       name: "legal-markup",
@@ -188,9 +188,8 @@ export default defineConfig({
         handler(html, ctx) {
           const doc = /data-doc="(IMPRESSUM|DATENSCHUTZ)"/.exec(html)?.[1];
           if (!doc || !ctx.filename.replace(/\\/g, "/").includes("pages/legal/")) return html;
-          const texts = doc === "IMPRESSUM" ? IMPRESSUM : DATENSCHUTZ;
           const note = '<p class="legal-note">Translated from German. In case of discrepancies, the German version prevails.</p>';
-          const block = (lang: "de" | "en") => `<div lang="${lang}" data-legal="${lang}"${lang === "de" ? "" : " hidden"}>${texts[lang].html}${lang === "en" ? note : ""}</div>`;
+          const block = (lang: "de" | "en") => `<div lang="${lang}" data-legal="${lang}"${lang === "de" ? "" : " hidden"}>${kevMeTexts(doc as "IMPRESSUM" | "DATENSCHUTZ", lang)}${lang === "en" ? note : ""}</div>`;
           return html.replace("<!-- legal-content -->", () => block("de") + block("en"));
         },
       },
