@@ -9,33 +9,8 @@
   "redirects": [
     {
       "source": "/",
-      "destination": "/adhdActivated",
+      "destination": "/me",
       "permanent": false
-    },
-    {
-      "source": "/agressiveIntro",
-      "destination": "/adhdActivated",
-      "permanent": true
-    },
-    {
-      "source": "/graph/:id(yourbrand|tschobbo|kevdev)",
-      "destination": "/lessAdhd#eng/:id",
-      "permanent": true
-    },
-    {
-      "source": "/graph/:id(yourbrand|tschobbo|kevdev).html",
-      "destination": "/lessAdhd#eng/:id",
-      "permanent": true
-    }
-  ],
-  "rewrites": [
-    {
-      "source": "/adhdActivated/:path*",
-      "destination": "/adhdActivated"
-    },
-    {
-      "source": "/adhdLab/:path*",
-      "destination": "/adhdLab"
     }
   ]
 }
