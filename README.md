@@ -59,7 +59,7 @@ Der `git log` zeigt den Weg: `/me` entstand Ende November 2026 im kev.dev-Monore
 - `journey-tree`: virtuelles Modul plus Baum als verschachtelte Liste im HTML.
 - `me-font-faces`: wirft alle `@font-face`-Blöcke von Dela Gothic One und Noto Sans JP heraus, deren `unicode-range` kein Zeichen aus den eigenen Quellen trifft (spart ~200 KB render-blockierendes CSS).
 - `git-log`: die letzten 10 Commits dieses Repos, zur Build-Zeit gelesen, im Kontaktbereich.
-- `legal-markup`: Impressum/Datenschutz aus `src/legal/legal-content.ts` in beiden Sprachen ins HTML.
+- `legal-markup`: Impressum und Datenschutz aus `src/legal/kev-me-legal.ts` in beiden Sprachen ins HTML (das Impressum aus `legal-content.ts`).
 - `assetsInlineLimit`: Schriften nie als Base64 ins CSS.
 
 **Medienschutz** (`pages/me/protect.ts`): kein Kontextmenü, kein Drag, kein Long-Press auf Bildern. Laut Kommentar nur eine Hürde, kein Schutz.
@@ -82,7 +82,7 @@ Cons:
 - Keine Tests, kein Smoke-Check, keine CI. `npm run build` (Typecheck + Build) ist die einzige Prüfung.
 - Keine Security-Header oder CSP in `vercel.json`. Die Inline-Skripte im `<head>` müssten dafür per Hash erlaubt oder ausgelagert werden.
 - Viel Handarbeit: eigener Graph-Renderer, eigenes Baum-Layout, eigene i18n, acht Vite-Plugins. Mehr Code zu pflegen als mit einer Bibliothek.
-- Zwei i18n-Varianten: `/links` nutzt noch die ältere Reload-Variante aus `src/i18n/` (vier Sprachen, eigener 62-KB-Chunk), die beim Laden auch den Sprach-Key der YourBrand-App in `localStorage` schreibt.
+- Zwei i18n-Varianten: `/links` nutzt noch die ältere Reload-Variante aus `src/i18n/` (vier Sprachen, eigener 62-KB-Chunk).
 - Fragile Stellen im Build: die Font-Preloads finden Dateien per Regex auf gehashte Namen, und `me-font-faces` scannt `data/graphs/` nicht (ein Kanji dort fiele still auf eine Ersatzschrift). `dist/` ist 24 MB groß, davon ~11 MB Schrift-Subsets, von denen eine Seite nur wenige lädt.
 
 ## Lokal starten
