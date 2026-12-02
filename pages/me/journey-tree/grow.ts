@@ -24,8 +24,8 @@
 //       growTiming() again, over the new nodes and their parents only and
 //       squeezed into DRAW_SPAN, so a new branch grows row by row (desktop:
 //       depth; mobile: top to bottom); a new node under a new parent waits
-//       for that parent's pop. The whole click is done in about a second
-//       (~1.0-1.2 s for +, ~1.0 s for a node's commits).
+//       for that parent's pop. The whole click is done in about 2 seconds
+//       (~1.9-2.1 s for +, ~1.9 s for a node's commits).
 //       A re-routed edge (both ends were there but moved by different
 //       amounts; on desktop +/- re-centres the tree, so that's most of them)
 //       can't glide as one piece: drawn as it is now it would hang between
@@ -76,16 +76,16 @@ const DUR = 340; // ms, the glide of every +/- and stufe-3 switch
 const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 /** the draw-in starts this far into the glide (ms): the ease-out has the nodes ~97 % there */
 const DRAW_AT = DUR * 0.75;
-/** the draw-in's wave, first new row to last new row (s); + the last pop ≈ 1 s per click */
-const DRAW_SPAN = 0.45;
+/** the draw-in's wave, first new row to last new row (s); + the last pop ≈ 1.9 s per click */
+const DRAW_SPAN = 1.2;
 /** a re-routed edge redraws in this long (ms) */
-const REDRAW = 200;
+const REDRAW = 400;
 /** the pop, as in journey-tree.css's first growth */
 const POP = { duration: 300, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" };
 /** CSS `d` can be animated (Chrome, Firefox; not Safari): re-routed edges bend instead of redrawing */
 const MORPH = typeof CSS !== "undefined" && CSS.supports("d", 'path("M0 0")');
-/** first sight: the last node starts popping after this many seconds (top to bottom); +0.3 s pop ≈ 1.3 s in all */
-const SPAN = 1.0;
+/** first sight: the last node starts popping after this many seconds (top to bottom); +0.3 s pop ≈ 1.9 s in all */
+const SPAN = 1.6;
 
 /** Measures an SVG that is in the document. */
 export function frameOf(svg: SVGSVGElement, pos: Map<string, Pos>): Frame {
@@ -126,8 +126,8 @@ export function growTiming(ys: number[], span = SPAN) {
   return {
     /** a node pops when the wave reaches its row */
     node: (y: number) => at(y),
-    /** an edge grows from its parent's row to its child's (at least 0.12 s) */
-    edge: (fromY: number, toY: number) => ({ delay: at(fromY), len: Math.max(0.12, at(toY) - at(fromY)) }),
+    /** an edge grows from its parent's row to its child's (at least 0.18 s) */
+    edge: (fromY: number, toY: number) => ({ delay: at(fromY), len: Math.max(0.18, at(toY) - at(fromY)) }),
   };
 }
 
