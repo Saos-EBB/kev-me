@@ -24,9 +24,9 @@ export const LANGS: { code: Lang; label: string; native: string; ai?: true }[] =
 ];
 
 const STORE_KEY = "kev-lang";
-// The YourBrand sales page (yourbrand/, from b2b-cv) keeps its own language
-// in this zustand-persisted key — written too, so it opens in the same one.
-const B2B_STORE_KEY = "xxx-language";
+// (In kev.dev this also seeded the YourBrand app's own language key,
+// "xxx-language", for its iframe. That app isn't on this origin any more,
+// so nothing is written for it: only the visitor's own choice is stored.)
 
 // The visitor's own choice wins. Without one (first visit), the browser's
 // language list decides: the first entry we support, by its primary tag
@@ -55,20 +55,12 @@ function isLang(code: string): code is Lang {
 export let LANG: Lang = readLang();
 export const LANG_AI = LANGS.some((l) => l.code === LANG && l.ai);
 
-// The YourBrand page (iframe) keeps its own language store — always start
-// it in the portfolio's language, so the two never disagree.
-try {
-  localStorage.setItem(B2B_STORE_KEY, JSON.stringify({ state: { uiLang: LANG }, version: 0 }));
-} catch {
-  // storage blocked
-}
-
 document.documentElement.lang = LANG;
 
 export function setLang(lang: Lang) {
   if (lang === LANG) return;
   try {
-    localStorage.setItem(STORE_KEY, lang); // the YourBrand store follows on load
+    localStorage.setItem(STORE_KEY, lang);
   } catch {
     // storage blocked — the reload below then just stays German
   }
@@ -84,7 +76,6 @@ export async function switchLang(lang: Lang) {
   LANG = lang;
   try {
     localStorage.setItem(STORE_KEY, lang);
-    localStorage.setItem(B2B_STORE_KEY, JSON.stringify({ state: { uiLang: lang }, version: 0 }));
   } catch {
     // storage blocked — only for this visit then
   }
