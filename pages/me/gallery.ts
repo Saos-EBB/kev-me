@@ -43,9 +43,8 @@ function mountGallery(gal: HTMLElement) {
     return best;
   };
 
-  const update = () => {
+  const update = (i = current()) => {
     const n = slides().length;
-    const i = current();
     if (count) count.textContent = `${i + 1} / ${n}`;
     if (prev) prev.disabled = i <= 0;
     if (next) next.disabled = i >= n - 1;
@@ -121,5 +120,12 @@ function mountGallery(gal: HTMLElement) {
   gal.querySelector<HTMLElement>(".gal-tabs")?.removeAttribute("hidden");
   nav?.removeAttribute("hidden");
   gal.classList.add("has-js");
-  update();
+  // the counter starts at the first screen without measuring (that would force
+  // a layout of the page while it's being built); the real position is read
+  // once the gallery comes near the screen, when its layout is there anyway
+  update(0);
+  const io = new IntersectionObserver((es) => {
+    if (es.some((e) => e.isIntersecting)) { io.disconnect(); update(); }
+  }, { rootMargin: "200px" });
+  io.observe(gal);
 }
