@@ -30,6 +30,7 @@
 import "./graph.css";
 import { tHtml, type Key } from "./i18n";
 import { reveal } from "./reveal";
+import { POP, TREE } from "./tempo";
 
 /** A marker in front of a detail line, e.g. "tested under load" or "unique index". */
 export type GraphMark = {
@@ -203,28 +204,30 @@ function badgeHtml(spec: GraphSpec, n: GraphNode, unitVisible: boolean) {
 
 // --- drawing in (graph.css "draws in once") ----------------------------------
 
-/** a node's pop: graph.css runs it 0.3 s from its --g-in */
-const POP = 0.3;
+/** within a row, left to right by this hair (s) */
+const ROW_HAIR = 0.1;
+/** the tree's button starts this long after its branch (s, graph.css) */
+const BTN_AFTER = 0.08;
 
 /**
- * First-sight timing, seconds. Desktop: a wave top to bottom by row (bigger
- * graphs get a little longer, 0.7–1.4 s plus the pop), within a row left to
- * right by a hair; an edge grows from its source (just after that popped) to
- * its target, arriving when the target pops. Tree (< 700 px): one node after
- * the other in reading order (--t-in), 0.8–1.5 s in all, the trunk drawn
- * down in the same time (--t-span).
+ * First-sight timing, seconds; every graph takes the page's TREE in all
+ * (tempo.ts), the last pop included. Desktop: a wave top to bottom by row,
+ * within a row left to right by a hair; an edge grows from its source (just
+ * after that popped) to its target, arriving when the target pops. Tree
+ * (< 700 px): one node after the other in reading order (--t-in), the trunk
+ * drawn down in the same time (--t-span).
  */
 function growTimes(places: Map<string, Place>, rows: number, order: string[]) {
-  const span = Math.min(1.4, Math.max(0.7, 0.22 * (rows - 1)));
+  const span = TREE - POP - ROW_HAIR;
   const node = (id: string) => {
     const p = places.get(id)!;
-    return (rows > 1 ? (p.row / (rows - 1)) * span : 0) + (p.x / 100) * 0.1;
+    return (rows > 1 ? (p.row / (rows - 1)) * span : 0) + (p.x / 100) * ROW_HAIR;
   };
   const edge = (from: string, to: string) => {
-    const start = node(from) + 0.08;
+    const start = node(from) + BTN_AFTER;
     return { delay: start, len: Math.max(0.12, node(to) - start) };
   };
-  const treeSpan = Math.min(1.5, Math.max(0.8, 0.05 * order.length));
+  const treeSpan = TREE - POP - BTN_AFTER;
   const at = new Map(order.map((id, i) => [id, order.length > 1 ? (i / (order.length - 1)) * treeSpan : 0]));
   return { node, edge, tree: (id: string) => at.get(id)!, treeSpan };
 }

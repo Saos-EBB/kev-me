@@ -4,6 +4,7 @@
 // header links to); the modules below only add behaviour and fill in what
 // is generated.
 import { calm } from "./motion"; // first: sets html.force-motion before anything checks it
+import "./tempo"; // the page's one tempo as CSS custom properties (--t-*, --ease*)
 import { lite } from "./lite";
 import "./base.css";
 import { initLookSwitch } from "./look";

@@ -25,7 +25,7 @@
    The scenes' panels and the why sentences come in through reveal.ts like the
    project panels (.is-in once reached), as CSS transitions. */
 :root.lite.reveal-on .scenes .panel, :root.lite.reveal-on .why-line {
-  transition: opacity 0.45s ease-out, translate 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.25), rotate 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.25), scale 0.6s ease-out;
+  transition: opacity var(--t-enter) var(--ease), translate var(--t-enter) cubic-bezier(0.2, 0.8, 0.3, 1.25), rotate var(--t-enter) cubic-bezier(0.2, 0.8, 0.3, 1.25), scale var(--t-enter) var(--ease); /* tempo.ts */
 }
 :root.lite.reveal-on .scenes .panel:not(.is-in) { opacity: 0; translate: 0 80px; rotate: -3deg; }
 :root.lite.reveal-on .scenes .panel:nth-child(even):not(.is-in) { rotate: 3deg; }

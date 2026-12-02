@@ -123,7 +123,8 @@ button.graph-btn:hover { box-shadow: 3px 3px 0 var(--accent); }
    under html.reveal-on before that, so with `calm` (and without JS) nothing
    is hidden. Transitions, not animations: once run nothing is left running,
    and a later X-ray off/on finds the graph drawn. Scale and opacity, plus a
-   clip window per edge (graph.ts edgeClip(): why not stroke-dashoffset). */
+   clip window per edge (graph.ts edgeClip(): why not stroke-dashoffset).
+   Pop, fade and ease are the page's tempo (tempo.ts: --t-pop, --t-fade, --ease*). */
 
 @media (min-width: 700px) {
   /* edges grow from source to target: the clip window opens down to the target's row */
@@ -133,9 +134,9 @@ button.graph-btn:hover { box-shadow: 3px 3px 0 var(--accent); }
   }
   /* nodes pop as their edges arrive */
   .reveal-on .graph .graph-btn {
-    transition: scale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) var(--g-in, 0s), opacity 0.12s linear var(--g-in, 0s);
+    transition: scale var(--t-pop) var(--ease-pop) var(--g-in, 0s), opacity 0.12s linear var(--g-in, 0s);
   }
-  .reveal-on .graph .graph-legend { transition: opacity 0.3s ease-out var(--g-end, 0s); }
+  .reveal-on .graph .graph-legend { transition: opacity var(--t-fade) var(--ease) var(--g-end, 0s); }
   .reveal-on .graph:not(.is-in) .graph-edge { clip-path: inset(var(--c0t, 0%) 0 var(--c0b, 0%) 0) view-box; }
   .reveal-on .graph:not(.is-in) .graph-btn { scale: 0.2; opacity: 0; }
 }
@@ -147,10 +148,10 @@ button.graph-btn:hover { box-shadow: 3px 3px 0 var(--accent); }
   .reveal-on .graph .graph-node::before { transition: scale 0.16s ease-out var(--t-in, 0s); }
   .reveal-on .graph .graph-btn {
     transform-origin: left center;
-    transition: scale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) calc(var(--t-in, 0s) + 0.08s), opacity 0.12s linear calc(var(--t-in, 0s) + 0.08s);
+    transition: scale var(--t-pop) var(--ease-pop) calc(var(--t-in, 0s) + 0.08s), opacity 0.12s linear calc(var(--t-in, 0s) + 0.08s);
   }
-  .reveal-on .graph .graph-to { transition: opacity 0.3s ease-out calc(var(--t-in, 0s) + 0.16s); }
-  .reveal-on .graph .graph-legend { transition: opacity 0.3s ease-out var(--t-span, 0s); }
+  .reveal-on .graph .graph-to { transition: opacity var(--t-fade) var(--ease) calc(var(--t-in, 0s) + 0.16s); }
+  .reveal-on .graph .graph-legend { transition: opacity var(--t-fade) var(--ease) var(--t-span, 0s); }
   .reveal-on .graph:not(.is-in) .graph-nodes::before { scale: 1 0; }
   .reveal-on .graph:not(.is-in) .graph-node::before { scale: 0 1; }
   .reveal-on .graph:not(.is-in) .graph-btn { scale: 0.6; opacity: 0; }
