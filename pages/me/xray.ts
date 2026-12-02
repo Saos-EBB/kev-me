@@ -10,7 +10,7 @@
 // - The panel in the middle of the screen stays where it is: measured before
 //   and after, the scroll makes up the difference.
 // - The choice is kept in localStorage (when allowed).
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { relayout } from "./scroll";
 import { tHtml } from "./i18n";
 
 const KEY = "kev-me-xray";
@@ -79,6 +79,6 @@ export function initXray(section: HTMLElement, onSwitch?: (on: boolean) => void)
     store(on);
     // the diagrams' scroll timelines (projects.ts) and everything below
     // moved: measure again, after the switch has been painted
-    requestAnimationFrame(() => setTimeout(() => ScrollTrigger.refresh(), 0));
+    requestAnimationFrame(() => setTimeout(relayout, 0));
   });
 }

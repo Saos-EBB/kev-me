@@ -1,15 +1,14 @@
 // Section 1: me, bold. Name, role and CV on one side (markup in index.html);
 // on the other the kanji 我 ("I") as a big extruded hologram, pure CSS 3D
 // (holo.css). It leans gently toward the pointer; scrolling turns it away.
+// The motion is `heroFx`, started with fx.ts (desktop); under LITE the scroll
+// turn is a CSS scroll-driven animation (lite.css) and there's no lean.
 import "./hero.css";
-import gsap from "gsap";
-import { calm } from "./motion";
+import type { Gsap } from "./fx";
 
 const CV = (look: string) => `/cv/lebenslauf-kevin-schaberl-${look === "paper" ? "light" : "dark"}.pdf`;
 
 export function mountHero(root: HTMLElement) {
-  const hero = root.querySelector<HTMLElement>(".hero")!;
-
   // the CV links (here and in the contact section) match the colorway
   // (light PDF on paper, dark PDF on the dark looks)
   const cvs = root.querySelectorAll<HTMLAnchorElement>(".hero-cv");
@@ -19,8 +18,11 @@ export function mountHero(root: HTMLElement) {
     attributes: true,
     attributeFilter: ["data-look"],
   });
+}
 
-  if (calm) return;
+/** The hero's motion (main.ts starts it with the GSAP of fx.ts; never under `calm` or LITE). */
+export function heroFx(root: HTMLElement, gsap: Gsap) {
+  const hero = root.querySelector<HTMLElement>(".hero")!;
   // lean toward the pointer, slow and eased (only with a real pointer)
   if (matchMedia("(hover: hover)").matches) {
     const look = hero.querySelector(".holo-look")!;

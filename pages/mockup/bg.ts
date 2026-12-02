@@ -5,6 +5,7 @@
 // Colors come from the look's tokens, so it follows the colorway switch.
 import "./bg.css";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { calm } from "../me/motion";
 
 const W = 1600; // one tile; layers are two tiles wide and loop by -50%
@@ -136,6 +137,7 @@ export function mountBackground() {
   document.body.prepend(bg);
 
   if (calm) return;
+  gsap.registerPlugin(ScrollTrigger); // its own: /me registers it only in fx.ts, later
   // scroll: the sun sets, clouds drift up, the sea rises towards the end
   const st = { trigger: document.documentElement, start: "top top", end: "bottom bottom", scrub: 1 };
   gsap.to(bg.querySelector(".bg-sun"), { yPercent: 30, ease: "none", scrollTrigger: st });
