@@ -1,23 +1,24 @@
 
 /* the manga page (scenes.ts): one composition, panels placed in page units
-   (percentages), cut along polygons. The ink border follows the cut: a
-   drop-shadow outline on the panel around its clipped inner layer. */
+   (percentages), cut along polygons. The ink border follows the cut: an SVG polygon
+   behind the clipped inner layer (no filter: see lineHtml in scenes.ts). */
 .scenes { overflow-x: clip; } /* panels bleed past the page edge */
 .scenes-page { position: relative; aspect-ratio: var(--page-ar); }
-.panel { position: absolute; margin: 0; --ink: 3px; filter:
-  drop-shadow(var(--ink) 0 0 var(--on-surface)) drop-shadow(calc(-1 * var(--ink)) 0 0 var(--on-surface))
-  drop-shadow(0 var(--ink) 0 var(--on-surface)) drop-shadow(0 calc(-1 * var(--ink)) 0 var(--on-surface)); }
+/* the ink line, and for the inset a paper margin + hard accent shadow: SVG
+   polygons along the cut, behind the picture (scenes.ts lineHtml), no filter */
+.panel { position: absolute; margin: 0; --ink: 3px; --paper: 6px; }
 .panel-in {
   position: absolute; inset: 0; overflow: hidden; background: var(--surface);
   clip-path: var(--cut); container-type: size;
 }
-/* the inset lies over the others: tilted, a paper margin around its ink line, a hard shadow */
-.panel-inset { z-index: 1; rotate: 1.6deg; filter:
-  drop-shadow(var(--ink) 0 0 var(--on-surface)) drop-shadow(calc(-1 * var(--ink)) 0 0 var(--on-surface))
-  drop-shadow(0 var(--ink) 0 var(--on-surface)) drop-shadow(0 calc(-1 * var(--ink)) 0 var(--on-surface))
-  drop-shadow(6px 0 0 var(--surface)) drop-shadow(-6px 0 0 var(--surface))
-  drop-shadow(0 6px 0 var(--surface)) drop-shadow(0 -6px 0 var(--surface))
-  drop-shadow(10px 10px 0 var(--accent)); }
+.panel-line { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+.panel-line polygon { stroke-linejoin: miter; }
+.panel-line--ink polygon { fill: var(--on-surface); stroke: var(--on-surface); stroke-width: calc(2 * var(--ink)); }
+.panel-line--paper polygon { fill: var(--surface); stroke: var(--surface); stroke-width: calc(2 * (var(--ink) + var(--paper))); }
+.panel-line--shadow { translate: 10px 10px; }
+.panel-line--shadow polygon { fill: var(--accent); stroke: var(--accent); stroke-width: calc(2 * (var(--ink) + var(--paper))); }
+/* the inset lies over the others, tilted */
+.panel-inset { z-index: 1; rotate: 1.6deg; }
 /* captions as narration boxes */
 .panel figcaption {
   position: absolute; max-width: 70%; z-index: 1;
@@ -83,6 +84,13 @@
   .panel { position: relative; inset: auto !important; width: auto !important; height: auto !important; aspect-ratio: var(--ar); }
   .panel-inset { rotate: none; }
   .panel-in { clip-path: none; }
+  /* plain rectangles: the line, the inset's paper margin + accent shadow are box-shadows */
+  .panel-line { display: none; }
+  .panel { box-shadow: 0 0 0 var(--ink) var(--on-surface); }
+  .panel-inset {
+    box-shadow: 0 0 0 var(--ink) var(--on-surface), 0 0 0 calc(var(--ink) + var(--paper)) var(--surface),
+      10px 10px 0 calc(var(--ink) + var(--paper)) var(--accent);
+  }
   .panel figcaption { left: 0 !important; top: auto !important; bottom: 0; }
   .wm { right: 12px !important; top: 12px; bottom: auto !important; } /* the caption has the bottom */
   .wm-low { top: auto; bottom: 12px !important; }
