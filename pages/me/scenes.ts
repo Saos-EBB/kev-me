@@ -162,6 +162,16 @@ const clipHtml = (c: Clip) => `
 const stampHtml = (style: string, low?: boolean) => `<div class="wm${low ? " wm-low" : ""}" style="${style}" aria-hidden="true"><span class="wm-seal" lang="ja">我</span><span class="wm-name">© Kevin Schaberl</span></div>`;
 const STAMP_IN = 30; // page units from the panel's edge
 
+// The ink line around a panel (and the inset's paper margin + accent shadow),
+// drawn once as SVG polygons behind the cut picture. It used to be a stack of
+// drop-shadow filters on the panel, which the browser redraws whenever
+// anything inside changes (every frame of a looping clip, every scroll step
+// of the entrance): scrolling past the clips got heavy.
+const lineSvg = (cls: string, pts: string) =>
+  `<svg class="panel-line ${cls}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polygon points="${pts}" vector-effect="non-scaling-stroke"/></svg>`;
+const lineHtml = (pts: string, inset?: boolean) =>
+  (inset ? lineSvg("panel-line--shadow", pts) + lineSvg("panel-line--paper", pts) : "") + lineSvg("panel-line--ink", pts);
+
 const pct = (v: number, of: number) => `${+((v / of) * 100).toFixed(3)}%`;
 
 function panelHtml(p: Panel) {
@@ -169,11 +179,14 @@ function panelHtml(p: Panel) {
   const media = p.clip ?? p.drawn!;
   const place = `left:${pct(x, PAGE_W)};top:${pct(y, PAGE_H)};width:${pct(w, PAGE_W)};height:${pct(h, PAGE_H)}`;
   const cut = p.cut.map(([px, py]) => `${pct(px - x, w)} ${pct(py - y, h)}`).join(",");
+  // the same outline in 0..100 units for the drawn ink line (lineHtml)
+  const pts = p.cut.map(([px, py]) => `${+(((px - x) / w) * 100).toFixed(3)},${+(((py - y) / h) * 100).toFixed(3)}`).join(" ");
   const cap = `left:${pct(p.cap[0] - x, w)};top:${pct(p.cap[1] - y, h)}`;
   const [fx, fy] = p.focus ?? [0.5, 0.5];
   const [sx, sy] = p.stamp ?? [Math.min(x + w, PAGE_W) - STAMP_IN, y + h - STAMP_IN];
   const stamp = stampHtml(`right:${pct(x + w - sx, w)};bottom:${pct(y + h - sy, h)}`, p.stampLow);
   return `<figure class="panel${p.inset ? " panel-inset" : ""}" style="${place};--ar:${media.w}/${media.h}">
+    ${lineHtml(pts, p.inset)}
     <div class="panel-in" style="--cut:polygon(${cut});--fx:${fx};--fy:${fy}">${p.clip ? clipHtml(p.clip) : drawnHtml(p.drawn!)}${stamp}</div>
     <figcaption style="${cap}"><span data-i18n="${p.caption}">${tHtml(p.caption)}</span>${provMark(media.prov) && ` ${provMark(media.prov)}`}</figcaption>
   </figure>`;
