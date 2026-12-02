@@ -118,6 +118,14 @@
 /* xray.ts keeps the panel in the middle in place itself; the browser's
    scroll anchoring would add its own correction on top */
 .projects.has-xray { overflow-anchor: none; }
+/* switching on shows every panel's X-ray layer at once (graphs, charts,
+   tables); laying all of them out inside the click took ~160 ms of style +
+   layout on a throttled phone (INP). So the layers of panels below the
+   screen wait (xray.ts: .xr-later): skipped until they come near, and
+   rendered one by one in idle time right after. Never above the screen:
+   an estimated height there would make the page jump when scrolling up.
+   Paint containment comes with it; the clip margin keeps the 3px shadows. */
+.projects.has-xray .proj-xray.xr-later { content-visibility: auto; contain-intrinsic-size: auto 900px; overflow-clip-margin: 8px; }
 .proj-manga, .proj-xray { display: flex; flex-direction: column; min-width: 0; }
 .proj-xray { gap: var(--s3); padding-top: var(--s4); border-top: 3px dashed var(--on-surface); }
 .proj-xray > :is(h4, h5) { margin-bottom: 0; }

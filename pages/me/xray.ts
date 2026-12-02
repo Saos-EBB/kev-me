@@ -6,7 +6,9 @@
 // - Without JS there's no button and nothing is hidden: both layers show,
 //   one under the other (the hiding needs .has-xray, set here).
 // - Switching only flips one class on the section (.is-xray), so the cost is
-//   one layout of the section, not a re-render of the panels (INP).
+//   one layout of the section, not a re-render of the panels (INP). Even
+//   that only for the panels above and on the screen: the layers below it
+//   wait (.xr-later, sections.css) and are laid out one by one in idle time.
 // - The panel in the middle of the screen stays where it is: measured before
 //   and after, the scroll makes up the difference.
 // - The choice is kept in localStorage (when allowed).
@@ -42,6 +44,32 @@ function layoutTop(el: HTMLElement) {
   return y;
 }
 
+const idle: (cb: () => void) => void = "requestIdleCallback" in window
+  ? (cb) => requestIdleCallback(cb, { timeout: 500 })
+  : (cb) => setTimeout(cb, 50);
+
+/**
+ * Before switching on: the layers of panels that start below the screen
+ * wait (no layout in the click); afterwards they're let go one per idle
+ * slot, top to bottom, so they're all laid out long before you scroll up
+ * past them. Reads only boxes the page has already laid out.
+ */
+function deferBelow(section: HTMLElement) {
+  const later: HTMLElement[] = [];
+  section.querySelectorAll<HTMLElement>(".proj-xray").forEach((layer) => {
+    const panel = layer.parentElement!;
+    const below = panel.getBoundingClientRect().top > innerHeight;
+    layer.classList.toggle("xr-later", below);
+    if (below) later.push(layer);
+  });
+  const next = () => {
+    if (!section.classList.contains("is-xray")) return;
+    later.shift()?.classList.remove("xr-later");
+    if (later.length) idle(next);
+  };
+  if (later.length) requestAnimationFrame(() => idle(next));
+}
+
 /** `onSwitch`: told the state at start and after every switch (projects.ts loads the graphs on the first "on"). */
 export function initXray(section: HTMLElement, onSwitch?: (on: boolean) => void) {
   section.classList.add("has-xray");
@@ -57,6 +85,8 @@ export function initXray(section: HTMLElement, onSwitch?: (on: boolean) => void)
   const button = bar.querySelector("button")!;
 
   const apply = (on: boolean) => {
+    if (on) deferBelow(section);
+    else section.querySelectorAll(".xr-later").forEach((l) => l.classList.remove("xr-later"));
     section.classList.toggle("is-xray", on);
     button.setAttribute("aria-pressed", String(on));
     onSwitch?.(on);
