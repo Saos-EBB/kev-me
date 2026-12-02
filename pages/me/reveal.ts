@@ -1,12 +1,13 @@
 // One scroll reveal for the whole page (project panels, the journey tree):
 // each element gets the class `is-in` once about 30 % of it (or `threshold`) is on
-// screen, then it isn't watched any more. The hidden start state is the
-// component's own CSS, written under html.reveal-on (set here), e.g.
+// screen (the screen shrunk or grown by `rootMargin`), then it isn't watched any
+// more. The hidden start state is the component's own CSS, written under
+// html.reveal-on (set here), e.g.
 //   .reveal-on .proj:not(.is-in) { opacity: 0; }
 // So without JS, or with `calm`, nothing is ever hidden.
 import { calm } from "./motion";
 
-export function reveal(elements: Iterable<Element>, { threshold = 0.3 } = {}) {
+export function reveal(elements: Iterable<Element>, { threshold = 0.3, rootMargin = "0px" } = {}) {
   if (calm) return;
   document.documentElement.classList.add("reveal-on");
   const io = new IntersectionObserver(
@@ -17,7 +18,7 @@ export function reveal(elements: Iterable<Element>, { threshold = 0.3 } = {}) {
         io.unobserve(e.target);
       }
     },
-    { threshold },
+    { threshold, rootMargin },
   );
   for (const el of elements) io.observe(el);
 }

@@ -16,12 +16,20 @@
 // detail list right after it in the same <li>. On desktop the open details
 // stack under the graph, in the tree they sit under their node.
 //
-// Step 5 (effects) will draw the graph edge by edge and pop the nodes in;
-// for that every edge is its own <path class="graph-edge"> and every node
-// its own <li class="graph-node">, both with data-ids and an order (--i).
-// Nothing animates here.
+// Drawing in (step 5), once, at first sight, like the journey tree: every
+// edge is its own <path class="graph-edge"> and every node its own
+// <li class="graph-node">; growTimes() below writes each one's delay (--g-in)
+// and an edge's length in time (--g-len) into its style, plus the edge's clip
+// window (edgeClip()), the
+// transitions themselves are CSS (graph.css, "draws in once"), started by
+// reveal.ts's `is-in` on the figure. The start state only exists under
+// html.reveal-on, so with `calm` (reveal() does nothing) the graph is just
+// there. The figure is observed only while it has a box: with the X-ray off
+// its layer is display: none, so it draws when the switch shows it on screen
+// or when it scrolls in with the switch already on.
 import "./graph.css";
 import { tHtml, type Key } from "./i18n";
+import { reveal } from "./reveal";
 
 /** A marker in front of a detail line, e.g. "tested under load" or "unique index". */
 export type GraphMark = {
@@ -190,6 +198,53 @@ function badgeHtml(spec: GraphSpec, n: GraphNode, unitVisible: boolean) {
   return `${mark}<span class="graph-name">${esc(n.label)}</span> <span class="graph-count">· ${n.count}${unit}</span>`;
 }
 
+// --- drawing in (graph.css "draws in once") ----------------------------------
+
+/** a node's pop: graph.css runs it 0.3 s from its --g-in */
+const POP = 0.3;
+
+/**
+ * First-sight timing, seconds. Desktop: a wave top to bottom by row (bigger
+ * graphs get a little longer, 0.7–1.4 s plus the pop), within a row left to
+ * right by a hair; an edge grows from its source (just after that popped) to
+ * its target, arriving when the target pops. Tree (< 700 px): one node after
+ * the other in reading order (--t-in), 0.8–1.5 s in all, the trunk drawn
+ * down in the same time (--t-span).
+ */
+function growTimes(places: Map<string, Place>, rows: number, order: string[]) {
+  const span = Math.min(1.4, Math.max(0.7, 0.22 * (rows - 1)));
+  const node = (id: string) => {
+    const p = places.get(id)!;
+    return (rows > 1 ? (p.row / (rows - 1)) * span : 0) + (p.x / 100) * 0.1;
+  };
+  const edge = (from: string, to: string) => {
+    const start = node(from) + 0.08;
+    return { delay: start, len: Math.max(0.12, node(to) - start) };
+  };
+  const treeSpan = Math.min(1.5, Math.max(0.8, 0.05 * order.length));
+  const at = new Map(order.map((id, i) => [id, order.length > 1 ? (i / (order.length - 1)) * treeSpan : 0]));
+  return { node, edge, tree: (id: string) => at.get(id)!, treeSpan };
+}
+
+const sec = (n: number) => `${n.toFixed(2)}s`;
+
+/**
+ * An edge grows by a clip window (graph.css) in the SVG's own coordinates
+ * (view-box), not by stroke-dashoffset: the strokes are non-scaling, and
+ * Chrome then lays dashes out in screen pixels, so pathLength can't make
+ * them span the path. The window opens from the source's row to the
+ * target's (a hair past its centre, under the opaque button), so an edge
+ * reaches its target exactly when its time is up. Top and bottom insets in %
+ * at the start (--c0t/--c0b) and at the end (--c1t/--c1b); an edge pointing
+ * up (a cycle cut in layout()) opens upwards.
+ */
+function edgeClip(y1: number, y2: number, rows: number) {
+  const pc = (v: number) => `${((Math.max(0, v) / rows) * 100).toFixed(2)}%`;
+  return y2 >= y1
+    ? `--c0t:0%;--c0b:${pc(rows - y1)};--c1t:0%;--c1b:${pc(rows - y2 - 0.3)}`
+    : `--c0t:${pc(y1)};--c0b:0%;--c1t:${pc(y2 - 0.3)};--c1b:0%`;
+}
+
 /** Edge thickness in px: 1.25 for weight 1, up to 4 for the heaviest edge. */
 const strokeFor = (w: number, max: number) => (max <= 1 ? 1.5 : 1.25 + 2.75 * Math.sqrt((w - 1) / (max - 1)));
 
@@ -200,6 +255,13 @@ export function graphHtml(spec: GraphSpec): string {
   const edges = spec.edges.filter((e) => places.has(e.from) && places.has(e.to) && e.from !== e.to);
   const maxW = Math.max(1, ...edges.map((e) => e.weight ?? 1));
 
+  // nodes in reading order (row by row, left to right): tab order and tree order
+  const ordered = [...spec.nodes].sort((a, b) => {
+    const pa = places.get(a.id)!, pb = places.get(b.id)!;
+    return pa.row - pb.row || pa.x - pb.x;
+  });
+  const time = growTimes(places, rows, ordered.map((n) => n.id));
+
   // edges: from the centre of one node down to the centre of the other (the
   // opaque buttons cover the ends), an S-curve with vertical tangents
   const paths = edges.map((e, i) => {
@@ -207,21 +269,17 @@ export function graphHtml(spec: GraphSpec): string {
     const y1 = a.row + 0.5, y2 = b.row + 0.5, ym = (y1 + y2) / 2;
     const d = `M${a.x.toFixed(2)},${y1} C${a.x.toFixed(2)},${ym} ${b.x.toFixed(2)},${ym} ${b.x.toFixed(2)},${y2}`;
     const w = strokeFor(e.weight ?? 1, maxW).toFixed(2);
-    return `<path class="graph-edge" d="${d}" style="--i:${i};stroke-width:${w}px" data-from="${esc(e.from)}" data-to="${esc(e.to)}"/>`;
+    const t = time.edge(e.from, e.to);
+    return `<path class="graph-edge" d="${d}" style="--i:${i};--g-in:${sec(t.delay)};--g-len:${sec(t.len)};${edgeClip(y1, y2, rows)};stroke-width:${w}px" data-from="${esc(e.from)}" data-to="${esc(e.to)}"/>`;
   });
 
-  // nodes in reading order (row by row, left to right): tab order and tree order
-  const ordered = [...spec.nodes].sort((a, b) => {
-    const pa = places.get(a.id)!, pb = places.get(b.id)!;
-    return pa.row - pb.row || pa.x - pb.x;
-  });
   const nodes = ordered.map((n, i) => {
     const p = places.get(n.id)!;
     const detailId = `graph-${spec.id}-${n.id}`;
     // where its edges go, as text: shown in the tree, read out on desktop
     const targets = edges.filter((e) => e.from === n.id).map((e) => `${esc(labels.get(e.to)!)}${(e.weight ?? 1) > 1 ? ` (${e.weight})` : ""}`);
     const to = targets.length ? `<span class="graph-to"><span aria-hidden="true">→ </span>${i18n(spec.edgeKey)}: ${targets.join(", ")}</span>` : "";
-    const style = `--i:${i};--x:${p.x.toFixed(2)};--row:${p.row};--depth:${p.layer}`;
+    const style = `--i:${i};--x:${p.x.toFixed(2)};--row:${p.row};--depth:${p.layer};--g-in:${sec(time.node(n.id))};--t-in:${sec(time.tree(n.id))}`;
     const head = n.items?.length
       ? `<button type="button" class="graph-btn" aria-expanded="false" aria-controls="${detailId}">${badgeHtml(spec, n, false)}</button>`
       : `<span class="graph-btn">${badgeHtml(spec, n, false)}</span>`;
@@ -235,7 +293,7 @@ export function graphHtml(spec: GraphSpec): string {
     ? `<ul class="graph-legend">${spec.legend.map((l) => `<li>${l.mark ? `<span class="graph-mark${l.mark.hot ? " is-hot" : ""}" aria-hidden="true">${l.mark.symbol}</span> ` : ""}${l.html}</li>`).join("")}</ul>`
     : "";
 
-  return `<figure class="graph" data-graph="${esc(spec.id)}" style="--rows:${rows};--cols:${cols}" role="group" aria-label="${tHtml(spec.labelKey)}" data-i18n-attr="aria-label:${spec.labelKey}">
+  return `<figure class="graph" data-graph="${esc(spec.id)}" style="--rows:${rows};--cols:${cols};--t-span:${sec(time.treeSpan)};--g-end:${sec(time.node(ordered[ordered.length - 1]?.id ?? "") + POP)}" role="group" aria-label="${tHtml(spec.labelKey)}" data-i18n-attr="aria-label:${spec.labelKey}">
     <div class="graph-stage" aria-hidden="true">
       <svg class="graph-edges" viewBox="0 0 100 ${rows}" preserveAspectRatio="none" focusable="false">${paths.join("")}</svg>
     </div>
@@ -257,8 +315,15 @@ export function initGraph(figure: HTMLElement) {
   });
 }
 
-/** Renders `spec` into `host` (replacing what's there) and wires it up. Call once per graph. */
+/**
+ * Renders `spec` into `host` (replacing what's there), wires it up and lets
+ * it draw in once it's seen. The start state (graph.css) applies with the
+ * markup itself, so the finished graph never flashes first.
+ */
 export function mountGraph(host: HTMLElement, spec: GraphSpec) {
   host.innerHTML = graphHtml(spec);
-  initGraph(host.querySelector<HTMLElement>(":scope > .graph")!);
+  const figure = host.querySelector<HTMLElement>(":scope > .graph")!;
+  initGraph(figure);
+  // as soon as its top is a fifth up the screen (a tall tree never reaches a share of it)
+  reveal([figure], { threshold: 0, rootMargin: "0px 0px -20% 0px" });
 }

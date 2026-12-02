@@ -49,7 +49,7 @@ Der `git log` zeigt den Weg: `/me` entstand Ende November 2026 im kev.dev-Monore
 
 **Journey-Tree** (`pages/me/journey-tree/`). Daten aus `data/journey/history.json`, beim Build bereinigt (`sanitize()`) und als `virtual:journey` geladen. Eigenes Layout ohne Bibliothek: ab 700 px ein Strukturbaum mit Kontur-Packing (`layout-desktop.ts`), darunter ein Graph im Stil von `git log --graph` (`layout-mobile.ts`). Wachsen per CSS, Umschalten per FLIP mit der Web Animations API (`grow.ts`).
 
-**Röntgen-Ebene** (`xray.ts`, `graph.ts`, `graphs.ts`). Ein Schalter kippt eine Klasse; die Architektur-Graphen kommen als JSON aus `data/graphs/` (aus dem Code der Projekte extrahiert), Renderer und Daten sind Lazy-Chunks.
+**Röntgen-Ebene** (`xray.ts`, `graph.ts`, `graphs.ts`). Ein Schalter kippt eine Klasse; die Architektur-Graphen kommen als JSON aus `data/graphs/` (aus dem Code der Projekte extrahiert), Renderer und Daten sind Lazy-Chunks. Jeder Graph zeichnet sich beim ersten Sehen einmal hinein wie der Journey-Tree (CSS-Transitions, gestartet von `reveal.ts`; Kanten öffnen sich per `clip-path`-Fenster, weil `non-scaling-stroke` Strich-Dashes in Bildschirmpixeln legt).
 
 **i18n DE/EN ohne Reload** (`pages/me/i18n/`), über `data-i18n`-Attribute; auch von `pages/legal/legal.ts` genutzt.
 
