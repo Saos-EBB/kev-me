@@ -100,21 +100,33 @@ function tschobbo(data: TschobboJson): GraphSpec {
   const base = new Set(TSCHOBBO_BASE);
   const routeCount = data.nodes.reduce((sum, n) => sum + n.routes.length, 0);
   const baseLabels = data.nodes.filter((n) => base.has(n.id)).map((n) => n.label);
+  const labels = new Map(data.nodes.map((n) => [n.id, n.label]));
   return {
     id: "tschobbo",
     labelKey: "graph.tschobbo",
     countKey: "graph.files",
     edgeKey: "graph.imports",
-    nodes: data.nodes.map((n) => ({
-      id: n.id,
-      label: n.label,
-      count: n.files,
-      // only the UI server has routes; the routes stay one flat list in the
-      // JSON's order (sorted by path, so /api/jobs/… sit together already):
-      // grouping by domain would add ~19 heading lines to the 70, since
-      // nested items are always open
-      items: n.routes.length ? n.routes.map((r) => ({ text: `${r.method} ${r.path}` })) : undefined,
-    })),
+    nodes: data.nodes.map((n) => {
+      // every module opens: what it imports and who imports it, from ALL
+      // edges (the base layer's too, whose lines aren't drawn), so nothing
+      // beyond the approved structure (names + edges) shows
+      const imports = data.edges.filter((e) => e.from === n.id).map((e) => ({ text: labels.get(e.to)! }));
+      const usedBy = data.edges.filter((e) => e.to === n.id).map((e) => ({ text: labels.get(e.from)! }));
+      return {
+        id: n.id,
+        label: n.label,
+        count: n.files,
+        items: [
+          ...(imports.length ? [{ text: "", head: "graph.imports" as const, items: imports }] : []),
+          ...(usedBy.length ? [{ text: "", head: "graph.usedBy" as const, items: usedBy }] : []),
+          // only the UI server has routes; they stay one flat list in the
+          // JSON's order (sorted by path, so /api/jobs/… sit together already):
+          // grouping by domain would add ~19 heading lines to the 70, since
+          // nested items are always open
+          ...n.routes.map((r) => ({ text: `${r.method} ${r.path}` })),
+        ],
+      };
+    }),
     edges: data.edges.filter((e) => !base.has(e.from) && !base.has(e.to)).map((e) => ({ from: e.from, to: e.to })),
     maxPerRow: 5,
     legend: [

@@ -45,6 +45,8 @@ export type GraphMark = {
 export type GraphItem = {
   /** shown verbatim (code font): a route, a table, an index */
   text: string;
+  /** instead of `text`: a translated group heading (e.g. "imports" over a list of modules) */
+  head?: Key;
   /** smaller text after it, verbatim (e.g. an index's columns) */
   sub?: string;
   mark?: GraphMark;
@@ -182,7 +184,8 @@ function itemHtml(it: GraphItem, gap: boolean): string {
   const mark = it.mark ? markHtml(it.mark) : gap ? `<span class="graph-mark" aria-hidden="true"></span>` : "";
   const sub = it.sub ? ` <small class="graph-item-sub">${esc(it.sub)}</small>` : "";
   const kids = it.items?.length ? `<ul>${itemsHtml(it.items)}</ul>` : "";
-  return `<li class="graph-item${hot}">${mark}<code>${breakable(it.text)}</code>${sub}${kids}</li>`;
+  const label = it.head ? `<span class="graph-item-head">${i18n(it.head)}</span>` : `<code>${breakable(it.text)}</code>`;
+  return `<li class="graph-item${hot}">${mark}${label}${sub}${kids}</li>`;
 }
 
 const itemsHtml = (items: GraphItem[]) => {

@@ -70,6 +70,7 @@ button.graph-btn:hover { box-shadow: 3px 3px 0 var(--accent); }
 .graph-item { display: block; overflow-wrap: anywhere; }
 .graph-item code { font: inherit; }
 .graph-item-sub { color: color-mix(in srgb, var(--on-surface) 70%, transparent); }
+.graph-item-head { font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.85em; }
 .graph-item.is-hot > code { color: var(--accent); font-weight: 700; }
 .graph-mark { display: inline-block; width: 1.4em; }
 .graph-mark.is-hot { color: var(--accent); }
