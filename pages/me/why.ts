@@ -80,6 +80,8 @@ function fall(root: HTMLElement) {
   let homing: Body[] = [];
   let raf = 0;
   let last = 0;
+  let acc = 0; // ms not yet stepped
+  const STEP_MS = 1000 / 60;
   let nextId = 0;
 
   // the sentence as letters (aria-hidden), the text itself stays for screen readers
@@ -201,7 +203,7 @@ function fall(root: HTMLElement) {
     // goes into a grid of cells one letter wide, an awake one looks at the
     // 3 × 3 cells around it (a pair of awake letters once, by id).
     for (let pass = 0; pass < PASSES; pass++) {
-      for (const cell of grid.values()) cell.length = 0;
+      grid.clear(); // only this pass's cells (kept empty ones piled up along the whole fall)
       for (const b of sim) {
         if (b.wait > 0) continue;
         const k = cellOf(b.cx + b.ox, b.cy + b.oy);
@@ -239,10 +241,12 @@ function fall(root: HTMLElement) {
   };
 
   function tick(now: number) {
-    // fixed steps of 1/60 s, at most 3 per frame (a background tab doesn't explode)
-    const steps = Math.min(3, Math.max(1, Math.round((now - last) / 16.7)));
+    // steps of 1/60 s, never more than one per frame: on a fast screen
+    // (120 Hz) some frames skip, on a slow machine the fall gets slower
+    // instead of every frame getting heavier with catch-up steps
+    acc = Math.min(acc + now - last, 2 * STEP_MS);
     last = now;
-    for (let s = 0; s < steps; s++) step();
+    if (acc >= STEP_MS) { acc -= STEP_MS; step(); }
     for (const b of sim) if (b.wait <= 0 && (!b.sleep || b.still)) { draw(b); if (b.sleep) b.still = 0; }
     homing = homing.filter((b) => {
       const h = b.home!;
