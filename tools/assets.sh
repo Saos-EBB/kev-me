@@ -98,8 +98,8 @@ PY
 drawn_out "$RAW/prep/wurf-drawn.png" wurf-drawn 600 720 900 1024
 echo "manga-wurf → assets/styled/wurf-drawn-{600,720,900,1024}.{avif,webp}, wurf-drawn-tone.webp"
 
-# cooking: dim sum folded by hand, udon with crispy pork and peas, drawn as a
-# manga panel by an image model (only my hands and forearms in it)
+# cooking: dim sum folded by hand, udon with crispy pork and peas, generated
+# entirely by an image model as a manga panel (hands and forearms in it)
 magick "$RAW/manga-kochen.png" -colorspace Gray -level 4%,96% "$RAW/prep/kochen-drawn.png"
 drawn_out "$RAW/prep/kochen-drawn.png" kochen-drawn 600 720 900 1100 1536
 echo "manga-kochen → assets/styled/kochen-drawn-{600,720,900,1100,1536}.{avif,webp}, kochen-drawn-tone.webp"
@@ -110,8 +110,8 @@ magick "$RAW/manga-coden.png" -colorspace Gray -level 4%,96% "$RAW/prep/coden-dr
 drawn_out "$RAW/prep/coden-drawn.png" coden-drawn 600 720 900 1100 1536
 echo "manga-coden → assets/styled/coden-drawn-{600,720,900,1100,1536}.{avif,webp}, coden-drawn-tone.webp"
 
-# two skate tricks, drawn as manga frame sequences by an image model from my
-# videos. GIFs are far too heavy for the page: looping VP9 WebM + an H.264 MP4
+# two skate tricks: my videos, turned into manga frame sequences with a
+# filter (no AI model). GIFs are far too heavy for the page: looping VP9 WebM + an H.264 MP4
 # for older Safari (Fedora's ffmpeg has OpenH264, no x264), grayscale, 25 fps
 # with the GIF's own frame timing kept, + a poster from the first frame. Both
 # are cropped inside their drawn frame border: on the page the panel is the

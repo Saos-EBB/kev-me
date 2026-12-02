@@ -23,6 +23,8 @@ export const en: Record<Key, string> = {
   "bar.legal": "Legal",
   "bar.privacy": "[privacy]",
   "bar.imprint": "[imprint]",
+  "bar.origin": "[how it's made]",
+  "bar.originShort": "[ai]",
 
   // hero
   "hero.kicker": "me",

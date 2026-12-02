@@ -17,3 +17,29 @@
 .legal ul { margin: 0 0 var(--s3); padding-left: 1.2em; }
 .legal li { margin: 0 0 var(--s1); }
 .legal code { font-family: var(--font-body); font-size: 0.9em; overflow-wrap: anywhere; }
+
+/* /herkunft: the "how much AI" scale and one card per picture (src/provenance/) */
+.prov-scale { list-style: none; padding: 0; }
+.prov-scale li { margin: 0 0 var(--s3); }
+.prov-scale .prov-meter { margin-right: var(--s2); }
+.prov-meter { display: inline-flex; gap: 3px; vertical-align: middle; }
+.prov-step { width: 14px; height: 10px; border: 1.5px solid var(--text-soft); }
+.prov-step.is-on { background: var(--text-soft); }
+.prov-step--partial.is-on, .prov-step--full.is-on { background: var(--accent); border-color: var(--accent); }
+.prov-items { display: grid; gap: var(--s3); margin: 0 0 var(--s4); }
+.prov-item { padding: var(--s3); border-left: 3px solid color-mix(in srgb, var(--text) 25%, transparent); background: color-mix(in srgb, var(--text) 4%, transparent); scroll-margin-top: calc(var(--bar-h) + var(--s3)); }
+.prov-item--partial, .prov-item--full { border-left-color: var(--accent); }
+.prov-item:target { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.prov-item h3 { margin: 0 0 var(--s1); font-size: 1rem; }
+.prov-badge { margin: 0 0 var(--s2); display: flex; flex-wrap: wrap; align-items: center; gap: var(--s2); }
+.prov-level { font-weight: 700; font-size: 0.9em; }
+.prov-level--partial, .prov-level--full { color: var(--accent); }
+.prov-level--open, .prov-level--ext { color: var(--text-soft); }
+.prov-item dl { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: var(--s1) var(--s3); font-size: 0.92rem; }
+.prov-item dt { color: var(--text-soft); }
+.prov-item dd { margin: 0; min-width: 0; }
+.prov-item code { color: var(--text-soft); font-size: 0.85em; }
+@media (max-width: 520px) {
+  .prov-item dl { grid-template-columns: 1fr; gap: 0; }
+  .prov-item dd { margin-bottom: var(--s2); }
+}

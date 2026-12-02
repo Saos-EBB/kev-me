@@ -1,15 +1,16 @@
-// The legal pages of kev-me (/impressum, /datenschutz), DE and EN.
+// The legal pages of kev-me (/impressum, /datenschutz, /herkunft), DE and EN.
 // The Impressum comes from legal-content.ts (it came along with the History,
-// with ru/ja for the older pages). The privacy policy is written here for
+// with ru/ja for the older pages) plus a pointer to /herkunft. The privacy policy is written here for
 // what these pages actually do (Stand Dezember 2026), checked against the
 // code: legal-content.ts still describes the old kev.dev with its music
 // player, Java runner and face tool, none of which is on kev-me.
 // Only what the repo shows is stated: nothing about Vercel's log retention or
 // dashboard settings, which can't be checked from here.
 import { IMPRESSUM } from "./legal-content";
+import { herkunftHtml } from "../provenance/page";
 
 type Lang = "de" | "en";
-export type Doc = "IMPRESSUM" | "DATENSCHUTZ";
+export type Doc = "IMPRESSUM" | "DATENSCHUTZ" | "HERKUNFT";
 
 const MAIL = `<a href="mailto:kevin.schaberl.work@gmail.com">kevin.schaberl.work@gmail.com</a>`;
 const DSB = `<a href="https://www.dsb.gv.at" target="_blank" rel="noopener noreferrer">dsb.gv.at</a>`;
@@ -34,7 +35,7 @@ const DATENSCHUTZ: Record<Lang, string> = {
       <h2>Wofür diese Erklärung gilt</h2>
       <p>
         Für die Seiten unter kev-me.vercel.app: /me, /mockup, /links,
-        /impressum und /datenschutz. Meine anderen Seiten, die unter
+        /herkunft, /impressum und /datenschutz. Meine anderen Seiten, die unter
         eigenen Adressen laufen (etwa kev-less, kev-active, kev-ct oder
         kev-legacy), beschreibt diese Erklärung nicht.
       </p>
@@ -117,6 +118,14 @@ const DATENSCHUTZ: Record<Lang, string> = {
         dessen Datenschutzerklärung, bei GitHub: ${GITHUB}.
       </p>
 
+      <h2>Bilder und KI</h2>
+      <p>
+        Wie die Bilder und Clips auf diesen Seiten entstanden sind und
+        wie viel KI jeweils drinsteckt, steht unter
+        <a href="/herkunft">Herkunft</a>. Beim Ansehen werden dafür keine
+        Daten an einen KI-Anbieter übertragen.
+      </p>
+
       <h2>Ihre Rechte</h2>
       <p>
         Sie haben das Recht auf Auskunft, Berichtigung, Löschung,
@@ -146,8 +155,8 @@ const DATENSCHUTZ: Record<Lang, string> = {
 
       <h2>What this policy covers</h2>
       <p>
-        The pages at kev-me.vercel.app: /me, /mockup, /links, /impressum
-        and /datenschutz. My other sites that run at their own addresses
+        The pages at kev-me.vercel.app: /me, /mockup, /links, /herkunft,
+        /impressum and /datenschutz. My other sites that run at their own addresses
         (such as kev-less, kev-active, kev-ct or kev-legacy) are not
         described here.
       </p>
@@ -223,6 +232,14 @@ const DATENSCHUTZ: Record<Lang, string> = {
         policy applies, for GitHub: ${GITHUB}.
       </p>
 
+      <h2>Images and AI</h2>
+      <p>
+        How the pictures and clips on these pages were made, and how much
+        AI is in each, is on
+        <a href="/herkunft">How this was made</a>. Viewing them sends no
+        data to any AI provider.
+      </p>
+
       <h2>Your rights</h2>
       <p>
         You have the right of access, rectification, erasure, restriction
@@ -239,5 +256,18 @@ const DATENSCHUTZ: Record<Lang, string> = {
     `,
 };
 
+// the Impressum's copyright line, plus where the pictures come from
+const COPYRIGHT: Record<Lang, [RegExp, string]> = {
+  de: [/soweit nicht anders gekennzeichnet\./, `soweit nicht anders gekennzeichnet. Wie die Bilder entstanden sind und wie viel KI jeweils drinsteckt, steht unter <a href="/herkunft">Herkunft</a>.`],
+  en: [/unless stated\s+otherwise\./, `unless stated otherwise. How the pictures were made, and how much AI is in each, is on <a href="/herkunft">How this was made</a>.`],
+};
+
+function impressum(lang: Lang): string {
+  const [from, to] = COPYRIGHT[lang];
+  const html = IMPRESSUM[lang].html;
+  if (!from.test(html)) throw new Error(`legal: Impressum copyright line not found (${lang})`);
+  return html.replace(from, () => to);
+}
+
 export const kevMeTexts = (doc: Doc, lang: Lang): string =>
-  doc === "IMPRESSUM" ? IMPRESSUM[lang].html : DATENSCHUTZ[lang];
+  doc === "IMPRESSUM" ? impressum(lang) : doc === "DATENSCHUTZ" ? DATENSCHUTZ[lang] : herkunftHtml(lang);

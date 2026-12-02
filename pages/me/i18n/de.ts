@@ -23,6 +23,8 @@ export const de = {
   "bar.legal": "Rechtliches",
   "bar.privacy": "[datenschutz]",
   "bar.imprint": "[impressum]",
+  "bar.origin": "[herkunft]",
+  "bar.originShort": "[ki]",
 
   // hero
   "hero.kicker": "ich",
