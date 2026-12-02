@@ -50,6 +50,9 @@ const SPIN = 0.8; // spin kept per step in contact
 const PASSES = 3; // rounds of pushing overlaps apart per step (a pile needs a few)
 const SLEEP_SPEED = 0.25; // slower than this ...
 const SLEEP_FRAMES = 12; // ... for this many steps: asleep
+const SETTLE = 180; // steps (3 s) in contact: asleep anyway. A letter wedged
+                    // between sleeping ones has no place without overlap and
+                    // would be pushed back and forth for ever (the shaking).
 const WAKE_SPEED = 3; // a letter at least this fast wakes a sleeping one it hits
 const CRUMBLE = 0.6; // s: the letters of one sentence let go within this time
 
@@ -58,7 +61,9 @@ type Body = {
   cx: number; cy: number; r: number; // place in the sentence (center, .why-lines space), radius
   ox: number; oy: number; rot: number; // offset from the place
   px: number; py: number; spin: number; // offset one step ago (velocity = o - p), spin per step
+  speed: number; // how fast it moved this step before any push (what a hit is measured by)
   touch: boolean; // in contact this step
+  contact: number; // steps in contact since it last slept
   minX: number; maxX: number; maxY: number; // walls and floor, offset space
   wait: number; // frames until it lets go
   still: number; sleep: boolean;
@@ -99,7 +104,7 @@ function fall(root: HTMLElement) {
     });
     line.el.replaceChildren(sr, shown);
     line.bodies = [...shown.querySelectorAll<HTMLElement>(".wl-c")].map((el) => ({
-      el, id: nextId++, cx: 0, cy: 0, r: 0, ox: 0, oy: 0, rot: 0, px: 0, py: 0, spin: 0, touch: false, minX: 0, maxX: 0, maxY: 0, wait: 0, still: 0, sleep: false,
+      el, id: nextId++, cx: 0, cy: 0, r: 0, ox: 0, oy: 0, rot: 0, px: 0, py: 0, spin: 0, speed: 0, touch: false, contact: 0, minX: 0, maxX: 0, maxY: 0, wait: 0, still: 0, sleep: false,
     }));
     line.down = false;
   };
@@ -126,7 +131,7 @@ function fall(root: HTMLElement) {
     }
   };
 
-  const wake = (b: Body) => { b.sleep = false; b.still = 0; };
+  const wake = (b: Body) => { b.sleep = false; b.still = 0; b.contact = 0; };
   const wakeAll = () => sim.forEach(wake);
 
   const crumble = (line: Line) => {
@@ -173,7 +178,7 @@ function fall(root: HTMLElement) {
     const min = a.r + b.r;
     if (dx * dx + dy * dy >= min * min) return;
     const d = Math.hypot(dx, dy) || 0.01, nx = dx / d, ny = dy / d, push = min - d;
-    if (b.sleep && Math.hypot(a.ox - a.px, a.oy - a.py) > WAKE_SPEED) wake(b); // a fast letter wakes it
+    if (b.sleep && a.speed > WAKE_SPEED) wake(b); // a fast letter wakes it (its own speed, not a push)
     if (b.sleep) { a.ox -= nx * push; a.oy -= ny * push; }
     else { a.ox -= nx * push / 2; a.oy -= ny * push / 2; b.ox += nx * push / 2; b.oy += ny * push / 2; }
     a.touch = b.touch = true;
@@ -188,6 +193,7 @@ function fall(root: HTMLElement) {
       const vx = (b.ox - b.px) * (1 - AIR), vy = Math.min(b.r, (b.oy - b.py) * (1 - AIR) + GRAVITY);
       b.px = b.ox; b.py = b.oy;
       b.ox += vx; b.oy += vy; b.rot += b.spin;
+      b.speed = Math.hypot(vx, vy);
       b.touch = false;
     }
     // push overlaps apart (positions only); a sleeping letter is ground: it
@@ -221,9 +227,10 @@ function fall(root: HTMLElement) {
       if (b.wait > 0 || b.sleep) continue;
       // in contact: sideways friction, damped spin, and no way up (nothing bounces)
       if (b.touch) { b.px = b.ox - (b.ox - b.px) * FRICTION; b.py = Math.min(b.py, b.oy); b.spin *= SPIN; }
-      if (Math.hypot(b.ox - b.px, b.oy - b.py) < SLEEP_SPEED && Math.abs(b.spin) < SLEEP_SPEED) {
-        if (++b.still >= SLEEP_FRAMES) { b.sleep = true; b.px = b.ox; b.py = b.oy; b.spin = 0; }
-      } else b.still = 0;
+      if (b.touch) b.contact++;
+      if (Math.hypot(b.ox - b.px, b.oy - b.py) < SLEEP_SPEED && Math.abs(b.spin) < SLEEP_SPEED) b.still++;
+      else b.still = 0;
+      if (b.still >= SLEEP_FRAMES || b.contact >= SETTLE) { b.sleep = true; b.still = 1; b.contact = 0; b.px = b.ox; b.py = b.oy; b.spin = 0; }
     }
   };
 
