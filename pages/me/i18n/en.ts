@@ -25,6 +25,15 @@ export const en: Record<Key, string> = {
   "bar.imprint": "[imprint]",
   "bar.origin": "[how it's made]",
   "bar.originShort": "[ai]",
+  "prov.mark.filter": "[Filter]",
+  "prov.mark.filter.label": "Edited with a filter, no AI: how this picture was made",
+  "prov.mark.partial": "[AI-adjusted]",
+  "prov.mark.partial.label": "My photo, adjusted with AI: how this picture was made",
+  "prov.mark.full": "[AI]",
+  "prov.mark.full.label": "Fully AI-generated: how this picture was made",
+  "prov.alt.filter": "(edited with a filter, no AI)",
+  "prov.alt.partial": "(my photo, adjusted with AI)",
+  "prov.alt.full": "(fully AI-generated)",
 
   // hero
   "hero.kicker": "me",

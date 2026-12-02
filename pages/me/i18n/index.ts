@@ -1,7 +1,8 @@
 // Language switch for /me: DE/EN without a reload. The texts are already in
 // the page (German, index.html); switching only swaps the textContent of
 // every [data-i18n] element and the attributes named in [data-i18n-attr]
-// ("alt:key" or "aria-label:key", several separated by ";"). Nothing is
+// ("alt:key" or "aria-label:key", several separated by ";"; "alt:a+b" joins
+// the texts of a and b with a space, e.g. an alt text plus its AI note). Nothing is
 // re-rendered, so the scroll position and running animations stay.
 import { de, type Key } from "./de";
 import { en } from "./en";
@@ -60,7 +61,7 @@ export function applyLang(root: ParentNode = document) {
   root.querySelectorAll<HTMLElement>("[data-i18n-attr]").forEach((el) => {
     for (const pair of el.dataset.i18nAttr!.split(";")) {
       const [attr, key] = pair.split(":");
-      el.setAttribute(attr, t(key as Key));
+      el.setAttribute(attr, key.split("+").map((k) => t(k as Key)).join(" "));
     }
   });
   document.dispatchEvent(new Event(LANG_EVENT));

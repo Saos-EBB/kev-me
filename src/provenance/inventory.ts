@@ -44,6 +44,9 @@ export type Item = {
   basis: string;
 };
 
+/** Levels that get the small note in the caption on /me (pages/me/prov.ts). */
+export const MARKED: Level[] = ["filter", "partial", "full"];
+
 /** The scale, in order (the meter on /herkunft has one step per entry). */
 export const LEVELS = ["none", "filter", "partial", "full"] as const;
 

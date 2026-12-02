@@ -30,6 +30,7 @@ import { calm } from "./motion";
 import { lite } from "./lite";
 import { reveal } from "./reveal";
 import { tHtml, type Key } from "./i18n";
+import { provAlt, provAttr, provMark } from "./prov";
 
 // every size of every drawing (tools/assets.sh): <name>-<width>.{avif,webp} → URL
 const SIZES = import.meta.glob<string>(["../../assets/styled/*-[0-9]*.avif", "../../assets/styled/*-[0-9]*.webp", "!**/great-wave-*"], { eager: true, query: "?url", import: "default" });
@@ -37,10 +38,11 @@ const SIZES = import.meta.glob<string>(["../../assets/styled/*-[0-9]*.avif", "..
 type Seal = { x: number; y: number; size: number };
 // a finished drawing: grayscale, multiplied onto paper + an accent wash
 // name: its files in assets/styled, one per width (SIZES); w × h: the largest
-type Drawn = { name: string; tone: string; w: number; h: number; label: Key; /** its width beside the others from 761 px, in vw (for sizes: the browser picks the smallest file that is still sharp) */ vw: number; seal?: Seal };
+// prov: its row in src/provenance/inventory.ts (/herkunft#<prov>), which decides its [KI] mark
+type Drawn = { prov: string; name: string; tone: string; w: number; h: number; label: Key; /** its width beside the others from 761 px, in vw (for sizes: the browser picks the smallest file that is still sharp) */ vw: number; seal?: Seal };
 // a drawn frame sequence on a loop, multiplied onto paper like a drawing
 // delay: ms before its first start, so the clips beside each other don't move in step
-type Clip = { webm: string; mp4: string; poster: string; w: number; h: number; label: Key; delay?: number };
+type Clip = { prov: string; webm: string; mp4: string; poster: string; w: number; h: number; label: Key; delay?: number };
 type Pt = [number, number];
 // Geometry in page units: the page is PAGE_W × PAGE_H, x/y may run past it
 // (bleed). box = [x, y, w, h], cut = the panel's outline (absolute points
@@ -64,7 +66,7 @@ const PANELS: Panel[] = [
     cut: [[-60, 0], [780, 0], [760, 540], [-60, 560]],
     cap: [16, 16],
     drawn: {
-      name: "coden-drawn", tone: codenTone, w: 1536, h: 1024, vw: 62,
+      prov: "coden", name: "coden-drawn", tone: codenTone, w: 1536, h: 1024, vw: 62,
       label: "scenes.coden.alt",
     },
   },
@@ -75,7 +77,7 @@ const PANELS: Panel[] = [
     cap: [822, 8],
     stampLow: true, // on phones the top-right is his seal
     drawn: {
-      name: "wurf-drawn", tone: wurfTone, w: 1024, h: 1956, vw: 47,
+      prov: "spielen", name: "wurf-drawn", tone: wurfTone, w: 1024, h: 1956, vw: 47,
       label: "scenes.spielen.alt",
       seal: { x: 57.5, y: 5.05, size: 6.5 }, // just over his face, seen from the side
     },
@@ -86,7 +88,7 @@ const PANELS: Panel[] = [
     cut: [[-60, 578], [760, 558], [739, 1105], [-60, 1125]],
     cap: [16, 1074],
     drawn: {
-      name: "kochen-drawn", tone: kochenTone, w: 1536, h: 1024, vw: 63,
+      prov: "kochen", name: "kochen-drawn", tone: kochenTone, w: 1536, h: 1024, vw: 63,
       label: "scenes.kochen.alt",
     },
   },
@@ -97,7 +99,7 @@ const PANELS: Panel[] = [
     cap: [16, 1700],
     stamp: [370, 1680], // above the caption
     drawn: {
-      name: "selfie-hund", tone: drawnTone, w: 1086, h: 1448, vw: 36,
+      prov: "hund", name: "selfie-hund", tone: drawnTone, w: 1086, h: 1448, vw: 36,
       label: "scenes.hund.alt",
       seal: { x: 71, y: 36, size: 47 }, // over the blank square where his face was
     },
@@ -108,7 +110,7 @@ const PANELS: Panel[] = [
     cut: [[428, 1130], [960, 1118], [960, 1400], [420, 1400]],
     cap: [444, 1140],
     focus: [0.5, 0],
-    clip: { webm: skate2Webm, mp4: skate2Mp4, poster: skate2Poster, w: 842, h: 464, label: "scenes.skate.alt" },
+    clip: { prov: "skate", webm: skate2Webm, mp4: skate2Mp4, poster: skate2Poster, w: 842, h: 464, label: "scenes.skate.alt" },
   },
   {
     caption: "scenes.quatsch",
@@ -116,7 +118,7 @@ const PANELS: Panel[] = [
     cut: [[419, 1418], [960, 1418], [960, 1740], [410, 1740]],
     cap: [434, 1700],
     focus: [0.5, 0],
-    clip: { webm: quatschWebm, mp4: quatschMp4, poster: quatschPoster, w: 560, h: 320, label: "scenes.quatsch.alt" },
+    clip: { prov: "quatsch", webm: quatschWebm, mp4: quatschMp4, poster: quatschPoster, w: 560, h: 320, label: "scenes.quatsch.alt" },
   },
   {
     caption: "scenes.noch",
@@ -125,7 +127,7 @@ const PANELS: Panel[] = [
     cap: [946, 1206],
     focus: [0.5, 0],
     inset: true, // laid over the corners of the others, tilted
-    clip: { webm: skate1Webm, mp4: skate1Mp4, poster: skate1Poster, w: 538, h: 488, label: "scenes.noch.alt", delay: 900 },
+    clip: { prov: "noch", webm: skate1Webm, mp4: skate1Mp4, poster: skate1Poster, w: 538, h: 488, label: "scenes.noch.alt", delay: 900 },
   },
 ];
 
@@ -143,14 +145,14 @@ const drawnHtml = (d: Drawn) => `
     <picture>
       <source type="image/avif" srcset="${srcset(d, "avif")}" sizes="(max-width: 760px) 92vw, ${d.vw}vw">
       <img src="${sizesOf(d, "webp").at(-1)![1]}" srcset="${srcset(d, "webp")}" sizes="(max-width: 760px) 92vw, ${d.vw}vw"
-        width="${d.w}" height="${d.h}" loading="lazy" decoding="async" alt="${tHtml(d.label)}" data-i18n-attr="alt:${d.label}">
+        width="${d.w}" height="${d.h}" loading="lazy" decoding="async" alt="${provAlt(d.label, d.prov)}" data-i18n-attr="${provAttr("alt", d.label, d.prov)}">
     </picture>
     ${sealHtml(d.seal)}
   </div>`;
 
 const clipHtml = (c: Clip) => `
   <div class="art art-clip" style="--ar:${c.w}/${c.h}">
-    <video data-delay="${c.delay ?? 0}" muted loop playsinline disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noplaybackrate noremoteplayback" preload="none" data-poster="${c.poster}" width="${c.w}" height="${c.h}" aria-label="${tHtml(c.label)}" data-i18n-attr="aria-label:${c.label}">
+    <video data-delay="${c.delay ?? 0}" muted loop playsinline disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noplaybackrate noremoteplayback" preload="none" data-poster="${c.poster}" width="${c.w}" height="${c.h}" aria-label="${provAlt(c.label, c.prov)}" data-i18n-attr="${provAttr("aria-label", c.label, c.prov)}">
       <source src="${c.webm}" type="video/webm">
       <source src="${c.mp4}" type="video/mp4">
     </video>
@@ -173,7 +175,7 @@ function panelHtml(p: Panel) {
   const stamp = stampHtml(`right:${pct(x + w - sx, w)};bottom:${pct(y + h - sy, h)}`, p.stampLow);
   return `<figure class="panel${p.inset ? " panel-inset" : ""}" style="${place};--ar:${media.w}/${media.h}">
     <div class="panel-in" style="--cut:polygon(${cut});--fx:${fx};--fy:${fy}">${p.clip ? clipHtml(p.clip) : drawnHtml(p.drawn!)}${stamp}</div>
-    <figcaption style="${cap}" data-i18n="${p.caption}">${tHtml(p.caption)}</figcaption>
+    <figcaption style="${cap}"><span data-i18n="${p.caption}">${tHtml(p.caption)}</span>${provMark(media.prov) && ` ${provMark(media.prov)}`}</figcaption>
   </figure>`;
 }
 
