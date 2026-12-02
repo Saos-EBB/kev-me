@@ -9,9 +9,10 @@
 //         .gal > .gal-view[role=tabpanel] > ul.gal-track > li.gal-slide > figure
 //         .gal > .gal-nav > .gal-prev, .gal-count, .gal-next
 
-// the OS setting, not motion.ts's switch: a jump instead of a glide is
-// about comfort here, not about the page's look
-const still = matchMedia("(prefers-reduced-motion: reduce)");
+// motion.ts's switch like everything else: reading the OS setting here made
+// the arrows jump instead of glide for visitors whose OS reduces motion,
+// although FORCE_MOTION promises them the motion
+import { calm } from "./motion";
 
 export function mountGalleries(root: ParentNode = document) {
   root.querySelectorAll<HTMLElement>("[data-gallery]").forEach(mountGallery);
@@ -56,7 +57,7 @@ function mountGallery(gal: HTMLElement) {
   const go = (i: number) => {
     const all = slides();
     target = Math.max(0, Math.min(all.length - 1, i));
-    track().scrollTo({ left: all[target].offsetLeft, behavior: still.matches ? "auto" : "smooth" });
+    track().scrollTo({ left: all[target].offsetLeft, behavior: calm ? "auto" : "smooth" });
     clearTimeout(settle);
     settle = window.setTimeout(() => { target = -1; }, 700);
   };
