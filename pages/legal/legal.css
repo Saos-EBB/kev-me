@@ -14,3 +14,6 @@
 .nosale-box { border-left: 3px solid var(--accent); padding: var(--s2) var(--s3); background: color-mix(in srgb, var(--text) 6%, transparent); }
 .nosale-box p { margin: var(--s1) 0 0; }
 .legal-consents:empty { display: none; }
+.legal ul { margin: 0 0 var(--s3); padding-left: 1.2em; }
+.legal li { margin: 0 0 var(--s1); }
+.legal code { font-family: var(--font-body); font-size: 0.9em; overflow-wrap: anywhere; }
