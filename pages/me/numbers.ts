@@ -206,13 +206,14 @@ export const NUMBERS: NumberEntry[] = [
     source: "7fcbab0",
     date: "2026-10-31", env: "num.env.repo", status: "belegt",
   },
-  // Core Web Vitals of /me, measured live (kev-me.vercel.app/me) on 2026-12-02.
-  // LCP/CLS: Lighthouse 13.6.0 mobile preset, 3 runs (LCP 1.20 / 1.21 / 1.40 s, CLS 0 each), median.
+  // Core Web Vitals of /me, measured live (kev-me.vercel.app/me) on 2026-12-02, after the
+  // X-ray switch fix (PR #25, 59cce16; before it: LCP 1.21 s, INP 264 ms).
+  // LCP/CLS: Lighthouse 13.6.0 mobile preset, 3 runs (LCP 1.23 / 1.22 / 1.33 s, CLS 0 each), median.
   // INP: Lighthouse can't (navigation only); Playwright, phone emulation 412×823, 4× CPU throttling,
   // Event Timing over 9 taps (language, journey +/−, a node, X-ray on/off, gallery), the worst
-  // per run (INP with < 50 interactions), 3 runs 264 / 256 / 272 ms, median; the worst is the X-ray switch.
+  // per run (INP with < 50 interactions), 3 runs 120 / 168 / 160 ms, median; the worst is mostly the X-ray switch.
   {
-    id: "kd-lcp", panel: "kevdev", labelKey: "num.lcp", value: 1.21, unit: "s",
+    id: "kd-lcp", panel: "kevdev", labelKey: "num.lcp", value: 1.23, unit: "s",
     source: "Lighthouse 13.6.0, kev-me.vercel.app/me, mobile preset, Median aus 3 Läufen",
     date: "2026-12-02", env: "num.env.lighthouseMobile", status: "belegt",
   },
@@ -222,7 +223,7 @@ export const NUMBERS: NumberEntry[] = [
     date: "2026-12-02", env: "num.env.lighthouseMobile", status: "belegt",
   },
   {
-    id: "kd-inp", panel: "kevdev", labelKey: "num.inp", value: 264, unit: "ms",
+    id: "kd-inp", panel: "kevdev", labelKey: "num.inp", value: 160, unit: "ms",
     source: "Playwright Event Timing, kev-me.vercel.app/me, 4× CPU, 9 Interaktionen, Median aus 3 Läufen (Röntgen-Schalter)",
     date: "2026-12-02", env: "num.env.inpMobile", status: "belegt",
   },
