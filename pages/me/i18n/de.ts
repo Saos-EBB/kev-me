@@ -536,6 +536,9 @@ export const de = {
   "contact.kicker": "sprechen",
   "contact.title": "Contact",
   "contact.gitlog": "Die letzten Commits dieser Seite",
+  // the commit clock (contact.ts); {n} commits, {r} repos, {a}–{b} the busiest three hours, {d} the date of the data
+  "contact.hours.title": "Wann ich committe",
+  "contact.hours.sum": "{n} eigene Commits aus {r} Repos nach Uhrzeit (Wien), am meisten zwischen {a} und {b} Uhr. Stand {d}.",
   // the names (YourBrand, Tschobbo) stay as they are in every language
   "contact.offer": "Was ich für dich bauen kann: Plattformen auf Basis von YourBrand · Produktseiten · Automatisierung wie Tschobbo",
   "contact.demos": "Produkt-Demo: YourBrand-Konzept, die White-Label-Community-Plattform als Konzeptseite –",

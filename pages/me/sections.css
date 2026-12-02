@@ -265,6 +265,9 @@ html.lb-open { overflow: hidden; }
 .cnt-on [data-grow="run"] .mbar-row--after .mbar-fill {
   animation: cnt-lead var(--t-lead) var(--ease) both, cnt-on var(--t-count) var(--ease) var(--t-lead) both;
 }
+.cnt-on [data-grow=""] .ch-bar { transform: scaleY(0); }
+.cnt-on [data-grow="run"] .ch-bar { animation: ch-grow var(--t-count) var(--ease) calc(var(--i) * var(--t-stagger) / 3) both; }
+@keyframes ch-grow { from { transform: scaleY(0); } }
 .cnt-on [data-grow="run"] .xc-bar-fill { animation: cnt-grow var(--t-count) var(--ease) calc(var(--i, 0) * var(--t-stagger)) both; }
 @keyframes cnt-grow { from { transform: scaleX(0); } }
 @keyframes cnt-lead { from { scale: 0 1; } }
@@ -426,7 +429,16 @@ html.lb-open { overflow: hidden; }
 .dg marker path { fill: var(--on-surface); }
 
 /* --- why: big sentences --- */
-.why-lines { max-width: 1000px; }
+.why-lines { max-width: 1000px; position: relative; } /* the letters' places are measured against this box (why.ts) */
+/* the fall (why.ts, desktop): words keep their line breaks, every letter can
+   move on its own (transform), and none of them catches a click on the way
+   down or in the pile. The text itself stays for screen readers (.wl-sr). */
+.wl-w { white-space: nowrap; }
+.wl-c { display: inline-block; pointer-events: none; }
+.wl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* the floor the letters land on, under the contact card; only there with the fall */
+.why-floor { display: none; }
+.why-fall .why-floor { display: block; height: 280px; }
 .why-line { font: 400 clamp(24px, 3.4vw, 46px)/1.15 var(--font-display); margin: 0 0 var(--s5); }
 .why-line:nth-child(2) { color: var(--accent); padding-left: 6vw; }
 .why-line:nth-child(3) { padding-left: 12vw; }
@@ -450,6 +462,16 @@ html.lb-open { overflow: hidden; }
 .gitlog { font-size: 13px; line-height: 1.7; color: var(--text-soft); }
 .gitlog-cmd { margin: 0 0 var(--s3); color: var(--text); }
 .gitlog ol { list-style: none; margin: 0; padding: 0; }
+/* the commit clock (contact.ts): 24 columns, one per hour, height = share of
+   the busiest hour; they grow from the bottom one after another (count.ts,
+   scaleY only). The numbers are in the caption, the columns are aria-hidden. */
+.chours { margin: 0; font-size: 13px; line-height: 1.7; color: var(--text-soft); }
+.ch-bars { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); gap: 3px; height: 120px; align-items: end; }
+.ch-bars li { height: 100%; display: flex; align-items: flex-end; }
+.ch-bar { display: block; width: 100%; height: calc(var(--h) * 100%); min-height: 2px; background: var(--accent); transform-origin: bottom; }
+.ch-ticks { position: relative; height: 1.7em; border-top: 1px solid var(--text-soft); }
+.ch-ticks span { position: absolute; left: calc(var(--at) / 24 * 100%); }
+.ch-sum { margin-top: var(--s2); }
 .gitlog li { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: var(--s3); }
 .gl-hash { color: var(--accent); }
 .gl-subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }

@@ -1,20 +1,289 @@
 // Section 5 "Warum ich baue": my draft from the handoff, word for word
-// (markup in index.html). Here only the entrance: GSAP on desktop (whyFx),
-// reveal.ts + lite.css under LITE.
+// (markup in index.html). Here the entrance (GSAP on desktop: whyFx;
+// reveal.ts + lite.css under LITE) and, on desktop only, the fall: a sentence
+// that scrolls out above crumbles letter by letter, and the letters fall all
+// the way down to the floor under the contact section (.why-floor), where
+// they pile up. Scrolling back up puts each sentence together again.
+//
+// The idea is kev.dev's contact section (contact-physics.ts: gravity,
+// circle against circle, walls, a floor), made calm:
+//   - kev.dev pushes bodies apart by velocity impulses, and only pairs that
+//     are already separating (`if (dot < 0) continue` skips the approaching
+//     ones), so resting letters keep pulling each other back in. And even
+//     done right, impulses in a pile only hand the gravity down and the floor
+//     throws it back: no letter ever gets slow. Here it's Verlet instead:
+//     only positions are pushed apart, the velocity is what a letter really
+//     moved in a step, so a letter held up by others has none.
+//   - a letter that has been slow for a few frames sleeps: it stops moving and
+//     counts as solid ground for the others; only a fast one wakes it.
+//   - no bounce, damped spin; the loop stops as soon as everything sleeps.
+// Positions are offsets from each letter's place in the sentence, written as
+// transform (no layout); its place is read from offsetLeft/Top, which ignore
+// the entrance's transforms. The floor is measured against the sentences'
+// box (.why-lines) whenever a sentence falls or comes home, so whatever
+// changed in between (resize, the contact section) is picked up.
 import "./sections.css";
 import type { Gsap } from "./fx";
+import { LANG_EVENT } from "./i18n";
 import { lite } from "./lite";
 import { reveal } from "./reveal";
-import { ENTER, GSAP_EASE } from "./tempo";
+import { ENTER, GSAP_EASE, STAGGER, ease } from "./tempo";
 
 export function mountWhy(root: HTMLElement) {
   if (lite) reveal(root.querySelectorAll(".why-line"), { threshold: 0.2 });
 }
 
-/** The sentences' entrance (main.ts starts it with the GSAP of fx.ts; never under `calm` or LITE). */
+/** The sentences' entrance and fall (main.ts starts it with the GSAP of fx.ts; never under `calm` or LITE). */
 export function whyFx(root: HTMLElement, gsap: Gsap) {
   // one sentence at a time, each one slams in bigger than the last fades
   gsap.utils.toArray<HTMLElement>(root.querySelectorAll(".why-line")).forEach((el) =>
     gsap.from(el, { y: 60, opacity: 0, scale: 0.96, duration: ENTER, ease: GSAP_EASE, scrollTrigger: { trigger: el, start: "top 82%" } }),
   );
+  fall(root);
+}
+
+// per step (1/60 s), in px
+const GRAVITY = 0.45;
+const AIR = 0.005; // velocity lost per step in the air
+const FRICTION = 0.8; // sideways velocity kept per step on the floor or another letter
+const SPIN = 0.8; // spin kept per step in contact
+const PASSES = 3; // rounds of pushing overlaps apart per step (a pile needs a few)
+const SLEEP_SPEED = 0.25; // slower than this ...
+const SLEEP_FRAMES = 12; // ... for this many steps: asleep
+const SETTLE = 180; // steps (3 s) in contact: asleep anyway. A letter wedged
+                    // between sleeping ones has no place without overlap and
+                    // would be pushed back and forth for ever (the shaking).
+const WAKE_SPEED = 3; // a letter at least this fast wakes a sleeping one it hits
+const CRUMBLE = 0.6; // s: the letters of one sentence let go within this time
+
+type Body = {
+  el: HTMLElement; id: number;
+  cx: number; cy: number; r: number; // place in the sentence (center, .why-lines space), radius
+  ox: number; oy: number; rot: number; // offset from the place
+  px: number; py: number; spin: number; // offset one step ago (velocity = o - p), spin per step
+  speed: number; // how fast it moved this step before any push (what a hit is measured by)
+  touch: boolean; // in contact this step
+  contact: number; // steps in contact since it last slept
+  minX: number; maxX: number; maxY: number; // walls and floor, offset space
+  wait: number; // frames until it lets go
+  still: number; sleep: boolean;
+  home?: { t0: number; x: number; y: number; rot: number }; // on its way back
+};
+type Line = { el: HTMLElement; bodies: Body[]; down: boolean };
+
+function fall(root: HTMLElement) {
+  const box = root.querySelector<HTMLElement>(".why-lines")!;
+  const floor = root.querySelector<HTMLElement>(".why-floor")!;
+  document.documentElement.classList.add("why-fall");
+  const lines: Line[] = [...box.querySelectorAll<HTMLElement>(".why-line")].map((el) => ({ el, bodies: [], down: false }));
+  let sim: Body[] = []; // falling or lying
+  let homing: Body[] = [];
+  let raf = 0;
+  let last = 0;
+  let nextId = 0;
+
+  // the sentence as letters (aria-hidden), the text itself stays for screen readers
+  const split = (line: Line) => {
+    const text = line.el.textContent ?? "";
+    const sr = document.createElement("span");
+    sr.className = "wl-sr";
+    sr.textContent = text;
+    const shown = document.createElement("span");
+    shown.setAttribute("aria-hidden", "true");
+    text.split(" ").forEach((word, i) => {
+      if (i) shown.append(" ");
+      const w = document.createElement("span");
+      w.className = "wl-w";
+      for (const ch of word) {
+        const c = document.createElement("span");
+        c.className = "wl-c";
+        c.textContent = ch;
+        w.append(c);
+      }
+      shown.append(w);
+    });
+    line.el.replaceChildren(sr, shown);
+    line.bodies = [...shown.querySelectorAll<HTMLElement>(".wl-c")].map((el) => ({
+      el, id: nextId++, cx: 0, cy: 0, r: 0, ox: 0, oy: 0, rot: 0, px: 0, py: 0, spin: 0, speed: 0, touch: false, contact: 0, minX: 0, maxX: 0, maxY: 0, wait: 0, still: 0, sleep: false,
+    }));
+    line.down = false;
+  };
+
+  // places and walls of every letter that is down, against the floor as it is now
+  const measure = () => {
+    const b0 = box.getBoundingClientRect();
+    const f = floor.getBoundingClientRect();
+    const left = f.left - b0.left, right = f.right - b0.left, bottom = f.bottom - b0.top;
+    for (const line of lines) {
+      if (!line.down) continue;
+      for (const b of line.bodies) {
+        let x = 0, y = 0;
+        for (let e: HTMLElement | null = b.el; e && e !== box; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; }
+        const w = b.el.offsetWidth, h = b.el.offsetHeight;
+        b.r = h * 0.34; // a bit less than the glyph: letters in a pile overlap a little
+        b.cx = x + w / 2;
+        b.cy = y + h / 2;
+        // walls and floor against the glyph's box, not the circle: nothing sticks out
+        b.minX = left + w / 2 - b.cx;
+        b.maxX = right - w / 2 - b.cx;
+        b.maxY = bottom - h * 0.4 - b.cy; // the line box has room under the glyph
+      }
+    }
+  };
+
+  const wake = (b: Body) => { b.sleep = false; b.still = 0; b.contact = 0; };
+  const wakeAll = () => sim.forEach(wake);
+
+  const crumble = (line: Line) => {
+    line.down = true;
+    measure();
+    for (const b of line.bodies) {
+      if (b.home) { homing = homing.filter((h) => h !== b); b.home = undefined; } // caught on its way back: falls from there
+      b.px = b.ox - (Math.random() - 0.5) * 3; // a small nudge sideways and down
+      b.py = b.oy - Math.random();
+      b.spin = (Math.random() - 0.5) * 4;
+      b.wait = Math.round(Math.random() * CRUMBLE * 60);
+      b.still = 0;
+      b.sleep = false;
+      sim.push(b);
+    }
+    wakeAll();
+    start();
+  };
+
+  const restore = (line: Line) => {
+    line.down = false;
+    const now = performance.now();
+    sim = sim.filter((b) => !line.bodies.includes(b));
+    for (const b of line.bodies) {
+      b.home = { t0: now + Math.random() * STAGGER * 1000 * 4, x: b.ox, y: b.oy, rot: b.rot };
+      homing.push(b);
+    }
+    measure();
+    wakeAll(); // what lay on these letters falls into the gap
+    start();
+  };
+
+  const start = () => {
+    if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
+  };
+
+  const CELL = 40; // px, at least the widest pair of radii (2 × 0.34 × the 53 px line height)
+  const cellOf = (x: number, y: number) => Math.floor(x / CELL) * 4096 + Math.floor(y / CELL);
+  const grid = new Map<number, Body[]>();
+
+  // `a` is awake; `b` may sleep (then it stays put and `a` takes the whole push)
+  const collide = (a: Body, b: Body) => {
+    const dx = b.cx + b.ox - (a.cx + a.ox), dy = b.cy + b.oy - (a.cy + a.oy);
+    const min = a.r + b.r;
+    if (dx * dx + dy * dy >= min * min) return;
+    const d = Math.hypot(dx, dy) || 0.01, nx = dx / d, ny = dy / d, push = min - d;
+    if (b.sleep && a.speed > WAKE_SPEED) wake(b); // a fast letter wakes it (its own speed, not a push)
+    if (b.sleep) { a.ox -= nx * push; a.oy -= ny * push; }
+    else { a.ox -= nx * push / 2; a.oy -= ny * push / 2; b.ox += nx * push / 2; b.oy += ny * push / 2; }
+    a.touch = b.touch = true;
+  };
+
+  const step = () => {
+    for (const b of sim) {
+      if (b.wait > 0) { b.wait--; continue; }
+      if (b.sleep) continue;
+      // at most a radius per step: a faster letter would sink deep into the
+      // pile, and pushing it out again would throw it back up
+      const vx = (b.ox - b.px) * (1 - AIR), vy = Math.min(b.r, (b.oy - b.py) * (1 - AIR) + GRAVITY);
+      b.px = b.ox; b.py = b.oy;
+      b.ox += vx; b.oy += vy; b.rot += b.spin;
+      b.speed = Math.hypot(vx, vy);
+      b.touch = false;
+    }
+    // push overlaps apart (positions only); a sleeping letter is ground: it
+    // doesn't move. Only neighbours are compared: every letter that's out
+    // goes into a grid of cells one letter wide, an awake one looks at the
+    // 3 × 3 cells around it (a pair of awake letters once, by id).
+    for (let pass = 0; pass < PASSES; pass++) {
+      for (const cell of grid.values()) cell.length = 0;
+      for (const b of sim) {
+        if (b.wait > 0) continue;
+        const k = cellOf(b.cx + b.ox, b.cy + b.oy);
+        const cell = grid.get(k);
+        if (cell) cell.push(b); else grid.set(k, [b]);
+      }
+      for (const a of sim) {
+        if (a.wait > 0 || a.sleep) continue;
+        const gx = Math.floor((a.cx + a.ox) / CELL), gy = Math.floor((a.cy + a.oy) / CELL);
+        for (let x = gx - 1; x <= gx + 1; x++) for (let y = gy - 1; y <= gy + 1; y++) {
+          const cell = grid.get(x * 4096 + y);
+          if (cell) for (const b of cell) if (b.sleep || b.id > a.id) collide(a, b);
+        }
+      }
+      for (const b of sim) {
+        if (b.wait > 0 || b.sleep) continue;
+        if (b.ox < b.minX) b.ox = b.minX;
+        else if (b.ox > b.maxX) b.ox = b.maxX;
+        if (b.oy > b.maxY) { b.oy = b.maxY; b.touch = true; }
+      }
+    }
+    for (const b of sim) {
+      if (b.wait > 0 || b.sleep) continue;
+      // in contact: sideways friction, damped spin, and no way up (nothing bounces)
+      if (b.touch) { b.px = b.ox - (b.ox - b.px) * FRICTION; b.py = Math.min(b.py, b.oy); b.spin *= SPIN; }
+      if (b.touch) b.contact++;
+      if (Math.hypot(b.ox - b.px, b.oy - b.py) < SLEEP_SPEED && Math.abs(b.spin) < SLEEP_SPEED) b.still++;
+      else b.still = 0;
+      if (b.still >= SLEEP_FRAMES || b.contact >= SETTLE) { b.sleep = true; b.still = 1; b.contact = 0; b.px = b.ox; b.py = b.oy; b.spin = 0; }
+    }
+  };
+
+  const draw = (b: Body) => {
+    b.el.style.transform = b.ox || b.oy || b.rot ? `translate(${b.ox.toFixed(1)}px, ${b.oy.toFixed(1)}px) rotate(${b.rot.toFixed(1)}deg)` : "";
+  };
+
+  function tick(now: number) {
+    // fixed steps of 1/60 s, at most 3 per frame (a background tab doesn't explode)
+    const steps = Math.min(3, Math.max(1, Math.round((now - last) / 16.7)));
+    last = now;
+    for (let s = 0; s < steps; s++) step();
+    for (const b of sim) if (b.wait <= 0 && (!b.sleep || b.still)) { draw(b); if (b.sleep) b.still = 0; }
+    homing = homing.filter((b) => {
+      const h = b.home!;
+      const p = Math.min(1, Math.max(0, (now - h.t0) / (ENTER * 1000)));
+      const e = 1 - ease(p);
+      b.ox = h.x * e; b.oy = h.y * e; b.rot = h.rot * e;
+      draw(b);
+      if (p < 1) return true;
+      b.home = undefined; b.px = b.py = b.spin = 0;
+      return false;
+    });
+    raf = homing.length || sim.some((b) => !b.sleep) ? requestAnimationFrame(tick) : 0;
+  }
+
+  // a sentence falls once all of it is above the screen's upper third, and
+  // comes home as soon as any of it is below that line again. The observed
+  // area is everything above the line (far up past the screen's top), so a
+  // jump down (an anchor, a fast scroll) that never shows the sentence
+  // still reports it as above.
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      const line = lines.find((l) => l.el === e.target)!;
+      const above = e.intersectionRatio >= 0.99;
+      if (above && !line.down) crumble(line);
+      else if (!above && line.down) restore(line);
+    }
+  }, { rootMargin: "100000px 0px -67% 0px", threshold: [0, 0.99] });
+
+  const reset = () => {
+    cancelAnimationFrame(raf); raf = 0; sim = []; homing = [];
+    lines.forEach((l) => { io.unobserve(l.el); split(l); io.observe(l.el); });
+  };
+  lines.forEach(split);
+  lines.forEach((l) => io.observe(l.el));
+  // a language switch writes the sentences new (plain text): split again,
+  // the observer tells again which ones are above
+  document.addEventListener(LANG_EVENT, reset);
+  // a new width moves every place: measure again, let the pile settle anew
+  let resizing = 0;
+  addEventListener("resize", () => {
+    cancelAnimationFrame(resizing);
+    resizing = requestAnimationFrame(() => { if (sim.length) { measure(); wakeAll(); start(); } });
+  });
 }
