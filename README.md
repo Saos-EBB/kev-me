@@ -48,7 +48,7 @@ Der `git log` zeigt den Weg: `/me` entstand Ende November 2026 im kev.dev-Monore
 
 **Kanji-Hologramme.** 我 als extrudiertes Hologramm in reinem CSS-3D (`holo.css`, `holo-markup.ts`). Das Plugin `holo-markup` schreibt es schon beim Build ins HTML, damit der größte Paint nicht auf JS wartet.
 
-**Journey-Tree** (`pages/me/journey-tree/`). Daten aus `data/journey/history.json`, beim Build bereinigt (`sanitize()`) und als `virtual:journey` geladen. Eigenes Layout ohne Bibliothek: ab 700 px ein Strukturbaum mit Kontur-Packing (`layout-desktop.ts`), darunter ein Graph im Stil von `git log --graph` (`layout-mobile.ts`). Wachsen per CSS, Umschalten per FLIP mit der Web Animations API (`grow.ts`).
+**Journey-Tree** (`pages/me/journey-tree/`). Daten aus `data/journey/history.json`, beim Build bereinigt (`sanitize()`) und als `virtual:journey` geladen. Eigenes Layout ohne Bibliothek: ab 700 px ein Strukturbaum mit Kontur-Packing (`layout-desktop.ts`), darunter ein Graph im Stil von `git log --graph` (`layout-mobile.ts`). Wachsen per CSS; beim Umschalten (+/−, Commits aufklappen) gleitet der Baum per FLIP mit der Web Animations API an seinen neuen Platz, umgeleitete Kanten biegen sich mit, und die neuen Teile zeichnen sich danach Reihe für Reihe hinein wie beim ersten Wachsen (`grow.ts`).
 
 **Röntgen-Ebene** (`xray.ts`, `graph.ts`, `graphs.ts`). Ein Schalter kippt eine Klasse; die Architektur-Graphen kommen als JSON aus `data/graphs/` (aus dem Code der Projekte extrahiert), Renderer und Daten sind Lazy-Chunks. Jeder Graph zeichnet sich beim ersten Sehen einmal hinein wie der Journey-Tree (CSS-Transitions, gestartet von `reveal.ts`; Kanten öffnen sich per `clip-path`-Fenster, weil `non-scaling-stroke` Strich-Dashes in Bildschirmpixeln legt).
 
