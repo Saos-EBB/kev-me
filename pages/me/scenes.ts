@@ -7,7 +7,7 @@
 // panels stay generated here: geometry, cuts and the hashed asset URLs are data.
 import "./sections.css";
 import "./scenes.css";
-import gsap from "gsap";
+import type { Gsap } from "./fx";
 // me throwing him up, drawn as a manga panel (his face under the seal, tools/assets.sh)
 import wurfTone from "../../assets/styled/wurf-drawn-tone.webp";
 // drawn by an image model from my photo (his face sent as a blank square, tools/assets.sh)
@@ -27,6 +27,8 @@ import quatschWebm from "../../assets/styled/quatsch.webm";
 import quatschMp4 from "../../assets/styled/quatsch.mp4";
 import quatschPoster from "../../assets/styled/quatsch-poster.webp";
 import { calm } from "./motion";
+import { lite } from "./lite";
+import { reveal } from "./reveal";
 import { tHtml, type Key } from "./i18n";
 
 // every size of every drawing (tools/assets.sh): <name>-<width>.{avif,webp} → URL
@@ -182,7 +184,12 @@ export function mountScenes(root: HTMLElement) {
   page.innerHTML = PANELS.map(panelHtml).join("");
   lazyPosters(root);
   playClips(root);
-  if (calm) return;
+  // LITE: the panels come in through reveal.ts (lite.css), no GSAP
+  if (lite) reveal(page.querySelectorAll(".panel"), { threshold: 0.12 });
+}
+
+/** The panels' entrance (main.ts starts it with the GSAP of fx.ts; never under `calm` or LITE). */
+export function scenesFx(gsap: Gsap) {
   // panels slam in one after another, like turning to the page
   gsap.utils.toArray<HTMLElement>(".scenes .panel").forEach((el, i) => {
     gsap.from(el, {

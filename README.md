@@ -37,9 +37,9 @@ Der `git log` zeigt den Weg: `/me` entstand Ende November 2026 im kev.dev-Monore
 
 **Statisches Markup zuerst.** Alle Abschnitte und Texte stehen in `pages/me/index.html`; die Module in `pages/me/` hängen nur Verhalten an und füllen Generiertes. Ohne JS bleibt alles lesbar (Röntgen-Ebene sichtbar, Journey als Liste, Reveal versteckt nichts).
 
-**Ein Scroll-Takt.** Lenis wird über `gsap.ticker` getickt, ScrollTrigger hört auf Lenis (`pages/me/main.ts`), also keine zwei konkurrierenden rAF-Schleifen.
+**Ein Scroll-Takt.** Lenis wird über `gsap.ticker` getickt, ScrollTrigger hört auf Lenis (`pages/me/fx.ts`), also keine zwei konkurrierenden rAF-Schleifen. GSAP, ScrollTrigger und Lenis sind ein eigener Chunk, den `main.ts` erst nach dem Aufbau der Seite lädt; die Effekte selbst bleiben bei ihren Abschnitten (`heroFx`, `scenesFx`, …).
 
-**LITE auf Handys.** Ein Inline-Skript im `<head>` setzt `html.lite` vor dem ersten Paint (schmal ≤ 900 px oder Touch ohne Hover; `?lite`/`?full` erzwingen es, `pages/me/lite.ts`). Dieselbe Seite, nur billiger zu zeichnen (`pages/me/lite.css`): natives Scrollen statt Lenis, Hologramme ohne Scanline-Animation und Flackern, halb so viele Extrusions-Ebenen, Kästen statt `drop-shadow`-Ketten, kein Header-Blur, der Shader erst nach dem Laden und mit 20 fps.
+**LITE auf Handys.** Ein Inline-Skript im `<head>` setzt `html.lite` vor dem ersten Paint (schmal ≤ 900 px oder Touch ohne Hover; `?lite`/`?full` erzwingen es, `pages/me/lite.ts`). Dieselbe Seite, nur billiger zu zeichnen (`pages/me/lite.css`): natives Scrollen, GSAP wird gar nicht geladen (Auftritte per `reveal.ts` + CSS, das Wegdrehen des Heros als scroll-getriebene CSS-Animation), Hologramme ohne Scanline-Animation und Flackern, halb so viele Extrusions-Ebenen, Kästen statt `drop-shadow`-Ketten, kein Header-Blur, der Shader erst nach dem Laden und mit 20 fps.
 
 **Shader im Worker.** Der Hintergrund (`pages/me/smoke.ts`, `smoke-gl.ts`) ist ein Fullscreen-Shader in WebGL2 auf einem `OffscreenCanvas` in `smoke-worker.ts`, damit er nie den Main-Thread blockiert. Wo `transferControlToOffscreen` fehlt, läuft derselbe Code auf der Seite. Der Chunk wird nach dem Rest nachgeladen.
 
@@ -71,7 +71,7 @@ Kein `api/`, keine Server-Funktionen, keine Requests an Dritte beim Laden.
 ## Pros / Cons
 
 Pros:
-- Wenig Abhängigkeiten: zur Laufzeit nur GSAP, Lenis und Schriften. Der Hauptchunk von `/me` ist 155 KB (51 KB gzip), GSAP 70 KB (27 KB gzip), Stylesheets von `/me` ~83 KB (~18 KB gzip) laut `npm run build`.
+- Wenig Abhängigkeiten: zur Laufzeit nur GSAP, Lenis und Schriften. Der Hauptchunk von `/me` ist 94 KB (29 KB gzip), GSAP + ScrollTrigger + Lenis kommen als Lazy-Chunks nach (~131 KB, ~50 KB gzip; unter LITE gar nicht), Stylesheets von `/me` ~83 KB (~18 KB gzip) laut `npm run build`.
 - Lesbar ohne JS: Texte, Journey-Liste und Rechtstexte stehen im ausgelieferten HTML.
 - First Paint bewusst geschützt: Hologramm im HTML, Font-Preloads, getrimmte `@font-face`-Liste, Shader im Worker und als nachgeladener Chunk.
 - Belegte Zahlen statt Behauptungen: `numbers.ts` zeigt live nur Werte mit Status "belegt", die Graphen stammen aus dem Code.

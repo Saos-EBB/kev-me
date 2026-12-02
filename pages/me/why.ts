@@ -1,11 +1,17 @@
 // Section 5 "Warum ich baue": my draft from the handoff, word for word
-// (markup in index.html). Here only the entrance.
+// (markup in index.html). Here only the entrance: GSAP on desktop (whyFx),
+// reveal.ts + lite.css under LITE.
 import "./sections.css";
-import gsap from "gsap";
-import { calm } from "./motion";
+import type { Gsap } from "./fx";
+import { lite } from "./lite";
+import { reveal } from "./reveal";
 
 export function mountWhy(root: HTMLElement) {
-  if (calm) return;
+  if (lite) reveal(root.querySelectorAll(".why-line"), { threshold: 0.2 });
+}
+
+/** The sentences' entrance (main.ts starts it with the GSAP of fx.ts; never under `calm` or LITE). */
+export function whyFx(root: HTMLElement, gsap: Gsap) {
   // one sentence at a time, each one slams in bigger than the last fades
   gsap.utils.toArray<HTMLElement>(root.querySelectorAll(".why-line")).forEach((el) =>
     gsap.from(el, { y: 60, opacity: 0, scale: 0.96, duration: 0.7, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 82%" } }),

@@ -31,3 +31,33 @@
 /* native anchor jumps glide (Lenis did that on desktop) */
 :root.lite { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { :root.lite:not(.force-motion) { scroll-behavior: auto; } }
+
+/* --- entrances without GSAP (GSAP isn't loaded under LITE: main.ts, fx.ts) ---
+   The scenes' panels and the why sentences come in through reveal.ts like the
+   project panels (.is-in once reached), as CSS transitions. */
+:root.lite.reveal-on .scenes .panel, :root.lite.reveal-on .why-line {
+  transition: opacity 0.45s ease-out, translate 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.25), rotate 0.6s cubic-bezier(0.2, 0.8, 0.3, 1.25), scale 0.6s ease-out;
+}
+:root.lite.reveal-on .scenes .panel:not(.is-in) { opacity: 0; translate: 0 80px; rotate: -3deg; }
+:root.lite.reveal-on .scenes .panel:nth-child(even):not(.is-in) { rotate: 3deg; }
+:root.lite.reveal-on .why-line:not(.is-in) { opacity: 0; translate: 0 60px; scale: 0.96; }
+
+/* the hero turning away as it leaves (fx.ts does it with GSAP on desktop):
+   a scroll-driven CSS animation on the hero's own view timeline, run by the
+   compositor; browsers without it keep the hero still */
+@supports (animation-timeline: view()) {
+  :root.lite .hero { view-timeline: --hero block; }
+  :root.lite .hero .holo, :root.lite .hero .hero-text { animation: linear both; animation-timeline: --hero; animation-range: exit 0% exit 100%; }
+  :root.lite .hero .holo { animation-name: lite-hero-holo; }
+  :root.lite .hero .hero-text { animation-name: lite-hero-text; }
+}
+@keyframes lite-hero-holo {
+  from { transform: translateY(0) rotateX(10deg) rotateY(-24deg); }
+  to { transform: translateY(-120px) rotateX(18deg) rotateY(40deg); }
+}
+@keyframes lite-hero-text { to { translate: 0 -60px; opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  :root.lite:not(.force-motion) .hero :is(.holo, .hero-text) { animation: none; }
+  :root.lite.reveal-on:not(.force-motion) :is(.scenes .panel, .why-line) { transition: none; opacity: 1; translate: none; rotate: none; scale: none; }
+}

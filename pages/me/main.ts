@@ -6,41 +6,21 @@
 import { calm } from "./motion"; // first: sets html.force-motion before anything checks it
 import { lite } from "./lite";
 import "./base.css";
-import Lenis from "lenis";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { initLookSwitch } from "./look";
 import { applyLang, initLangSwitch } from "./i18n";
 import { initBars } from "./bars";
 import { fillHolos } from "./holo";
-import { mountHero } from "./hero";
-import { mountScenes } from "./scenes";
+import { mountHero, heroFx } from "./hero";
+import { mountScenes, scenesFx } from "./scenes";
 import { mountJourney } from "./journey";
-import { mountProjects } from "./projects";
+import { mountProjects, projectsFx } from "./projects";
 import { mountGalleries } from "./gallery";
 import { mountLightbox } from "./lightbox";
-import { mountWhy } from "./why";
+import { mountWhy, whyFx } from "./why";
 import { mountContact } from "./contact";
 import { initKanjiCards } from "./kanji";
 import { protectMedia } from "./protect";
-import { useLenis } from "./scroll";
 import "./lite.css"; // last: the LITE overrides come after the styles they override
-
-gsap.registerPlugin(ScrollTrigger);
-
-// Lenis drives the scroll, ScrollTrigger listens to it (one clock: GSAP's ticker).
-// Not under LITE (lite.ts): phones scroll natively, smoother and for free.
-if (!calm && !lite) {
-  // anchors: the header's links glide too (they stop below the header via
-  // scroll-margin-top in base.css, which Lenis respects)
-  // respectReducedMotion: off, Lenis reads the OS setting itself (default
-  // true) and drops the smoothing; motion.ts already decided (`calm`)
-  const lenis = new Lenis({ anchors: true, respectReducedMotion: false });
-  useLenis(lenis); // for scrolls started from code (scroll.ts)
-  lenis.on("scroll", ScrollTrigger.update);
-  gsap.ticker.add((time) => lenis.raf(time * 1000));
-  gsap.ticker.lagSmoothing(0);
-}
 
 const page = document.getElementById("me")!;
 fillHolos(page); // first: the hero animates its hologram
@@ -61,6 +41,19 @@ initKanjiCards(); // after everything that renders kanji (holograms, the seal)
 protectMedia();
 // blocks sit on plates over the moving background
 document.documentElement.classList.add("plates");
+// the scroll effects (Lenis, GSAP + ScrollTrigger: fx.ts) as their own chunk,
+// once the sections above are filled in. Not with reduced motion, and not
+// under LITE (lite.ts): phones scroll natively, their entrances are CSS
+// (reveal.ts, lite.css), so GSAP never even loads there.
+if (!calm && !lite) {
+  import("./fx").then(({ startFx }) => {
+    const gsap = startFx();
+    heroFx(page, gsap);
+    scenesFx(gsap);
+    projectsFx(page, gsap);
+    whyFx(page, gsap);
+  });
+}
 // the shader background (and three.js with it, ~145 KB gzip) as its own chunk:
 // it loads beside the page instead of in front of it, so the text and the
 // hero hologram don't wait for it. Under LITE it waits until the page has

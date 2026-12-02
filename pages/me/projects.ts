@@ -13,9 +13,8 @@
 // - per [data-panel]: scene frame or kanji (panels.ts), teaser and number
 //   bar (numbers.ts, with its rules: live only "belegt", bar from 2 on)
 import "./sections.css";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { calm } from "./motion";
+import type { Gsap } from "./fx";
+import { relayout } from "./scroll";
 import { reveal } from "./reveal";
 import { t, tHtml, isKey, currentLang, LANG_EVENT, type Key } from "./i18n";
 import { NUMBERS, teaserOf, barOf, barIsLive, isOpen, mangaBarsOf, barPair, type Amount, type NumberEntry } from "./numbers";
@@ -301,7 +300,7 @@ function loadGraphs(hosts: HTMLElement[]) {
     charts.length && import("./charts").then(({ loadChart }) => Promise.all(charts.map(loadChart))),
   ]).then(() => {
     // the panels got taller (when the X-ray is on): everything below moved
-    requestAnimationFrame(() => ScrollTrigger.refresh());
+    requestAnimationFrame(relayout);
   });
 }
 
@@ -350,9 +349,12 @@ export function mountProjects(root: HTMLElement) {
   root.querySelectorAll<HTMLElement>(".proj-dg[data-dg]").forEach((el) => {
     el.innerHTML = diagram(el.dataset.dg!, DIAGRAMS[el.dataset.dg!]);
   });
+}
+
+/** The diagrams' scroll timelines (main.ts starts them with the GSAP of fx.ts; with `calm` or LITE they stand drawn complete). */
+export function projectsFx(root: HTMLElement, gsap: Gsap) {
   // connections light up one after another while the diagram scrolls through
   root.querySelectorAll<SVGSVGElement>(".projects .dg").forEach((svg) => {
-    if (calm) return; // drawn complete, nothing moves
     const edges = svg.querySelectorAll(".dg-edge");
     const nodes = svg.querySelectorAll(".dg-node");
     const tl = gsap.timeline({ scrollTrigger: { trigger: svg, start: "top 75%", end: "bottom 45%", scrub: true } });
