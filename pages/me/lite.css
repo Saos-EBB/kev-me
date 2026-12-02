@@ -82,3 +82,7 @@
    their page holds its place, or the journey would count as near the screen
    and be laid out for nothing */
 :root.lite .scenes-page:empty { min-height: 2600px; }
+
+/* sections focused by the anchor homing (scroll.ts, tabindex=-1) are only
+   the starting point for Tab, not something to point at: no focus ring */
+:root.lite #me > :is(.hero, .sec)[tabindex="-1"]:focus { outline: none; }
