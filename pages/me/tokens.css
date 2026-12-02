@@ -20,12 +20,28 @@
    small sizes; Noto Sans JP Bold stays readable. unicode-range subsets: only
    the few glyphs used get downloaded. */
 @import "@fontsource/noto-sans-jp/700.css";
+/* Until those two have loaded, text is laid out with the next font in the
+   stack, and its line box metrics (ascent, descent) decide where the text
+   sits in its line. Different metrics move every line a few pixels when the
+   real font swaps in, the hero's 我 by ~70 px: a layout shift (CLS). This
+   face stands in right behind them: any local sans with a space glyph, its
+   metrics overridden to those of Dela Gothic One and Noto Sans JP (both
+   1160/-288 on 1000 units, no line gap). So the lines sit where they will
+   sit with the real font. Glyphs it lacks (kanji) still come from the fonts
+   after it in the stack, as before. */
+@font-face {
+  font-family: "Kev Metric Fallback";
+  src: local("Arial"), local("ArialMT"), local("Helvetica"), local("Roboto"), local("Roboto-Regular"),
+    local("Liberation Sans"), local("LiberationSans"), local("DejaVu Sans"), local("Noto Sans"), local("Segoe UI");
+  font-weight: 100 900;
+  ascent-override: 116%; descent-override: 28.8%; line-gap-override: 0%;
+}
 
 :root {
   /* type */
-  --font-display: "Dela Gothic One", "Hiragino Sans", "Yu Gothic", sans-serif; /* headlines, the 息子 seal */
+  --font-display: "Dela Gothic One", "Kev Metric Fallback", "Hiragino Sans", "Yu Gothic", sans-serif; /* headlines, the 息子 seal */
   --font-body: "JetBrains Mono Variable", ui-monospace, monospace;
-  --font-kanji: "Noto Sans JP", "Hiragino Sans", "Yu Gothic", sans-serif;
+  --font-kanji: "Noto Sans JP", "Kev Metric Fallback", "Hiragino Sans", "Yu Gothic", sans-serif;
   --fs-body: clamp(15px, 0.9rem + 0.2vw, 17px);
   --fs-small: 12px;
   --fs-h2: clamp(32px, 5vw, 64px);

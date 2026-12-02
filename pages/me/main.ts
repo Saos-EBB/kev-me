@@ -24,7 +24,7 @@ import "./lite.css"; // last: the LITE overrides come after the styles they over
 
 const page = document.getElementById("me")!;
 // What the first screen shows (header, hero) is set before the first paint:
-// language, switches, the plates. Everything below the hero (a full screen
+// language, switches (the plates are a class on <html> in index.html). Everything below the hero (a full screen
 // further down) is filled in right after that paint, so on a slow phone the
 // hero doesn't wait for ~300 ms of building sections nobody sees yet.
 fillHolos(page); // first: the hero animates its hologram
@@ -35,8 +35,6 @@ applyLang();
 initLangSwitch(document.querySelector(".me-lang"));
 initLookSwitch(document.querySelector(".me-looks"));
 initBars();
-// blocks sit on plates over the moving background
-document.documentElement.classList.add("plates");
 afterPaint(() => {
   mountScenes(page);
   mountJourney(page);
