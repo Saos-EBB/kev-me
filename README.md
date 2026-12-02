@@ -10,6 +10,7 @@ Live: https://kev-me.vercel.app/me
 | `/mockup` | dieselbe Seite mit einem lebendigen SVG-Hintergrund, zum Vergleichen |
 | `/links` | "More stuff": die anderen Seiten als Sternbild um `/me`, je mit "Was es ist" und "Warum es so ist" |
 | `/impressum`, `/datenschutz` | statische Rechtsseiten, DE/EN |
+| `/herkunft` | "How this was made": wie jedes Bild und jeder Clip entstanden ist (wie viel KI: keine, nur Filter, KI-angepasst, komplett KI; und warum) und wo KI beim Code und Text geholfen hat, DE/EN |
 
 ## Die Idee
 
@@ -59,7 +60,7 @@ Der `git log` zeigt den Weg: `/me` entstand Ende November 2026 im kev.dev-Monore
 - `journey-tree`: virtuelles Modul plus Baum als verschachtelte Liste im HTML.
 - `me-font-faces`: wirft alle `@font-face`-Blöcke von Dela Gothic One und Noto Sans JP heraus, deren `unicode-range` kein Zeichen aus den eigenen Quellen trifft (spart ~200 KB render-blockierendes CSS).
 - `git-log`: die letzten 10 Commits dieses Repos, zur Build-Zeit gelesen, im Kontaktbereich.
-- `legal-markup`: Impressum und Datenschutz aus `src/legal/kev-me-legal.ts` in beiden Sprachen ins HTML (das Impressum aus `legal-content.ts`).
+- `legal-markup`: Impressum, Datenschutz und Herkunft aus `src/legal/kev-me-legal.ts` in beiden Sprachen ins HTML (das Impressum aus `legal-content.ts`, die Herkunft-Karten aus `src/provenance/inventory.ts`).
 - `assetsInlineLimit`: Schriften nie als Base64 ins CSS.
 
 **Medienschutz** (`pages/me/protect.ts`): kein Kontextmenü, kein Drag, kein Long-Press auf Bildern. Laut Kommentar nur eine Hürde, kein Schutz.
@@ -67,6 +68,8 @@ Der `git log` zeigt den Weg: `/me` entstand Ende November 2026 im kev.dev-Monore
 **Asset-Pipeline** (`tools/`, nicht Teil des Builds): `assets.sh` baut alle gestylten Bilder aus Originalen in `assets/raw/` (gitignored) neu. `stylize.sh` macht aus Fotos Tusche- und Raster-Masken, die per CSS je Farbwelt eingefärbt werden; `inkify.py` (XDoG-Linien + Schraffur) als handgezeichnetere Variante; `cutout.mjs` schneidet Personen mit MediaPipe lokal im Headless-Browser frei; `great-wave.py` entfernt den Himmel aus Hokusais "Großer Welle". `img-variants.sh` legt neben jeden Screenshot in `public/projects` und `public/lab` kleinere Kopien (`<name>-<breite>w.webp`); das Build-Plugin `img-srcset` (`vite.config.ts`) macht daraus `srcset`/`sizes`, der Bildbetrachter öffnet weiter das Original.
 
 Kein `api/`, keine Server-Funktionen, keine Requests an Dritte beim Laden.
+
+**Herkunft der Bilder** (`src/provenance/inventory.ts`): eine Liste aller Bilder und Clips mit KI-Anteil (`none`, `filter`, `partial`, `full`, dazu fremde und noch nicht eingeordnete), was gemacht wurde und warum. Daraus entstehen die Karten auf `/herkunft`. Neues Bild: eine Zeile in `inventory.ts`.
 
 ## Pros / Cons
 
