@@ -169,6 +169,22 @@ a:focus-visible {
   color: var(--btn-hover-text);
 }
 
+/* The open button plus the repo and further links next to it. */
+.site-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+}
+
+.site-more {
+  color: var(--muted);
+}
+
+.site-more:hover {
+  color: inherit;
+}
+
 .site-screens {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

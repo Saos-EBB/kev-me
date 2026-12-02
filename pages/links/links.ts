@@ -7,14 +7,25 @@ import { UI } from "../../src/i18n/ui";
 
 const t = (de: string, en: string, ru: string, ja: string) => pick({ de, en, ru, ja });
 
-type Site = { id: string; label: string; name: string; url?: string; what: string; why: string; shots: [string, string][] };
+// kev.dev is split up: every page lives in its own repo with its own address.
+// Only /me, /mockup, /links and the legal pages are on this one.
+const GH = "https://github.com/Saos-EBB/";
+const LESS = "https://kev-less.vercel.app";
+const ACTIVE = "https://kev-active.vercel.app";
+const CT = "https://kev-ct.vercel.app";
+const LEGACY = "https://kev-legacy-saos.vercel.app";
+const CONCEPT = "https://yourbrand-concept.vercel.app";
+
+// repo: the public GitHub repo, shown as a "Code" link. more: further links.
+type Site = { id: string; label: string; name: string; url?: string; repo?: string; more?: [string, string][]; what: string; why: string; shots: [string, string][] };
 
 const SITES: Site[] = [
   {
     id: "lessAdhd",
     label: "lessAdhd",
     name: t("Das Portfolio: lessAdhd", "The portfolio: lessAdhd", "Портфолио: lessAdhd", "ポートフォリオ: lessAdhd"),
-    url: "/lessAdhd",
+    url: `${LESS}/lessAdhd`,
+    repo: "kev-less",
     what: t(
       "Meine Hauptseite: ein einziger Scroll-Ablauf mit Projekten, Über mich und Kontakt, ohne Frontend-Framework in TypeScript gebaut.",
       "My main site: one single scroll flow with projects, about and contact, built in TypeScript without a frontend framework.",
@@ -34,7 +45,8 @@ const SITES: Site[] = [
     id: "adhd",
     label: "adhdActivated",
     name: "adhdActivated",
-    url: "/adhdActivated",
+    url: `${ACTIVE}/adhdActivated`,
+    repo: "kev-active",
     what: t(
       "Dieselben Inhalte als Raum: Ein Sägeblatt trifft einen Schädel, und das Blut macht die Wege zu Über mich, Projekten und Kontakt erst sichtbar. Am Ende fliegen alle Blätter.",
       "The same content as a room: a saw blade hits a skull, and only the blood reveals the ways to about, projects and contact. At the end all the blades fly.",
@@ -57,6 +69,7 @@ const SITES: Site[] = [
     label: "Casual",
     name: "kev.dev Casual",
     url: "https://kevdev-casual.vercel.app",
+    repo: "kevdev-casual",
     what: t(
       "Mein Angebot für Produktseiten mit 3D und Scroll-Animationen, dazu drei Demos mit erfundenen Produkten: ein Kaffeefilter, ein Laptop und eine Limo.",
       "My offer for product pages with 3D and scroll animation, plus three demos with made-up products: a coffee filter, a laptop and a soda.",
@@ -78,7 +91,8 @@ const SITES: Site[] = [
     id: "ct",
     label: t("Kopf-CT", "Head CT", "КТ головы", "頭部CT"),
     name: t("Das Portfolio als Kopf-CT", "The portfolio as a head CT", "Портфолио как КТ головы", "頭部CTとしてのポートフォリオ"),
-    url: "/ct-look",
+    url: `${CT}/ct-look`,
+    repo: "kev-ct",
     what: t(
       "Meine Projekte in einem Schädel aus Punkten, der sich beim Scrollen öffnet. Jedes Projekt ist eine Hirnregion. Am Ende ist der Schädel wieder zu, und daneben stehen die Kontakt-Links. Die Seite gibt es nur auf Deutsch.",
       "My projects inside a skull made of points that opens as you scroll. Every project is a brain region. At the end the skull is closed again, with the contact links next to it. The page is in German only.",
@@ -121,7 +135,9 @@ const SITES: Site[] = [
     id: "notHosted",
     label: "notHosted",
     name: "notHosted",
-    url: "/notHosted",
+    url: `${LEGACY}/notHosted`,
+    repo: "kev-legacy",
+    more: [[t("YourBrand: das Plattformkonzept", "YourBrand: the platform concept", "YourBrand: концепция платформы", "YourBrand: プラットフォームのコンセプト"), CONCEPT]],
     what: t(
       "YourBrand und TschoBBo im Überblick: Umfang, Videos, Screens, die Postgres-Abfragen samt ihrer Geschichte und der Loadtester. Beide laufen gerade nicht öffentlich, eine Live-Demo setze ich auf Anfrage auf. Die Seite gibt es nur auf Deutsch.",
       "YourBrand and TschoBBo at a glance: scope, videos, screens, the Postgres queries and how they changed, and the load tester. Neither is publicly hosted right now, but I set up a live demo on request. The page is in German only.",
@@ -169,6 +185,7 @@ const GAMES: Site[] = [
     label: "Frost Grind",
     name: "Frost Grind",
     url: "https://saosgonegametry02.vercel.app",
+    repo: "AoeGrinder",
     what: t(
       "Ein Browser-Game, das ich aus Spaß mache: AoE-Grinden wie der Mage in WoW Classic als Roguelike, mit Level-Karten, Runen, Relikten und Gear, das man an der Figur sieht. Zwei Klassen, generierte Maps in fünf Themes, Portale und eine Weltkarte. Der Prototyp ist fast fertig, gerade läuft der Feinschliff an Maps, Items und Kosmetik. Spielbar nur am Desktop.",
       "A browser game I make for fun: AoE grinding like the mage in WoW Classic as a roguelike, with level-up cards, runes, relics and gear you can see on the character. Two classes, generated maps in five themes, portals and a world map. The prototype is nearly done, right now I'm polishing maps, items and cosmetics. Desktop only.",
@@ -222,22 +239,28 @@ const STARS = Array.from({ length: 90 }, () =>
 const depth = (id: string): number => (TREE[id].parent ? 1 + depth(TREE[id].parent!) : 0);
 
 // The page the visitor just came from isn't offered again. Other sites of mine
-// only send their origin along, this one its whole path.
+// (lessAdhd, adhdActivated, … all on their own domains now) usually only send
+// their origin along, this one its whole path.
 const norm = (u: URL) => u.origin + u.pathname.replace(/(\/index)?(\.html)?\/?$/, "").replace(/^(\/adhdActivated)\/.*/, "$1");
 function cameFrom() {
   try { return document.referrer ? norm(new URL(document.referrer)) : null; } catch { return null; }
 }
 const from = cameFrom();
+const fromSite = (url: string) => {
+  const u = new URL(url, location.href);
+  return norm(u) === from || u.origin === from;
+};
 // From one of the two main pages it takes on that page's look, and its current
-// theme there. Every other way in keeps the plain one.
+// theme there if this origin knows it (their storage stays on their domain).
+// Every other way in keeps the plain one.
 const stored = (area: Storage, key: string) => {
   try { return area.getItem(key); } catch { return null; }
 };
-const here = location.origin;
-const source = from === `${here}/lessAdhd` ? "lessAdhd" : from === `${here}/adhdActivated` ? "adhdActivated" : from === `${here}/me` ? "me" : null;
+const BACK = { lessAdhd: `${LESS}/lessAdhd`, adhdActivated: `${ACTIVE}/adhdActivated`, me: "/me" };
+const source = (Object.keys(BACK) as (keyof typeof BACK)[]).find((k) => fromSite(BACK[k])) ?? null;
 if (source === "lessAdhd") document.documentElement.dataset.look = stored(sessionStorage, "theme") === "dark" ? "less-dark" : "less-light";
 if (source === "adhdActivated") document.documentElement.dataset.look = stored(localStorage, "kev-ai-theme") === "white" ? "activated-white" : "activated-red";
-const isFrom = (s: Site) => !!s.url && norm(new URL(s.url, location.href)) === from;
+const isFrom = (s: Site) => !!s.url && fromSite(s.url);
 
 const ALL = [...SITES, ...GAMES];
 const byId = new Map(ALL.map((s) => [s.id, s]));
@@ -296,10 +319,14 @@ const detailHtml = (s: Site) => `
       <div><h3>${t("Was es ist", "What it is", "Что это", "これは何か")}</h3><p>${s.what}</p></div>
       <div><h3>${t("Warum es so ist", "Why it is that way", "Почему так", "なぜこうなのか")}</h3><p>${s.why}</p></div>
     </div>
+    <div class="site-actions">
     ${isFrom(s)
       ? `<p class="site-closed">${t("Von hier kommst du gerade", "You just came from here", "Вы только что оттуда", "今ここから来ました")}</p>`
       : s.url ? `<a class="site-open" href="${s.url}" target="_blank" rel="noopener">${t("Seite öffnen", "Open site", "Открыть сайт", "サイトを開く")} ↗</a>`
       : `<p class="site-closed">${t("Noch nicht öffentlich", "Not public yet", "Пока не опубликовано", "まだ公開していません")}</p>`}
+    ${[...(s.more ?? []), ...(s.repo ? [[`${t("Code auf GitHub", "Code on GitHub", "Код на GitHub", "GitHubのコード")}: ${s.repo}`, GH + s.repo]] : [])]
+      .map(([label, url]) => `<a class="site-more" href="${url}" target="_blank" rel="noopener">${label} ↗</a>`).join("")}
+    </div>
     <div class="site-screens">
       ${s.shots.map(([file, alt]) => `<a href="/more-stuff/${file}.webp" target="_blank" rel="noopener"><img src="/more-stuff/${file}.webp" alt="${alt}" width="1280" height="800" loading="lazy" decoding="async" /></a>`).join("")}
     </div>`;
@@ -308,7 +335,7 @@ document.documentElement.lang = LANG;
 const root = document.getElementById("links")!;
 root.className = "links";
 root.innerHTML = `
-  <a class="links-back" href="${source ? `/${source}` : "/"}">← ${source ?? "kev.dev"}</a>
+  <a class="links-back" href="${source ? BACK[source] : "/"}">← ${source ?? "kev.dev"}</a>
   <h1 class="links-title">${UI.moreStuff}</h1>
   <p class="links-lead">${t(
     "Was ich sonst noch gebaut habe. Zusammen zeigt es, wie ich mir Fullstack beibringe und wie die Teile zusammenspielen: YourBrand als Plattform, daraus das Shop-Modul mit Maschenwerk als Demo, und ein eigener Loadtester für beide. Dazu die Frontends für mein Portfolio, die ich weiterentwickle: zuerst Stil und Idee, dann Performance, dann die Handy-Version.",
@@ -329,6 +356,7 @@ root.innerHTML = `
     <span>© 2026 Kevin Schaberl</span>
     <a href="/impressum">${UI.impressum}</a>
     <a href="/datenschutz">${UI.datenschutz}</a>
+    <a href="${GH}kev-me" target="_blank" rel="noopener">${t("Code dieser Seite: kev-me", "This page's code: kev-me", "Код этой страницы: kev-me", "このページのコード: kev-me")} ↗</a>
   </footer>`;
 
 const dialog = root.querySelector<HTMLDialogElement>(".detail")!;
