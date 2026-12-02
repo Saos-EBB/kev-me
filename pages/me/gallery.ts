@@ -72,7 +72,7 @@ function mountGallery(gal: HTMLElement) {
     target = to;
     const t = track();
     t.style.scrollSnapType = "none";
-    const g = glide(t.scrollLeft, all[to].offsetLeft, (v) => { t.scrollLeft = v; });
+    const g = glide(() => t.scrollLeft, all[to].offsetLeft, (v) => { t.scrollLeft = v; });
     run = { g, t };
     g.done.then(() => { if (run?.g === g) stop(); });
   };

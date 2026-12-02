@@ -41,15 +41,18 @@ export type Glide = {
 
 const easeOutCubic = (p: number) => 1 - (1 - p) ** 3;
 
-/** Tweens a number from `from` to `to` (easeOutCubic, one step per frame) and
- * hands each value to `set`. Our own glide instead of scrollTo({ behavior:
- * "smooth" }): that one depends on the browser's smooth scrolling, and where
- * that is off (Chromium's --disable-smooth-scrolling, desktops with
- * animations switched off) it jumps. Under `calm` it sets `to` at once.
- * `to` may be a function: read every frame, so the end can move while it
- * runs (a section laid out on the way); it re-aims from where it is, without
- * a jump. */
-export function glide(from: number, to: number | (() => number), set: (v: number) => void, ms = 400): Glide {
+/** Glides a value (a scroll position) to `to` in `ms` (easeOutCubic, one
+ * step per frame): `get` reads where it is, `set` moves it. Our own glide
+ * instead of scrollTo({ behavior: "smooth" }): that one depends on the
+ * browser's smooth scrolling, and where that is off (Chromium's
+ * --disable-smooth-scrolling, desktops with animations switched off) it
+ * jumps. Under `calm` it sets `to` at once.
+ * Each frame closes the same share of the distance that is left as the
+ * easing curve does, measured from where the value is now: so `to` may be a
+ * function, read every frame, and the end may move while it runs (a section
+ * laid out on the way) or the value be shifted underneath (scroll anchoring),
+ * without a jump. At the end it sits exactly on `to`. */
+export function glide(get: () => number, to: number | (() => number), set: (v: number) => void, ms = 400): Glide {
   const aim = typeof to === "function" ? to : () => to;
   let raf = 0;
   let finish!: (arrived: boolean) => void;
@@ -59,21 +62,15 @@ export function glide(from: number, to: number | (() => number), set: (v: number
     finish(true);
     return { cancel: () => {}, done };
   }
-  let start = from;
-  let end = aim();
   let t0 = -1;
+  let left = 1; // the share of the way still to go after the last frame
   const tick = (now: number) => {
-    if (t0 < 0) t0 = now;
+    if (t0 < 0) t0 = now - 1000 / 60; // the first frame already moves
     const p = Math.min(1, (now - t0) / ms);
-    const e = easeOutCubic(p);
-    const next = aim();
-    if (next !== end && p < 1) {
-      // keep the current value: start so that start + (next - start) * e still is it
-      const cur = start + (end - start) * e;
-      start = e < 1 ? (cur - next * e) / (1 - e) : cur;
-      end = next;
-    } else end = next;
-    set(p < 1 ? start + (end - start) * e : end);
+    const r = 1 - easeOutCubic(p);
+    const end = aim();
+    set(r <= 0 ? end : end - (end - get()) * (r / left));
+    left = r;
     if (p < 1) raf = requestAnimationFrame(tick);
     else { raf = 0; finish(true); }
   };
