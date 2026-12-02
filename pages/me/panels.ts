@@ -7,8 +7,9 @@
 // shows up only in `npm run dev`, as a marked placeholder; live it's left out.
 import type { Key } from "./i18n";
 
-/** a picture in the scene's place: its file, size (no layout shift) and alt text (dictionary key) */
-export type SceneShot = { src: string; w: number; h: number; alt: Key };
+/** a picture in the scene's place: its file, size (no layout shift) and alt text (dictionary key);
+ * widths: its smaller copies <name>-<w>w.<ext> (tools/img-variants.sh), for the srcset */
+export type SceneShot = { src: string; w: number; h: number; alt: Key; widths?: number[] };
 export type PanelArt = { scene: true } | { shot: SceneShot } | { kanji?: string };
 
 export type Panel = {
@@ -27,9 +28,9 @@ export const PANELS: Record<string, Panel> = {
   db: {},
   loadtest: {},
   // the mascot from the JoBBoT README stands in the scene's place
-  tschobbo: { art: { shot: { src: "/projects/jobbot/tschobbo.webp", w: 1024, h: 559, alt: "proj.tschobbo.mascot" } } },
+  tschobbo: { art: { shot: { src: "/projects/jobbot/tschobbo.webp", w: 1024, h: 559, alt: "proj.tschobbo.mascot", widths: [480, 720, 960] } } },
   // the last panel: the page itself (a still of the earlier kev.dev's cloth hero)
-  kevdev: { art: { shot: { src: "/lab/kevdev-scroll-poster.webp", w: 1024, h: 640, alt: "proj.kevdev.shot" } } },
+  kevdev: { art: { shot: { src: "/lab/kevdev-scroll-poster.webp", w: 1024, h: 640, alt: "proj.kevdev.shot", widths: [480, 720, 960] } } },
   // the small panels: big kanji + screentone; where kanji or SFX are left
   // out, they're not chosen yet
   agenttile: { art: { kanji: "窓" } }, // mado, window: everything in one window

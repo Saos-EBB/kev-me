@@ -25,18 +25,20 @@ src="$RAW/ai-selfie-hund.png"
 seeds=(5,5 1080,5 700,40 540,150 1000,150 1060,700 900,30 5,150 5,300 5,450 30,30 60,10 15,100)
 fill=(); for p in "${seeds[@]}"; do fill+=(-draw "color $p floodfill"); done
 convert "$src" -colorspace Gray -fuzz 18% -fill white "${fill[@]}" -level 15%,92% "$RAW/prep/drawn.png"
-for w in 600 1086; do
+for w in 600 720 900 1086; do
   ffmpeg -v error -y -i "$RAW/prep/drawn.png" -vf "scale=$w:-2:flags=lanczos" -c:v libaom-av1 -crf 32 -still-picture 1 -pix_fmt yuv420p "assets/styled/selfie-hund-$w.avif"
   ffmpeg -v error -y -i "$RAW/prep/drawn.png" -vf "scale=$w:-2:flags=lanczos" -c:v libwebp -quality 60 "assets/styled/selfie-hund-$w.webp"
 done
 convert "$src" -colorspace Gray -fuzz 18% -fill "#ff0000" "${fill[@]}" -fill black +opaque "#ff0000" -fill white -opaque "#ff0000" \
   -negate -morphology Open Disk:3 -blur 0x2 -evaluate multiply 0.35 \
   -alpha copy -channel RGB -evaluate set 0 +channel -quality 82 assets/styled/selfie-hund-tone.webp
-echo "ai-selfie-hund → assets/styled/selfie-hund-{600,1086}.{avif,webp}, selfie-hund-tone.webp"
+echo "ai-selfie-hund → assets/styled/selfie-hund-{600,720,900,1086}.{avif,webp}, selfie-hund-tone.webp"
 
 # A finished drawing (white ground, grayscale) → assets/styled/<name>-<w>.{avif,webp}
-# for each width, plus <name>-tone.webp: the accent wash under everything that
-# isn't connected to the white ground, at 35 %.
+# for each width (pages/me/scenes.ts offers all of them in its srcset: 720/900
+# are what 2x phones and 1x desktops pick, the large ones go to 3x phones),
+# plus <name>-tone.webp: the accent wash under everything that isn't
+# connected to the white ground, at 35 %.
 drawn_out() {
   local prep="$1" name="$2"; shift 2
   for w in "$@"; do
@@ -93,20 +95,20 @@ img = Image.fromarray(out).point(lambda v: max(0, min(255, round((v - 10) * 255 
 img.save(sys.argv[2])
 print("wurf-drawn", img.size)
 PY
-drawn_out "$RAW/prep/wurf-drawn.png" wurf-drawn 600 1024
-echo "manga-wurf → assets/styled/wurf-drawn-{600,1024}.{avif,webp}, wurf-drawn-tone.webp"
+drawn_out "$RAW/prep/wurf-drawn.png" wurf-drawn 600 720 900 1024
+echo "manga-wurf → assets/styled/wurf-drawn-{600,720,900,1024}.{avif,webp}, wurf-drawn-tone.webp"
 
 # cooking: dim sum folded by hand, udon with crispy pork and peas, drawn as a
 # manga panel by an image model (only my hands and forearms in it)
 magick "$RAW/manga-kochen.png" -colorspace Gray -level 4%,96% "$RAW/prep/kochen-drawn.png"
-drawn_out "$RAW/prep/kochen-drawn.png" kochen-drawn 600 1100 1536
-echo "manga-kochen → assets/styled/kochen-drawn-{600,1100,1536}.{avif,webp}, kochen-drawn-tone.webp"
+drawn_out "$RAW/prep/kochen-drawn.png" kochen-drawn 600 720 900 1100 1536
+echo "manga-kochen → assets/styled/kochen-drawn-{600,720,900,1100,1536}.{avif,webp}, kochen-drawn-tone.webp"
 
 # coding at my desk, first-person, drawn as a manga panel by an image model
 # from a photo of my room (only my hands in it)
 magick "$RAW/manga-coden.png" -colorspace Gray -level 4%,96% "$RAW/prep/coden-drawn.png"
-drawn_out "$RAW/prep/coden-drawn.png" coden-drawn 600 1100 1536
-echo "manga-coden → assets/styled/coden-drawn-{600,1100,1536}.{avif,webp}, coden-drawn-tone.webp"
+drawn_out "$RAW/prep/coden-drawn.png" coden-drawn 600 720 900 1100 1536
+echo "manga-coden → assets/styled/coden-drawn-{600,720,900,1100,1536}.{avif,webp}, coden-drawn-tone.webp"
 
 # two skate tricks, drawn as manga frame sequences by an image model from my
 # videos. GIFs are far too heavy for the page: looping VP9 WebM + an H.264 MP4

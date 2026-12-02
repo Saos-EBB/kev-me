@@ -10,32 +10,12 @@ import "./scenes.css";
 import gsap from "gsap";
 // me throwing him up, drawn as a manga panel (his face under the seal, tools/assets.sh)
 import wurfTone from "../../assets/styled/wurf-drawn-tone.webp";
-import wurfAvifS from "../../assets/styled/wurf-drawn-600.avif";
-import wurfAvifL from "../../assets/styled/wurf-drawn-1024.avif";
-import wurfWebpS from "../../assets/styled/wurf-drawn-600.webp";
-import wurfWebpL from "../../assets/styled/wurf-drawn-1024.webp";
 // drawn by an image model from my photo (his face sent as a blank square, tools/assets.sh)
 import drawnTone from "../../assets/styled/selfie-hund-tone.webp";
-import drawnAvifS from "../../assets/styled/selfie-hund-600.avif";
-import drawnAvifL from "../../assets/styled/selfie-hund-1086.avif";
-import drawnWebpS from "../../assets/styled/selfie-hund-600.webp";
-import drawnWebpL from "../../assets/styled/selfie-hund-1086.webp";
 // cooking, drawn as a manga panel (only my hands in it, tools/assets.sh)
 import kochenTone from "../../assets/styled/kochen-drawn-tone.webp";
-import kochenAvifS from "../../assets/styled/kochen-drawn-600.avif";
-import kochenAvifM from "../../assets/styled/kochen-drawn-1100.avif";
-import kochenAvifL from "../../assets/styled/kochen-drawn-1536.avif";
-import kochenWebpS from "../../assets/styled/kochen-drawn-600.webp";
-import kochenWebpM from "../../assets/styled/kochen-drawn-1100.webp";
-import kochenWebpL from "../../assets/styled/kochen-drawn-1536.webp";
 // coding at my desk, first-person (only my hands in it, tools/assets.sh)
 import codenTone from "../../assets/styled/coden-drawn-tone.webp";
-import codenAvifS from "../../assets/styled/coden-drawn-600.avif";
-import codenAvifM from "../../assets/styled/coden-drawn-1100.avif";
-import codenAvifL from "../../assets/styled/coden-drawn-1536.avif";
-import codenWebpS from "../../assets/styled/coden-drawn-600.webp";
-import codenWebpM from "../../assets/styled/coden-drawn-1100.webp";
-import codenWebpL from "../../assets/styled/coden-drawn-1536.webp";
 // two skate tricks as drawn frame sequences, looping (GIF → video, tools/assets.sh)
 import skate1Webm from "../../assets/styled/skate-1.webm";
 import skate1Mp4 from "../../assets/styled/skate-1.mp4";
@@ -49,10 +29,13 @@ import quatschPoster from "../../assets/styled/quatsch-poster.webp";
 import { calm } from "./motion";
 import { tHtml, type Key } from "./i18n";
 
+// every size of every drawing (tools/assets.sh): <name>-<width>.{avif,webp} → URL
+const SIZES = import.meta.glob<string>(["../../assets/styled/*-[0-9]*.avif", "../../assets/styled/*-[0-9]*.webp", "!**/great-wave-*"], { eager: true, query: "?url", import: "default" });
+
 type Seal = { x: number; y: number; size: number };
 // a finished drawing: grayscale, multiplied onto paper + an accent wash
-type Drawn = { avif: [string, string]; webp: [string, string]; tone: string; w: number; h: number; label: Key; /** its width beside the others from 761 px, in vw (for sizes: the browser picks the smallest file that is still sharp) */ vw: number;
-  /** a width between the two (desktop, ~900-1100 px shown) */ mid?: { w: number; avif: string; webp: string }; seal?: Seal };
+// name: its files in assets/styled, one per width (SIZES); w × h: the largest
+type Drawn = { name: string; tone: string; w: number; h: number; label: Key; /** its width beside the others from 761 px, in vw (for sizes: the browser picks the smallest file that is still sharp) */ vw: number; seal?: Seal };
 // a drawn frame sequence on a loop, multiplied onto paper like a drawing
 // delay: ms before its first start, so the clips beside each other don't move in step
 type Clip = { webm: string; mp4: string; poster: string; w: number; h: number; label: Key; delay?: number };
@@ -79,8 +62,7 @@ const PANELS: Panel[] = [
     cut: [[-60, 0], [780, 0], [760, 540], [-60, 560]],
     cap: [16, 16],
     drawn: {
-      avif: [codenAvifS, codenAvifL], webp: [codenWebpS, codenWebpL], tone: codenTone, w: 1536, h: 1024, vw: 62,
-      mid: { w: 1100, avif: codenAvifM, webp: codenWebpM },
+      name: "coden-drawn", tone: codenTone, w: 1536, h: 1024, vw: 62,
       label: "scenes.coden.alt",
     },
   },
@@ -91,7 +73,7 @@ const PANELS: Panel[] = [
     cap: [822, 8],
     stampLow: true, // on phones the top-right is his seal
     drawn: {
-      avif: [wurfAvifS, wurfAvifL], webp: [wurfWebpS, wurfWebpL], tone: wurfTone, w: 1024, h: 1956, vw: 47,
+      name: "wurf-drawn", tone: wurfTone, w: 1024, h: 1956, vw: 47,
       label: "scenes.spielen.alt",
       seal: { x: 57.5, y: 5.05, size: 6.5 }, // just over his face, seen from the side
     },
@@ -102,8 +84,7 @@ const PANELS: Panel[] = [
     cut: [[-60, 578], [760, 558], [739, 1105], [-60, 1125]],
     cap: [16, 1074],
     drawn: {
-      avif: [kochenAvifS, kochenAvifL], webp: [kochenWebpS, kochenWebpL], tone: kochenTone, w: 1536, h: 1024, vw: 63,
-      mid: { w: 1100, avif: kochenAvifM, webp: kochenWebpM },
+      name: "kochen-drawn", tone: kochenTone, w: 1536, h: 1024, vw: 63,
       label: "scenes.kochen.alt",
     },
   },
@@ -114,7 +95,7 @@ const PANELS: Panel[] = [
     cap: [16, 1700],
     stamp: [370, 1680], // above the caption
     drawn: {
-      avif: [drawnAvifS, drawnAvifL], webp: [drawnWebpS, drawnWebpL], tone: drawnTone, w: 1086, h: 1448, vw: 36,
+      name: "selfie-hund", tone: drawnTone, w: 1086, h: 1448, vw: 36,
       label: "scenes.hund.alt",
       seal: { x: 71, y: 36, size: 47 }, // over the blank square where his face was
     },
@@ -149,12 +130,17 @@ const PANELS: Panel[] = [
 const sealHtml = (s?: Seal) =>
   s ? `<div class="art-seal" style="left:${s.x}%;top:${s.y}%;width:${s.size}%;--seal:${s.size}" aria-hidden="true"><span lang="ja">息子</span></div>` : "";
 
-const srcset = (d: Drawn, f: "avif" | "webp") => [`${d[f][0]} 600w`, d.mid && `${d.mid[f]} ${d.mid.w}w`, `${d[f][1]} ${d.w}w`].filter(Boolean).join(", ");
+// all widths of a drawing in one format, smallest first: 600 for small
+// screens, 720/900 for 2x phones and 1x desktops, the large ones for 3x phones and wide screens
+const sizesOf = (d: Drawn, f: "avif" | "webp") => Object.entries(SIZES)
+  .map(([path, url]) => [Number(path.match(new RegExp(`/${d.name}-(\\d+)\\.${f}$`))?.[1]), url] as const)
+  .filter(([w]) => w > 0).sort((a, b) => a[0] - b[0]);
+const srcset = (d: Drawn, f: "avif" | "webp") => sizesOf(d, f).map(([w, url]) => `${url} ${w}w`).join(", ");
 const drawnHtml = (d: Drawn) => `
   <div class="art art-drawn" style="--ar:${d.w}/${d.h};--m:url(${d.tone})">
     <picture>
       <source type="image/avif" srcset="${srcset(d, "avif")}" sizes="(max-width: 760px) 92vw, ${d.vw}vw">
-      <img src="${d.webp[1]}" srcset="${srcset(d, "webp")}" sizes="(max-width: 760px) 92vw, ${d.vw}vw"
+      <img src="${sizesOf(d, "webp").at(-1)![1]}" srcset="${srcset(d, "webp")}" sizes="(max-width: 760px) 92vw, ${d.vw}vw"
         width="${d.w}" height="${d.h}" loading="lazy" decoding="async" alt="${tHtml(d.label)}" data-i18n-attr="alt:${d.label}">
     </picture>
     ${sealHtml(d.seal)}
@@ -162,7 +148,7 @@ const drawnHtml = (d: Drawn) => `
 
 const clipHtml = (c: Clip) => `
   <div class="art art-clip" style="--ar:${c.w}/${c.h}">
-    <video data-delay="${c.delay ?? 0}" muted loop playsinline disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noplaybackrate noremoteplayback" preload="none" poster="${c.poster}" width="${c.w}" height="${c.h}" aria-label="${tHtml(c.label)}" data-i18n-attr="aria-label:${c.label}">
+    <video data-delay="${c.delay ?? 0}" muted loop playsinline disablepictureinpicture disableremoteplayback controlslist="nodownload nofullscreen noplaybackrate noremoteplayback" preload="none" data-poster="${c.poster}" width="${c.w}" height="${c.h}" aria-label="${tHtml(c.label)}" data-i18n-attr="aria-label:${c.label}">
       <source src="${c.webm}" type="video/webm">
       <source src="${c.mp4}" type="video/mp4">
     </video>
@@ -194,6 +180,7 @@ export function mountScenes(root: HTMLElement) {
   const page = root.querySelector<HTMLElement>(".scenes-page")!;
   page.style.setProperty("--page-ar", `${PAGE_W}/${PAGE_H}`);
   page.innerHTML = PANELS.map(panelHtml).join("");
+  lazyPosters(root);
   playClips(root);
   if (calm) return;
   // panels slam in one after another, like turning to the page
@@ -203,6 +190,21 @@ export function mountScenes(root: HTMLElement) {
       scrollTrigger: { trigger: el, start: "top 88%" },
     });
   });
+}
+
+// a <video poster> downloads with the page, even far below the screen (unlike
+// a lazy <img>): the first frames (~125 KB) get their poster once the panel
+// comes within reach, like the browser does for lazy images
+function lazyPosters(root: HTMLElement) {
+  const io = new IntersectionObserver((entries) => {
+    for (const e of entries) {
+      if (!e.isIntersecting) continue;
+      const v = e.target as HTMLVideoElement;
+      v.poster = v.dataset.poster!;
+      io.unobserve(v);
+    }
+  }, { rootMargin: "1250px 0px" });
+  root.querySelectorAll<HTMLVideoElement>(".art-clip video[data-poster]").forEach((v) => io.observe(v));
 }
 
 // the clips loop only while on screen (and load only then). Never a player

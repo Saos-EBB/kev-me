@@ -93,6 +93,9 @@ function mountGallery(gal: HTMLElement) {
         view = panel;
         target = -1;
         panel.querySelectorAll<HTMLImageElement>("img[data-src]").forEach((img) => {
+          // the smaller copies first (vite.config.ts "img-srcset"), so only the fitting one loads
+          if (img.dataset.srcset) img.srcset = img.dataset.srcset;
+          img.removeAttribute("data-srcset");
           img.src = img.dataset.src!;
           img.removeAttribute("data-src");
         });

@@ -55,6 +55,7 @@ Der `git log` zeigt den Weg: `/me` entstand Ende November 2026 im kev.dev-Monore
 
 **Build-Plugins** in `vite.config.ts`:
 - `mockup-markup`: `/mockup` bekommt Header, Abschnitte und Footer aus `pages/me/index.html` (eine Kopie der Texte).
+- `img-srcset`: jedes `<img>`, dessen Datei in `public/` kleinere Kopien hat (`tools/img-variants.sh`), bekommt `srcset` (bzw. `data-srcset` in geschlossenen Galerie-Tabs) und `sizes="auto, …"`.
 - `journey-tree`: virtuelles Modul plus Baum als verschachtelte Liste im HTML.
 - `me-font-faces`: wirft alle `@font-face`-Blöcke von Dela Gothic One und Noto Sans JP heraus, deren `unicode-range` kein Zeichen aus den eigenen Quellen trifft (spart ~200 KB render-blockierendes CSS).
 - `git-log`: die letzten 10 Commits dieses Repos, zur Build-Zeit gelesen, im Kontaktbereich.
@@ -63,7 +64,7 @@ Der `git log` zeigt den Weg: `/me` entstand Ende November 2026 im kev.dev-Monore
 
 **Medienschutz** (`pages/me/protect.ts`): kein Kontextmenü, kein Drag, kein Long-Press auf Bildern. Laut Kommentar nur eine Hürde, kein Schutz.
 
-**Asset-Pipeline** (`tools/`, nicht Teil des Builds): `assets.sh` baut alle gestylten Bilder aus Originalen in `assets/raw/` (gitignored) neu. `stylize.sh` macht aus Fotos Tusche- und Raster-Masken, die per CSS je Farbwelt eingefärbt werden; `inkify.py` (XDoG-Linien + Schraffur) als handgezeichnetere Variante; `cutout.mjs` schneidet Personen mit MediaPipe lokal im Headless-Browser frei; `great-wave.py` entfernt den Himmel aus Hokusais "Großer Welle".
+**Asset-Pipeline** (`tools/`, nicht Teil des Builds): `assets.sh` baut alle gestylten Bilder aus Originalen in `assets/raw/` (gitignored) neu. `stylize.sh` macht aus Fotos Tusche- und Raster-Masken, die per CSS je Farbwelt eingefärbt werden; `inkify.py` (XDoG-Linien + Schraffur) als handgezeichnetere Variante; `cutout.mjs` schneidet Personen mit MediaPipe lokal im Headless-Browser frei; `great-wave.py` entfernt den Himmel aus Hokusais "Großer Welle". `img-variants.sh` legt neben jeden Screenshot in `public/projects` und `public/lab` kleinere Kopien (`<name>-<breite>w.webp`); das Build-Plugin `img-srcset` (`vite.config.ts`) macht daraus `srcset`/`sizes`, der Bildbetrachter öffnet weiter das Original.
 
 Kein `api/`, keine Server-Funktionen, keine Requests an Dritte beim Laden.
 
