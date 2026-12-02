@@ -28,7 +28,9 @@
   }
 }
 
-/* native anchor jumps glide (Lenis did that on desktop) */
+/* native anchor jumps glide (Lenis did that on desktop); the page's own
+   anchor links home instead (liteAnchors() in scroll.ts), since the sections
+   below are laid out only on the way (content-visibility, end of this file) */
 :root.lite { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { :root.lite:not(.force-motion) { scroll-behavior: auto; } }
 
@@ -80,3 +82,7 @@
    their page holds its place, or the journey would count as near the screen
    and be laid out for nothing */
 :root.lite .scenes-page:empty { min-height: 2600px; }
+
+/* sections focused by the anchor homing (scroll.ts, tabindex=-1) are only
+   the starting point for Tab, not something to point at: no focus ring */
+:root.lite #me > :is(.hero, .sec)[tabindex="-1"]:focus { outline: none; }
