@@ -426,7 +426,16 @@ html.lb-open { overflow: hidden; }
 .dg marker path { fill: var(--on-surface); }
 
 /* --- why: big sentences --- */
-.why-lines { max-width: 1000px; }
+.why-lines { max-width: 1000px; position: relative; } /* the letters' places are measured against this box (why.ts) */
+/* the fall (why.ts, desktop): words keep their line breaks, every letter can
+   move on its own (transform), and none of them catches a click on the way
+   down or in the pile. The text itself stays for screen readers (.wl-sr). */
+.wl-w { white-space: nowrap; }
+.wl-c { display: inline-block; pointer-events: none; }
+.wl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* the floor the letters land on, under the contact card; only there with the fall */
+.why-floor { display: none; }
+.why-fall .why-floor { display: block; height: 320px; }
 .why-line { font: 400 clamp(24px, 3.4vw, 46px)/1.15 var(--font-display); margin: 0 0 var(--s5); }
 .why-line:nth-child(2) { color: var(--accent); padding-left: 6vw; }
 .why-line:nth-child(3) { padding-left: 12vw; }
