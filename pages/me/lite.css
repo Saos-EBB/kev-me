@@ -61,3 +61,22 @@
   :root.lite:not(.force-motion) .hero :is(.holo, .hero-text) { animation: none; }
   :root.lite.reveal-on:not(.force-motion) :is(.scenes .panel, .why-line) { transition: none; opacity: 1; translate: none; rotate: none; scale: none; }
 }
+
+/* --- what's below the hero isn't laid out until it's near the screen ---
+   content-visibility: auto skips style, layout and paint of a section that's
+   off-screen: the first layout, every relayout when a font slice arrives and
+   the language switch only touch what's visible. contain-intrinsic-size holds
+   each section's place meanwhile: the content height without the section's
+   padding, measured at 390 px wide (`auto` remembers the real height once it
+   was shown), so the scrollbar and the header's anchor jumps stay where they
+   were. */
+:root.lite #me > .sec { content-visibility: auto; contain-intrinsic-size: auto 1800px; }
+:root.lite #me > .scenes { contain-intrinsic-size: auto 2810px; }
+:root.lite #me > .journey { contain-intrinsic-size: auto 1620px; }
+:root.lite #me > .projects { contain-intrinsic-size: auto 7020px; }
+:root.lite #me > .why { contain-intrinsic-size: auto 1010px; }
+:root.lite #me > .contact { contain-intrinsic-size: auto 1640px; }
+/* the scenes are built right after the first paint (main.ts): until then
+   their page holds its place, or the journey would count as near the screen
+   and be laid out for nothing */
+:root.lite .scenes-page:empty { min-height: 2600px; }
