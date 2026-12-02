@@ -17,11 +17,20 @@
 //   - a letter that has been slow for a few frames sleeps: it stops moving and
 //     counts as solid ground for the others; only a fast one wakes it.
 //   - no bounce, damped spin; the loop stops as soon as everything sleeps.
-// Positions are offsets from each letter's place in the sentence, written as
-// transform (no layout); its place is read from offsetLeft/Top, which ignore
-// the entrance's transforms. The floor is measured against the sentences'
-// box (.why-lines) whenever a sentence falls or comes home, so whatever
-// changed in between (resize, the contact section) is picked up.
+// Positions are offsets from each letter's place in the sentence; its place
+// is read from offsetLeft/Top, which ignore the entrance's transforms. The
+// floor is measured against the sentences' box (.why-lines) whenever a
+// sentence falls or comes home, so whatever changed in between (resize, the
+// contact section) is picked up.
+// A letter that is out (falling, lying, on its way home) isn't its span any
+// more: the span keeps its room in the sentence but is hidden, and the letter
+// is painted on one canvas (.why-canvas) in the line's font and colour: 242
+// moving spans cost style recalc and layerizing every frame, the canvas one
+// bitmap. It is one screen big, not the whole way down: it lies in the page
+// (scrolls along by itself between paints) at the screen's top, but never
+// further down than the floor's bottom, so it can't make the page longer. It is painted on every step and when the page
+// scrolls while letters are out; with nothing moving and no scroll no frame
+// runs, and with no letter out it has no bitmap at all.
 import "./sections.css";
 import type { Gsap } from "./fx";
 import { LANG_EVENT } from "./i18n";
@@ -57,7 +66,7 @@ const WAKE_SPEED = 3; // a letter at least this fast wakes a sleeping one it hit
 const CRUMBLE = 0.6; // s: the letters of one sentence let go within this time
 
 type Body = {
-  el: HTMLElement; id: number;
+  el: HTMLElement; id: number; ch: string; w: number; // its span, letter, width
   cx: number; cy: number; r: number; // place in the sentence (center, .why-lines space), radius
   ox: number; oy: number; rot: number; // offset from the place
   px: number; py: number; spin: number; // offset one step ago (velocity = o - p), spin per step
@@ -75,6 +84,12 @@ function fall(root: HTMLElement) {
   const box = root.querySelector<HTMLElement>(".why-lines")!;
   const floor = root.querySelector<HTMLElement>(".why-floor")!;
   document.documentElement.classList.add("why-fall");
+  const cv = document.createElement("canvas");
+  cv.className = "why-canvas";
+  cv.setAttribute("aria-hidden", "true");
+  cv.width = cv.height = 0;
+  document.body.append(cv);
+  const ctx = cv.getContext("2d")!;
   const lines: Line[] = [...box.querySelectorAll<HTMLElement>(".why-line")].map((el) => ({ el, bodies: [], down: false }));
   let sim: Body[] = []; // falling or lying
   let homing: Body[] = [];
@@ -106,7 +121,7 @@ function fall(root: HTMLElement) {
     });
     line.el.replaceChildren(sr, shown);
     line.bodies = [...shown.querySelectorAll<HTMLElement>(".wl-c")].map((el) => ({
-      el, id: nextId++, cx: 0, cy: 0, r: 0, ox: 0, oy: 0, rot: 0, px: 0, py: 0, spin: 0, speed: 0, touch: false, contact: 0, minX: 0, maxX: 0, maxY: 0, wait: 0, still: 0, sleep: false,
+      el, id: nextId++, ch: el.textContent ?? "", w: 0, cx: 0, cy: 0, r: 0, ox: 0, oy: 0, rot: 0, px: 0, py: 0, spin: 0, speed: 0, touch: false, contact: 0, minX: 0, maxX: 0, maxY: 0, wait: 0, still: 0, sleep: false,
     }));
     line.down = false;
   };
@@ -121,7 +136,7 @@ function fall(root: HTMLElement) {
       for (const b of line.bodies) {
         let x = 0, y = 0;
         for (let e: HTMLElement | null = b.el; e && e !== box; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; }
-        const w = b.el.offsetWidth, h = b.el.offsetHeight;
+        const w = (b.w = b.el.offsetWidth), h = b.el.offsetHeight;
         b.r = h * 0.34; // a bit less than the glyph: letters in a pile overlap a little
         b.cx = x + w / 2;
         b.cy = y + h / 2;
@@ -147,6 +162,7 @@ function fall(root: HTMLElement) {
       b.wait = Math.round(Math.random() * CRUMBLE * 60);
       b.still = 0;
       b.sleep = false;
+      b.el.style.visibility = "hidden"; // the canvas shows it now
       sim.push(b);
     }
     wakeAll();
@@ -236,28 +252,60 @@ function fall(root: HTMLElement) {
     }
   };
 
-  const draw = (b: Body) => {
-    b.el.style.transform = b.ox || b.oy || b.rot ? `translate(${b.ox.toFixed(1)}px, ${b.oy.toFixed(1)}px) rotate(${b.rot.toFixed(1)}deg)` : "";
+  // every letter that is out, onto the canvas: the part of the page the
+  // screen shows, as it is now
+  const EDGE = 60; // px: a letter this far off the canvas may still reach into it
+  const paint = () => {
+    if (!sim.length && !homing.length) { if (cv.width) cv.width = cv.height = 0; return; } // no bitmap
+    const W = document.documentElement.clientWidth, H = document.documentElement.clientHeight;
+    const dpr = devicePixelRatio || 1;
+    const pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; cv.style.width = `${W}px`; cv.style.height = `${H}px`; }
+    else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, pw, ph); }
+    const b0 = box.getBoundingClientRect();
+    const bx = b0.left + box.clientLeft, by = b0.top + box.clientTop; // places count from inside its border
+    const top = Math.min(0, floor.getBoundingClientRect().bottom - H); // the canvas' top, screen space
+    cv.style.transform = `translate(${scrollX}px, ${scrollY + top}px)`;
+    for (const line of lines) {
+      let gy = NaN; // the baseline under a letter's center; NaN: line's style not read yet
+      for (const b of line.bodies) {
+        if (!line.down && !b.home) continue;
+        const x = bx + b.cx + b.ox, y = by + b.cy + b.oy - top;
+        if (y < -EDGE || y > H + EDGE || x < -EDGE || x > W + EDGE) continue;
+        if (gy !== gy) {
+          const cs = getComputedStyle(line.el);
+          ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+          ctx.fillStyle = cs.color;
+          const m = ctx.measureText(b.ch);
+          gy = (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2; // as CSS puts it in the line box
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, x * dpr, y * dpr);
+        if (b.rot) ctx.rotate((b.rot * Math.PI) / 180);
+        ctx.fillText(b.ch, -b.w / 2, gy);
+      }
+    }
   };
 
+  // one frame: a step if anything is awake, the way home, the canvas. Also
+  // started by a scroll alone (then it only paints)
   function tick(now: number) {
     // steps of 1/60 s, never more than one per frame: on a fast screen
     // (120 Hz) some frames skip, on a slow machine the fall gets slower
     // instead of every frame getting heavier with catch-up steps
     acc = Math.min(acc + now - last, 2 * STEP_MS);
     last = now;
-    if (acc >= STEP_MS) { acc -= STEP_MS; step(); }
-    for (const b of sim) if (b.wait <= 0 && (!b.sleep || b.still)) { draw(b); if (b.sleep) b.still = 0; }
+    if (acc >= STEP_MS) { acc -= STEP_MS; if (sim.some((b) => !b.sleep)) step(); }
     homing = homing.filter((b) => {
       const h = b.home!;
       const p = Math.min(1, Math.max(0, (now - h.t0) / (ENTER * 1000)));
       const e = 1 - ease(p);
       b.ox = h.x * e; b.oy = h.y * e; b.rot = h.rot * e;
-      draw(b);
       if (p < 1) return true;
-      b.home = undefined; b.px = b.py = b.spin = 0;
+      b.home = undefined; b.ox = b.oy = b.rot = b.px = b.py = b.spin = 0;
+      b.el.style.visibility = ""; // home: the span again
       return false;
     });
+    paint();
     raf = homing.length || sim.some((b) => !b.sleep) ? requestAnimationFrame(tick) : 0;
   }
 
@@ -292,6 +340,7 @@ function fall(root: HTMLElement) {
     cancelAnimationFrame(raf); raf = 0; sim = []; homing = [];
     lines.forEach((l) => { io.unobserve(l.el); split(l); io.observe(l.el); });
     sizeFloor();
+    paint(); // nothing out: the canvas lets its bitmap go
   };
   lines.forEach(split);
   sizeFloor();
@@ -305,4 +354,6 @@ function fall(root: HTMLElement) {
     cancelAnimationFrame(resizing);
     resizing = requestAnimationFrame(() => { sizeFloor(); if (sim.length) { measure(); wakeAll(); start(); } });
   });
+  // the canvas shows one screen of the page: a scroll needs a new paint
+  addEventListener("scroll", () => { if (sim.length || homing.length) start(); }, { passive: true });
 }
