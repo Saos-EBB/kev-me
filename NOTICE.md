@@ -26,6 +26,7 @@ Full license texts ship with each package in `node_modules/<package>/`.
 
 | File | License |
 |---|---|
+| `pages/me/hero.css` (the mask that writes the hero's 我) | Stroke paths from KanjiVG `06211.svg`, © 2009–2011 Ulrich Apel, CC BY-SA 3.0, https://kanjivg.tagaini.net — the seven paths copied unchanged into an SVG mask |
 | `assets/styled/great-wave-*.webp` | Katsushika Hokusai, "Under the Wave off Kanagawa" (ca. 1830–32), The Metropolitan Museum of Art, H. O. Havemeyer Collection, public domain (Met Open Access, CC0), https://www.metmuseum.org/art/collection/search/45434. Sky cut away by `tools/great-wave.py`. |
 
 ## Made with an AI image model
