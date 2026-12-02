@@ -10,6 +10,8 @@
     <meta name="robots" content="noindex" />
     <!-- colorway before first paint (see pages/me/look.ts) -->
     <script>try{var l=new URLSearchParams(location.search).get("look")||localStorage.getItem("kev-look");if(/^(gift|welle|blood|paper)$/.test(l))document.documentElement.dataset.look=l}catch(e){}</script>
+    <!-- LITE (cheaper on phones and tablets) before first paint (see pages/me/lite.ts) -->
+    <script>try{var q=new URLSearchParams(location.search),m=function(s){return matchMedia(s).matches};if(q.has("lite")||!q.has("full")&&(m("(max-width: 900px)")||m("(hover: none) and (pointer: coarse)")))document.documentElement.classList.add("lite")}catch(e){}</script>
   </head>
   <body>
     <!-- header, sections and footer of /me, copied in at build time (vite.config.ts "mockup-markup") -->

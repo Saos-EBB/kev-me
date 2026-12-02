@@ -16,6 +16,7 @@
 //            circle outside) with a thin bright rim behind the hero kanji. blood.
 // Both suns sit behind the hero kanji at the start of the page (focus).
 import { calm } from "./motion";
+import { lite } from "./lite";
 import { mountHokusai } from "./hokusai";
 import { createSmoke, linearRgb, type Look, type SmokeMsg } from "./smoke-gl";
 
@@ -36,7 +37,7 @@ export function mountSmoke() {
   let deliver: ((m: SmokeMsg) => void) | null = null;
   const send = (m: SmokeMsg) => { last.set(m.type, m); deliver?.(m); };
   const onPage = (c: HTMLCanvasElement) => {
-    const loop = createSmoke(c, requestAnimationFrame, calm);
+    const loop = createSmoke(c, requestAnimationFrame, calm, lite);
     if (!loop) return false;
     deliver = (m) => {
       if (m.type === "size") loop.size(m.w, m.h);
@@ -60,7 +61,7 @@ export function mountSmoke() {
     };
     worker.onmessage = (e) => { if (e.data === "no-webgl") fallback(); };
     worker.onerror = fallback; // the worker didn't load or broke
-    worker.postMessage({ type: "init", canvas: off, calm } satisfies SmokeMsg, [off]);
+    worker.postMessage({ type: "init", canvas: off, calm, lite } satisfies SmokeMsg, [off]);
     deliver = (m) => worker.postMessage(m);
   } else if (!onPage(canvas)) {
     return; // no WebGL: the plain --bg stays

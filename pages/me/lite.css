@@ -1,0 +1,33 @@
+/* LITE (lite.ts): the same page, cheaper to draw on phones and tablets.
+   Every rule here is scoped with :root.lite and loaded after the styles it
+   overrides (main.ts imports it last). What goes:
+   - anything that repaints every frame: the holograms' scanline mask moving
+     (mask-position can't run on the compositor), their flicker, the small
+     holograms' sway. The hero's 我 keeps its sway (a transform, the
+     compositor does it) and its static scanlines.
+   - half the hero's extruded layers (every 3D layer is a GPU layer of its own)
+   - stacks of drop-shadow filters, which are redrawn whenever anything inside
+     changes (the looping clips, the diagrams drawing in): plain box-shadows
+     where the panels are rectangles anyway (phones)
+   - the header's backdrop blur (the bar is nearly opaque) */
+
+:root.lite .holo-glyph { animation: none; }
+:root.lite .sec-head .holo-tilt { animation: none; }
+/* 14 layers -> 7, the gaps between them twice as deep: still a solid block */
+:root.lite .holo-layer:nth-child(even) { display: none; }
+
+:root.lite .me-bar { backdrop-filter: none; background: color-mix(in srgb, var(--bg) 96%, transparent); }
+
+@media (max-width: 760px) {
+  /* scenes.css: below 760 px the panels are plain rectangles (no cut), so the
+     ink line and the inset's paper margin + accent shadow are box-shadows */
+  :root.lite .panel { filter: none; box-shadow: 0 0 0 var(--ink) var(--on-surface); }
+  :root.lite .panel-inset {
+    box-shadow: 0 0 0 var(--ink) var(--on-surface), 0 0 0 calc(var(--ink) + 6px) var(--surface),
+      10px 10px 0 calc(var(--ink) + 6px) var(--accent);
+  }
+}
+
+/* native anchor jumps glide (Lenis did that on desktop) */
+:root.lite { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { :root.lite:not(.force-motion) { scroll-behavior: auto; } }
