@@ -15,8 +15,8 @@ export type PanelArt = { scene: true } | { shot: SceneShot } | { kanji?: string 
 export type Panel = {
   /** scene frame or kanji; none: the panel lives inside a scene of its group */
   art?: PanelArt;
-  /** onomatopoeia shown instead of a teaser number; undefined = not chosen yet */
-  sfx?: string;
+  /** onomatopoeia shown instead of a teaser number, a dictionary key (sfx.*); undefined = not chosen yet */
+  sfx?: Key;
 };
 
 export const PANELS: Record<string, Panel> = {
@@ -33,9 +33,10 @@ export const PANELS: Record<string, Panel> = {
   kevdev: { art: { shot: { src: "/lab/kevdev-scroll-poster.webp", w: 1024, h: 640, alt: "proj.kevdev.shot", widths: [480, 720, 960] } } },
   // the small panels: big kanji + screentone; where kanji or SFX are left
   // out, they're not chosen yet
-  agenttile: { art: { kanji: "窓" } }, // mado, window: everything in one window
+  agenttile: { art: { kanji: "窓" }, sfx: "sfx.agenttile" }, // mado, window: everything in one window
   // no kanji: a screens gallery fills that place (index.html, gallery.ts)
-  userscripts: {},
-  oskalizer: { art: {} },
-  labs: {},
+  userscripts: { sfx: "sfx.userscripts" },
+  oskalizer: { art: { kanji: "壁" }, sfx: "sfx.oskalizer" }, // kabe, wall: nothing gets through to the system
+  // no kanji: its gallery of demo pages fills that place
+  labs: { sfx: "sfx.labs" },
 };

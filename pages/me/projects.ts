@@ -206,7 +206,7 @@ function teaserHtml(panel: string) {
   const n = teaserOf(panel);
   if (n) return `<p class="proj-teaser">${amount(n, "t")}<small class="num-label">${tHtml(n.labelKey)}</small></p>`;
   const sfx = PANELS[panel]?.sfx;
-  if (sfx) return `<p class="proj-teaser proj-teaser--sfx">${sfx}</p>`;
+  if (sfx) return `<p class="proj-teaser proj-teaser--sfx">${tHtml(sfx)}</p>`;
   return DEV ? `<p class="proj-teaser is-dev" title="kein belegter Wert, kein SFX-Wort (panels.ts)">[KEVIN: SFX]</p>` : "";
 }
 

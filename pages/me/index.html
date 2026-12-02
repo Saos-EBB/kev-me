@@ -223,7 +223,7 @@
               <h4 data-i18n="proj.db.title">Datenbank &amp; SQL</h4>
               <div class="bubble">
                 <h5 data-i18n="proj.annoyed">Was mich genervt hat</h5>
-                <p data-i18n="proj.db.annoyed">Chat-Zeitstempel kamen von der Node-Uhr statt aus der DB → unter Last Hunderte 500er. [KEVIN: Fix in einem Satz]</p>
+                <p data-i18n="proj.db.annoyed">Chat-Zeitstempel kamen von der Node-Uhr statt aus der DB → unter Last Hunderte 500er. Jetzt setzt Postgres den Zeitstempel selbst (clock_timestamp()) – eine Uhr, eine Wahrheit, keine 500er mehr.</p>
               </div>
             </div>
             <div class="proj-xray">
@@ -233,7 +233,7 @@
                 <li data-i18n="proj.db.b1">Bulk-Seed scheiterte am Postgres-Limit von 65.535 Parametern (~9.360 User) → Chunking</li>
                 <li data-i18n="proj.db.b2">Connection-Pool von 10 (node-postgres-Default) auf 20, per Env einstellbar</li>
                 <li data-i18n="proj.db.b3">PostGIS für die Umkreissuche</li>
-                <li data-i18n="proj.db.b4">[KEVIN: 1–2 Queries mit EXPLAIN ANALYZE vorher/nachher in ms]</li>
+                <li data-i18n="proj.db.b4">Query-Laufzeit vorher → nachher: Notifications 20 → 0,7 ms bei 71.000 Zeilen (Seq Scan → Bitmap Heap Scan), getConversations 12 → 0,27 ms</li>
               </ul>
               <h5 data-i18n="proj.decisions">Entscheidungen</h5>
               <dl class="proj-dec">
@@ -267,8 +267,8 @@
                 <li data-i18n="proj.loadtest.b1">Eigener Generator ohne Libraries (feste Rate, epoll, keep-alive)</li>
                 <li data-i18n="proj.loadtest.b2">198 Endpunkte, 100 unter Last</li>
                 <li data-i18n="proj.loadtest.b3">„check“ vor jeder größeren Änderung (keine 5xx, jedes p95-Budget)</li>
-                <li data-i18n="proj.loadtest.result">Ergebnis: [KEVIN: X req/s auf Laptop, 1 Instanz] → Ziel: 50k User × 1 Klick/30 s ≈ 1.667 req/s → [KEVIN: n Instanzen]</li>
-                <li data-i18n="proj.loadtest.before">Vorher/Nachher: Admin-Route 34 MB → [KEVIN: neue Größe] pro Aufruf; Chat-500er → [KEVIN: neue Zahl]</li>
+                <li data-i18n="proj.loadtest.result">Ziel: 50k User × 1 Klick/30 s ≈ 1.667 req/s; höchste bisher gefahrene Rate: 1400 req/s</li>
+                <li data-i18n="proj.loadtest.before">Vorher/Nachher: Admin-Route 34 MB → 11 KB pro Aufruf, 1,9 s → 8 ms</li>
               </ul>
               <h5 data-i18n="proj.decisions">Entscheidungen</h5>
               <dl class="proj-dec">
@@ -301,7 +301,7 @@
               <p class="proj-badge" data-i18n="proj.agenttile.badge">läuft</p>
               <div class="bubble">
                 <h4 data-i18n="proj.annoyed">Was mich genervt hat</h4>
-                <p data-i18n="proj.agenttile.annoyed">[KEVIN: was dich genervt hat – 1–2 Sätze]</p>
+                <p data-i18n="proj.agenttile.annoyed">Zehn Terminal-Fenster voller Claude-Sessions, jede wartet irgendwo auf ein „Ja“, und nach einem Absturz ist alles weg. Jetzt ist es ein Fenster: Die Sessions überleben einen Absturz, und Rückfragen beantworte ich direkt im Panel.</p>
               </div>
               <figure class="proj-shot"><img src="/projects/agenttile/agent-tile.webp" width="1440" height="900" loading="lazy" decoding="async" alt="Agent Tile: links claude.ai, rechts zwei Terminals mit Claude-Code-Sessions, darunter das Agents-Panel mit einer Erlaubnis-Rückfrage (Ja / Nein)" data-i18n-attr="alt:proj.agenttile.shot"></figure>
               <a class="proj-link" href="https://github.com/Saos-EBB/claudeWindowsTile" target="_blank" rel="noopener">GitHub ↗</a>
@@ -497,13 +497,13 @@
             <div class="proj-xray">
               <h4>less adhd <small>(Dark Mode)</small></h4>
               <ul>
-                <li><b data-i18n="proj.labs.limit">Limit getestet:</b> <span data-i18n="proj.labs.less.limit">[KEVIN: welches Limit getestet – 1 Zeile]</span></li>
-                <li><b data-i18n="proj.labs.learned">Gelernt:</b> <span data-i18n="proj.labs.less.learned">[KEVIN: was gelernt – 1 Zeile] [KEVIN: Link]</span></li>
+                <li><b data-i18n="proj.labs.limit">Limit getestet:</b> <span data-i18n="proj.labs.less.limit">Wie viel 3D, Stoff-Simulation und gepinnte Scroll-Szenen ein Handy aushält, bevor es ruckelt.</span></li>
+                <li><b data-i18n="proj.labs.learned">Gelernt:</b> <span data-i18n="proj.labs.less.learned">Browser-Performance am Handy: Unter 900 px gibt es eine eigene Light-Version (kein 3D-Aufzug, Swipe- statt Scroll-Karussell) – und die Seite ist endlich nicht mehr breiter als der Bildschirm.</span> <a class="proj-link" href="https://kev-less.vercel.app/lessAdhd" target="_blank" rel="noopener">kev-less.vercel.app</a></li>
               </ul>
               <h4>adhd active <small>(Blue Theme)</small></h4>
               <ul>
-                <li><b data-i18n="proj.labs.limit">Limit getestet:</b> <span data-i18n="proj.labs.active.limit">[KEVIN: welches Limit getestet – 1 Zeile]</span></li>
-                <li><b data-i18n="proj.labs.learned">Gelernt:</b> <span data-i18n="proj.labs.active.learned">[KEVIN: was gelernt – 1 Zeile] [KEVIN: Link]</span></li>
+                <li><b data-i18n="proj.labs.limit">Limit getestet:</b> <span data-i18n="proj.labs.active.limit">Wie viele laute Effekte pro Frame gehen (Licht-Ebenen, Funken, Shader, Flashes), bevor der Browser einbricht.</span></li>
+                <li><b data-i18n="proj.labs.learned">Gelernt:</b> <span data-i18n="proj.labs.active.learned">Ein Budget pro Effekt hält die Seite flüssig: Kleckse ≤ 6 ms pro Frame, ruhende Szenen 20–30 fps, am Handy 1 statt ~10 Licht-Ebenen.</span> <a class="proj-link" href="https://kev-active.vercel.app/adhdActivated" target="_blank" rel="noopener">kev-active.vercel.app</a></li>
               </ul>
               <h4 data-i18n="proj.decisions">Entscheidungen</h4>
               <dl class="proj-dec">
@@ -512,8 +512,8 @@
                   <dd><span class="dec-arrow" aria-hidden="true">→</span> <b data-i18n="proj.labs.dec1.pick">CPU (bei großen Screens)</b> <span data-i18n="proj.labs.dec1.why">Auf der GPU ging die Wand bei 2560×1440 kaputt (7 von 8 Läufen), auf der CPU 0 von 8.</span></dd>
                 </div>
                 <div>
-                  <dt data-i18n="proj.labs.dec2">less adhd: [KEVIN: Entscheidung]</dt>
-                  <dd><span class="dec-arrow" aria-hidden="true">→</span> <b data-i18n="proj.labs.dec2.pick">[KEVIN: gewählt]</b> <span data-i18n="proj.labs.dec2.why">[KEVIN: warum]</span></dd>
+                  <dt data-i18n="proj.labs.dec2">less adhd: die volle Desktop-Seite auch aufs Handy vs. eine eigene Version</dt>
+                  <dd><span class="dec-arrow" aria-hidden="true">→</span> <b data-i18n="proj.labs.dec2.pick">LITE-Version unter 900 px Breite (später auch unter 760 px Höhe)</b> <span data-i18n="proj.labs.dec2.why">Kein 3D-Aufzug, kein gepinntes Karussell, Swipe-Galerie, der Stoff pausiert außerhalb des Bildschirms. Die volle Version hat am Handy geruckelt, und ein Portfolio, das hängt, liest keiner zu Ende.</span></dd>
                 </div>
               </dl>
             </div>
@@ -624,7 +624,7 @@
         <div class="contact-body">
           <div class="contact-offer">
             <p data-i18n="contact.offer">Was ich für dich bauen kann: Plattformen auf Basis von YourBrand · Produktseiten · Automatisierung wie Tschobbo</p>
-            <p data-i18n="contact.demos">Produkt-Demos: [KEVIN: Demo-Links mit je 1 Zeile Beschreibung]</p>
+            <p><span data-i18n="contact.demos">Produkt-Demo: YourBrand-Konzept, die White-Label-Community-Plattform als Konzeptseite –</span> <a class="proj-link" href="https://yourbrand-concept.vercel.app" target="_blank" rel="noopener">yourbrand-concept.vercel.app</a></p>
           </div>
           <div class="contact-grid">
             <div class="contact-actions">
