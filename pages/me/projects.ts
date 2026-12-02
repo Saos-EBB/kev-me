@@ -20,6 +20,8 @@ import { t, tHtml, isKey, currentLang, LANG_EVENT, type Key } from "./i18n";
 import { NUMBERS, teaserOf, barOf, barIsLive, isOpen, mangaBarsOf, barPair, type Amount, type NumberEntry } from "./numbers";
 import { PANELS } from "./panels";
 import { initXray } from "./xray";
+import { countHtml, countIn } from "./count";
+import { LEAD } from "./tempo";
 
 /** `npm run dev`: open placeholders and missing numbers show up, marked (.is-dev) */
 const DEV = import.meta.env.DEV;
@@ -165,10 +167,25 @@ const fmt = (a: Amount) =>
 
 const unit = (u?: string) => (u ? `<small class="num-unit">${u}</small>` : "");
 
-// "500 → 1400 req/s", "34 MB → 11 KB", "39 von 71", "92 %"
-function amount(n: NumberEntry) {
+/**
+ * Where the "after" value starts counting (count.ts), in its own unit: the
+ * "before" value (34 MB → counts down from 34000 KB to 11 KB), or 0 for a
+ * single value or a pair that can't be compared (ms vs req/s).
+ */
+function countFrom(n: NumberEntry) {
+  const pair = barPair(n);
+  return pair && pair.to !== 0 && typeof n.value === "number" ? (pair.from / pair.to) * n.value : 0;
+}
+
+/** The "after" value: counting when it's a plain number, else as written ("~75", "3–4 min"). */
+const valueHtml = (n: NumberEntry, key: string, delay = 0) =>
+  typeof n.value === "number" ? countHtml(fmt(n.value), n.value, countFrom(n), { key: `${n.id}:${key}`, delay }) : fmt(n.value!);
+
+// "500 → 1400 req/s", "34 MB → 11 KB", "39 von 71", "92 %"; `key` tells the
+// places apart for count.ts (the teaser and the X-ray bar show the same number)
+function amount(n: NumberEntry, key: string) {
   const before = n.from === undefined ? "" : `${fmt(n.from)}${unit(n.fromUnit)} <span class="num-arrow">→</span> `;
-  const value = n.value === null ? "–" : fmt(n.value);
+  const value = n.value === null ? "–" : valueHtml(n, key);
   const of = n.of === undefined ? "" : ` <small class="num-unit">${tHtml("num.of")} ${fmt(n.of)}</small>`;
   return `<span class="num-value">${before}${value}${of}${unit(n.unit)}</span>`;
 }
@@ -187,15 +204,15 @@ function meta(n: NumberEntry) {
 /** The teaser (manga layer): the first "belegt" number, else the SFX word, else (dev only) a placeholder. */
 function teaserHtml(panel: string) {
   const n = teaserOf(panel);
-  if (n) return `<p class="proj-teaser">${amount(n)}<small class="num-label">${tHtml(n.labelKey)}</small></p>`;
+  if (n) return `<p class="proj-teaser">${amount(n, "t")}<small class="num-label">${tHtml(n.labelKey)}</small></p>`;
   const sfx = PANELS[panel]?.sfx;
   if (sfx) return `<p class="proj-teaser proj-teaser--sfx">${sfx}</p>`;
   return DEV ? `<p class="proj-teaser is-dev" title="kein belegter Wert, kein SFX-Wort (panels.ts)">[KEVIN: SFX]</p>` : "";
 }
 
-/** One side of a bar pair: the value as amount() writes it (formatted, unit, "of 71"). */
-const sideValue = (a: Amount, u: string | undefined, n: NumberEntry) =>
-  `${fmt(a)}${n.of === undefined ? "" : ` <small class="num-unit">${tHtml("num.of")} ${fmt(n.of)}</small>`}${unit(u)}`;
+/** One side of a bar pair: the value as amount() writes it (formatted, unit, "of 71"); `value` already formatted. */
+const sideValue = (value: string, u: string | undefined, n: NumberEntry) =>
+  `${value}${n.of === undefined ? "" : ` <small class="num-unit">${tHtml("num.of")} ${fmt(n.of)}</small>`}${unit(u)}`;
 
 /** A bar's width: linear against the bigger side; anything above 0 stays visible (2px), 0 is an empty track. */
 const barWidth = (v: number, max: number) => (v <= 0 || max <= 0 ? "0px" : `max(2px, ${(v / max) * 100}%)`);
@@ -213,15 +230,18 @@ function mangaBarsHtml(panel: string) {
   const items = entries.map((n) => {
     const { from, to } = barPair(n)!; // mangaBarsOf only lets comparable pairs through
     const max = Math.max(from, to);
+    // the after bar starts at the before's length: its share of the after bar
+    const s0 = to > 0 ? from / to : 1;
     const row = (side: "before" | "after", w: string, value: string) =>
       `<span class="mbar-row mbar-row--${side}">
-        <span class="mbar-track" aria-hidden="true"><span class="mbar-fill" style="--w: ${w}"></span></span>
+        <span class="mbar-track" aria-hidden="true"><span class="mbar-fill" style="--w: ${w}${side === "after" ? `; --s0: ${s0}` : ""}"></span></span>
         <span class="mbar-val"><span class="mbar-sr">${tHtml(`num.${side}`)} </span>${value}</span>
       </span>`;
-    return `<li class="mbar">
+    // the after number counts while its bar moves on from the before's length (after LEAD, sections.css)
+    return `<li class="mbar" data-grow="" data-cnt-key="${n.id}:m">
       <span class="mbar-label">${tHtml(n.labelKey)}</span>
-      ${row("before", barWidth(from, max), sideValue(n.from!, n.fromUnit ?? n.unit, n))}
-      ${row("after", barWidth(to, max), sideValue(n.value!, n.unit, n))}
+      ${row("before", barWidth(from, max), sideValue(fmt(n.from!), n.fromUnit ?? n.unit, n))}
+      ${row("after", barWidth(to, max), sideValue(valueHtml(n, "m", LEAD * 1000), n.unit, n))}
     </li>`;
   });
   return `<ul class="mbars" aria-label="${tHtml("num.more")}">${items.join("")}</ul>`;
@@ -235,7 +255,7 @@ function barHtml(panel: string) {
   const items = entries.map((n) => {
     const off = n.status !== "belegt";
     return `<li class="num${off ? " is-dev" : ""}"${DEV ? ` title="${n.status} · ${n.source}"` : ""}${off ? ` data-status="${n.status}"` : ""}>
-      ${amount(n)}<span class="num-label">${tHtml(n.labelKey)}</span>${meta(n)}
+      ${amount(n, "n")}<span class="num-label">${tHtml(n.labelKey)}</span>${meta(n)}
     </li>`;
   });
   const note = live ? "" : ` is-dev" title="live ausgeblendet: weniger als 2 belegte Werte`;
@@ -253,6 +273,7 @@ function fillNumbers(el: HTMLElement) {
     if (!target || !html) return;
     target.insertAdjacentHTML("beforeend", html);
     target.lastElementChild!.setAttribute("data-gen", "num");
+    countIn(target.lastElementChild!); // counts / grows once it scrolls into view (count.ts)
   };
   add(layer(el, "manga"), teaserHtml(panel));
   add(layer(el, "manga"), mangaBarsHtml(panel));

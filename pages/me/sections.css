@@ -40,7 +40,7 @@
 /* panels come in once they're reached (reveal.ts sets html.reveal-on, then
    .is-in per panel); the start state is each component's own */
 .reveal-on .proj {
-  transition: opacity 0.5s ease-out, translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), rotate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1), scale 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: opacity var(--t-enter) var(--ease), translate var(--t-enter) var(--ease), rotate var(--t-enter) var(--ease), scale var(--t-enter) var(--ease);
 }
 @media (prefers-reduced-motion: reduce) {
   :root:not(.force-motion) .reveal-on .proj { transition: none; opacity: 1; translate: none; rotate: none; scale: none; }
@@ -233,14 +233,34 @@ html.lb-open { overflow: hidden; }
 .mbar-val .num-unit { font-size: 0.85em; font-weight: 400; }
 /* screen readers only: "before" / "after" in front of each value */
 .mbar-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-/* the bars grow once their panel is revealed (reveal.ts; with `calm` there's no
-   .reveal-on, so they simply stand at full length) */
-.reveal-on .mbar-fill { transition: width 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.35s; }
-.reveal-on .proj:not(.is-in) .mbar-fill { width: 0; }
-@media (prefers-reduced-motion: reduce) {
-  :root:not(.force-motion) .reveal-on .mbar-fill { transition: none; }
-  :root:not(.force-motion) .reveal-on .proj:not(.is-in) .mbar-fill { width: var(--w); }
+/* counting numbers (count.ts): the end value holds the box (and stays for
+   screen readers), the running copy sits on top in the same cell; a wider
+   start value (counting down) holds its width in .cnt-size until the end */
+.cnt { display: inline-grid; position: relative; font-variant-numeric: tabular-nums; }
+.cnt > .cnt-end, .cnt > .cnt-size { grid-area: 1 / 1; }
+.cnt-size { visibility: hidden; }
+/* contain: its box comes from the cell (inset: 0), so a new value only re-lays out itself */
+.cnt-live { position: absolute; inset: 0; white-space: nowrap; contain: strict; }
+.cnt.is-run > .cnt-end { color: transparent; }
+
+/* the bars grow when their host [data-grow] comes into view (count.ts sets
+   html.cnt-on, "" = waiting, "run" = go, "done" = ran before). Only scale /
+   transform, so it stays on the compositor; times from tempo.ts (--t-*).
+   Before: 0 → full in --t-lead. After: in the same --t-lead to the before's
+   length (--s0, its share of the after bar; clipped by the track when
+   bigger), then in --t-count on to its own while its number counts. The two
+   steps are two properties that multiply: `scale` 0 → 1 times `transform`
+   scaleX(--s0) → 1. With `calm` there's no .cnt-on: full length at once. */
+.mbar-fill, .xc-bar-fill { transform-origin: left; }
+.cnt-on [data-grow=""] :is(.mbar-fill, .xc-bar-fill) { transform: scaleX(0); }
+.cnt-on [data-grow="run"] .mbar-row--before .mbar-fill { animation: cnt-grow var(--t-lead) var(--ease) both; }
+.cnt-on [data-grow="run"] .mbar-row--after .mbar-fill {
+  animation: cnt-lead var(--t-lead) var(--ease) both, cnt-on var(--t-count) var(--ease) var(--t-lead) both;
 }
+.cnt-on [data-grow="run"] .xc-bar-fill { animation: cnt-grow var(--t-count) var(--ease) calc(var(--i, 0) * var(--t-stagger)) both; }
+@keyframes cnt-grow { from { transform: scaleX(0); } }
+@keyframes cnt-lead { from { scale: 0 1; } }
+@keyframes cnt-on { from { transform: scaleX(var(--s0, 1)); } }
 
 /* the Baukasten's two X-ray charts (charts.ts): endpoints per module as
    inked bars (like .mbar: 2px ink frame, accent = in the load test, muted =

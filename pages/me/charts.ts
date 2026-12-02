@@ -26,12 +26,19 @@
 // @RequiresModule controllers, whose route prefixes name the matching
 // Baukasten nodes (so a row reads "Chat" like the bar chart, not "chat").
 import { isKey, tHtml, type Key } from "./i18n";
+import { countHtml, countIn } from "./count";
+import { STAGGER } from "./tempo";
 
 // a text that follows the language switch (same as graph.ts's i18n())
 const i18n = (key: Key) => `<span data-i18n="${key}">${tHtml(key)}</span>`;
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 // read by screen readers only (the visible sign is aria-hidden)
 const sr = (key: Key) => `<span class="xc-sr" data-i18n="${key}">${tHtml(key)}</span>`;
+// a count that runs up from 0 once it scrolls into view (count.ts); in a bar
+// row it starts with its row (--i, STAGGER apart, like the fill in sections.css;
+// capped at the 10th row so a long list doesn't trail on for seconds)
+const stagger = (i: number) => Math.min(i, 10);
+const num = (v: number, row = 0) => countHtml(String(v), v, 0, { delay: stagger(row) * STAGGER * 1000 });
 
 // --- endpoints per module ---
 
@@ -49,16 +56,16 @@ function endpoints({ meta, nodes }: BaukastenJson) {
   // the tested share of that track; anything above 0 keeps 2px visible
   const pct = (v: number, of: number) => (v <= 0 ? "0px" : `max(2px, ${(v / of) * 100}%)`);
   const items = rows.map(
-    (r) => `<li class="xc-bar">
+    (r, i) => `<li class="xc-bar" style="--i: ${stagger(i)}">
       <span class="xc-bar-name">${esc(r.label)}</span>
       <span class="xc-bar-cell" aria-hidden="true"><span class="xc-bar-track" style="--w: ${pct(r.count, max)}"><span class="xc-bar-fill" style="--w: ${pct(r.load, r.count)}"></span></span></span>
-      <span class="xc-bar-val">${r.load}<span aria-hidden="true"> / </span>${sr("num.of")}${r.count}</span>
+      <span class="xc-bar-val">${num(r.load, i)}<span aria-hidden="true"> / </span>${sr("num.of")}${num(r.count, i)}</span>
     </li>`,
   );
   return `<h5>${i18n("xc.endpoints.title")}</h5>
-    <p class="xc-cap"><b>${meta.routeCount}</b> ${i18n("xc.endpoints.total")} <b>${meta.underLoadCount}</b> ${i18n("xc.endpoints.load")}</p>
+    <p class="xc-cap"><b>${num(meta.routeCount)}</b> ${i18n("xc.endpoints.total")} <b>${num(meta.underLoadCount)}</b> ${i18n("xc.endpoints.load")}</p>
     <p class="xc-legend" aria-hidden="true"><span class="xc-key xc-key--load"></span>${i18n("xc.legend.load")} <span class="xc-key"></span>${i18n("xc.legend.rest")}</p>
-    <ul class="xc-bars" aria-label="${tHtml("xc.endpoints.list")}" data-i18n-attr="aria-label:xc.endpoints.list">${items.join("")}</ul>`;
+    <ul class="xc-bars" data-grow="" aria-label="${tHtml("xc.endpoints.list")}" data-i18n-attr="aria-label:xc.endpoints.list">${items.join("")}</ul>`;
 }
 
 // --- which tenant uses which module ---
@@ -113,10 +120,10 @@ function security({ areas, items }: SecurityJson) {
   // same bar row as "endpoints" (one track per area, length against the
   // biggest), but the whole track is filled: there's no second share here
   const bars = rows.map(
-    (r) => `<li class="xc-bar">
+    (r, i) => `<li class="xc-bar" style="--i: ${stagger(i)}">
       <span class="xc-bar-name">${i18n(`xc.sec.area.${r.id}` as Key)}</span>
       <span class="xc-bar-cell" aria-hidden="true"><span class="xc-bar-track" style="--w: ${(r.count / max) * 100}%"><span class="xc-bar-fill" style="--w: 100%"></span></span></span>
-      <span class="xc-bar-val">${r.count}</span>
+      <span class="xc-bar-val">${num(r.count, i)}</span>
     </li>`,
   );
   // an item without a "was" key is a measure, not a fixed finding: then
@@ -128,8 +135,8 @@ function security({ areas, items }: SecurityJson) {
     return `<div><dt>${i18n(`xc.sec.${id}.layer` as Key)}</dt><dd>${was}<b>${i18n(`xc.sec.${id}.fix` as Key)}</b></dd></div>`;
   });
   return `<h5>${i18n("xc.sec.title")}</h5>
-    <p class="xc-cap"><b>${total}</b> ${i18n("xc.sec.commits")}</p>
-    <ul class="xc-bars xc-bars--tight" aria-label="${tHtml("xc.sec.list")}" data-i18n-attr="aria-label:xc.sec.list">${bars.join("")}</ul>
+    <p class="xc-cap"><b>${num(total)}</b> ${i18n("xc.sec.commits")}</p>
+    <ul class="xc-bars xc-bars--tight" data-grow="" aria-label="${tHtml("xc.sec.list")}" data-i18n-attr="aria-label:xc.sec.list">${bars.join("")}</ul>
     <p class="xc-sub">${i18n("xc.sec.fixes")}</p>
     <dl class="xc-sec">${list.join("")}</dl>
     <p class="xc-note">${i18n("xc.sec.note")}</p>`;
@@ -150,4 +157,5 @@ export async function loadChart(host: HTMLElement) {
   host.dataset.chartState = "loading";
   host.innerHTML = await build();
   host.dataset.chartState = "done";
+  countIn(host);
 }

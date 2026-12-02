@@ -29,6 +29,7 @@ import quatschPoster from "../../assets/styled/quatsch-poster.webp";
 import { calm } from "./motion";
 import { lite } from "./lite";
 import { reveal } from "./reveal";
+import { ENTER } from "./tempo";
 import { tHtml, type Key } from "./i18n";
 import { provAlt, provAttr, provMark } from "./prov";
 
@@ -208,7 +209,7 @@ export function scenesFx(gsap: Gsap) {
   // panels slam in one after another, like turning to the page
   gsap.utils.toArray<HTMLElement>(".scenes .panel").forEach((el, i) => {
     gsap.from(el, {
-      y: 80, rotate: i % 2 ? 3 : -3, opacity: 0, duration: 0.6, ease: "back.out(1.6)",
+      y: 80, rotate: i % 2 ? 3 : -3, opacity: 0, duration: ENTER, ease: "back.out(1.6)",
       scrollTrigger: { trigger: el, start: "top 88%" },
     });
   });

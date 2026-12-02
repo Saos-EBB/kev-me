@@ -5,6 +5,7 @@ import "./sections.css";
 import type { Gsap } from "./fx";
 import { lite } from "./lite";
 import { reveal } from "./reveal";
+import { ENTER, GSAP_EASE } from "./tempo";
 
 export function mountWhy(root: HTMLElement) {
   if (lite) reveal(root.querySelectorAll(".why-line"), { threshold: 0.2 });
@@ -14,6 +15,6 @@ export function mountWhy(root: HTMLElement) {
 export function whyFx(root: HTMLElement, gsap: Gsap) {
   // one sentence at a time, each one slams in bigger than the last fades
   gsap.utils.toArray<HTMLElement>(root.querySelectorAll(".why-line")).forEach((el) =>
-    gsap.from(el, { y: 60, opacity: 0, scale: 0.96, duration: 0.7, ease: "power3.out", scrollTrigger: { trigger: el, start: "top 82%" } }),
+    gsap.from(el, { y: 60, opacity: 0, scale: 0.96, duration: ENTER, ease: GSAP_EASE, scrollTrigger: { trigger: el, start: "top 82%" } }),
   );
 }

@@ -24,8 +24,8 @@
 //       growTiming() again, over the new nodes and their parents only and
 //       squeezed into DRAW_SPAN, so a new branch grows row by row (desktop:
 //       depth; mobile: top to bottom); a new node under a new parent waits
-//       for that parent's pop. The whole click is done in about 2 seconds
-//       (~1.9-2.1 s for +, ~1.9 s for a node's commits).
+//       for that parent's pop. The whole click is done in TREE (tempo.ts,
+//       2.5 s), like the first growth.
 //       A re-routed edge (both ends were there but moved by different
 //       amounts; on desktop +/- re-centres the tree, so that's most of them)
 //       can't glide as one piece: drawn as it is now it would hang between
@@ -54,6 +54,8 @@
 // Reduced motion (motion.ts `calm`): render.ts never calls switch(), and
 // reveal() doesn't set html.reveal-on, so the CSS start state never applies.
 
+import { EASE, FADE, POP as T_POP, POP_EASE, TREE } from "../tempo";
+
 /** a node's centre and radius in the SVG's user units, and its parent's id */
 export interface Pos {
   x: number;
@@ -72,20 +74,22 @@ export interface Frame {
   pos: Map<string, Pos>;
 }
 
+// Times come from the page's tempo (tempo.ts): a tree takes TREE in all,
+// first growth and every click alike; pop, fade and the ease are shared too.
+// Only the glide stays short: it answers a click.
 const DUR = 340; // ms, the glide of every +/- and stufe-3 switch
-const EASE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 /** the draw-in starts this far into the glide (ms): the ease-out has the nodes ~97 % there */
 const DRAW_AT = DUR * 0.75;
-/** the draw-in's wave, first new row to last new row (s); + the last pop ≈ 1.9 s per click */
-const DRAW_SPAN = 1.2;
+/** the draw-in's wave, first new row to last new row (s): glide + wave + the last pop = TREE per click */
+const DRAW_SPAN = TREE - DRAW_AT / 1000 - T_POP;
 /** a re-routed edge redraws in this long (ms) */
-const REDRAW = 400;
+const REDRAW = FADE * 1000;
 /** the pop, as in journey-tree.css's first growth */
-const POP = { duration: 300, easing: "cubic-bezier(0.34, 1.56, 0.64, 1)" };
+const POP = { duration: T_POP * 1000, easing: POP_EASE };
 /** CSS `d` can be animated (Chrome, Firefox; not Safari): re-routed edges bend instead of redrawing */
 const MORPH = typeof CSS !== "undefined" && CSS.supports("d", 'path("M0 0")');
-/** first sight: the last node starts popping after this many seconds (top to bottom); +0.3 s pop ≈ 1.9 s in all */
-const SPAN = 1.6;
+/** first sight: the last node starts popping after this many seconds (top to bottom); + its pop = TREE */
+const SPAN = TREE - T_POP;
 
 /** Measures an SVG that is in the document. */
 export function frameOf(svg: SVGSVGElement, pos: Map<string, Pos>): Frame {
@@ -167,7 +171,7 @@ export function switchTree(old: Frame, now: Frame) {
       { strokeDasharray: "1 1", strokeDashoffset: 1 },
       { strokeDasharray: "1 1", strokeDashoffset: 0 },
     ], { delay, duration, easing: "linear", fill: "backwards" });
-  const fadeIn = (el: Element, delay: number, duration = 250) =>
+  const fadeIn = (el: Element, delay: number, duration = FADE * 1000) =>
     play(el, [{ opacity: 0 }, { opacity: 1 }], { delay: Math.max(0, delay), duration, easing: "ease-out", fill: "backwards" });
 
   // the ghosts' layer, under the real nodes (made when something leaves)
@@ -280,7 +284,7 @@ export function switchTree(old: Frame, now: Frame) {
     const label = g.querySelector(".jt-label");
     // transform-box/origin of the shape: journey-tree.css (the first growth's pop)
     if (shape) play(shape, [{ transform: "scale(0.2)", opacity: 0 }, { transform: "none", opacity: 1 }], { ...POP, delay: at, fill: "backwards" });
-    if (label) fadeIn(label, at, 300);
+    if (label) fadeIn(label, at, FADE * 1000);
   }
 
   /** re-routed edge or tag `el` to old node `id`: from where it was into its place; false: can't */

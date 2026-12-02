@@ -141,7 +141,7 @@
 .jt-svg--m .jt-node--pregit .jt-shape { stroke-dasharray: 2.5 2; }
 
 /* comes in once (reveal.ts); reduced motion: there from the start */
-.reveal-on .jtree { transition: opacity 0.5s ease-out, translate 0.6s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.reveal-on .jtree { transition: opacity var(--t-enter) var(--ease), translate var(--t-enter) var(--ease); } /* tempo.ts */
 .reveal-on .jtree:not(.is-in) { opacity: 0; translate: 0 48px; }
 
 /* step 6: the tree grows once with it (grow.ts, concept #17): top to bottom,
@@ -155,9 +155,9 @@
 }
 .reveal-on .jtree .jt-shape {
   transform-box: fill-box; transform-origin: center;
-  transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) var(--jt-in, 0s), opacity 0.12s linear var(--jt-in, 0s);
+  transition: transform var(--t-pop) var(--ease-pop) var(--jt-in, 0s), opacity 0.12s linear var(--jt-in, 0s);
 }
-.reveal-on .jtree .jt-label, .reveal-on .jtree .jt-tag { transition: opacity 0.3s ease-out var(--jt-in, 0s); }
+.reveal-on .jtree .jt-label, .reveal-on .jtree .jt-tag { transition: opacity var(--t-fade) var(--ease) var(--jt-in, 0s); }
 .reveal-on .jtree:not(.is-in) .jt-edge { stroke-dashoffset: 1; }
 .reveal-on .jtree:not(.is-in) .jt-shape { transform: scale(0.2); opacity: 0; }
 .reveal-on .jtree:not(.is-in) :is(.jt-label, .jt-tag) { opacity: 0; }
