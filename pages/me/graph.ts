@@ -17,9 +17,10 @@
 // stack under the graph, in the tree they sit under their node.
 //
 // Drawing in (step 5), once, at first sight, like the journey tree: every
-// edge is its own <path class="graph-edge" pathLength="1"> and every node its
-// own <li class="graph-node">; growTimes() below writes each one's delay
-// (--g-in) and an edge's length in time (--g-len) into its style, the
+// edge is its own <path class="graph-edge"> and every node its own
+// <li class="graph-node">; growTimes() below writes each one's delay (--g-in)
+// and an edge's length in time (--g-len) into its style, plus the edge's clip
+// window (edgeClip()), the
 // transitions themselves are CSS (graph.css, "draws in once"), started by
 // reveal.ts's `is-in` on the figure. The start state only exists under
 // html.reveal-on, so with `calm` (reveal() does nothing) the graph is just
@@ -227,6 +228,23 @@ function growTimes(places: Map<string, Place>, rows: number, order: string[]) {
 
 const sec = (n: number) => `${n.toFixed(2)}s`;
 
+/**
+ * An edge grows by a clip window (graph.css) in the SVG's own coordinates
+ * (view-box), not by stroke-dashoffset: the strokes are non-scaling, and
+ * Chrome then lays dashes out in screen pixels, so pathLength can't make
+ * them span the path. The window opens from the source's row to the
+ * target's (a hair past its centre, under the opaque button), so an edge
+ * reaches its target exactly when its time is up. Top and bottom insets in %
+ * at the start (--c0t/--c0b) and at the end (--c1t/--c1b); an edge pointing
+ * up (a cycle cut in layout()) opens upwards.
+ */
+function edgeClip(y1: number, y2: number, rows: number) {
+  const pc = (v: number) => `${((Math.max(0, v) / rows) * 100).toFixed(2)}%`;
+  return y2 >= y1
+    ? `--c0t:0%;--c0b:${pc(rows - y1)};--c1t:0%;--c1b:${pc(rows - y2 - 0.3)}`
+    : `--c0t:${pc(y1)};--c0b:0%;--c1t:${pc(y2 - 0.3)};--c1b:0%`;
+}
+
 /** Edge thickness in px: 1.25 for weight 1, up to 4 for the heaviest edge. */
 const strokeFor = (w: number, max: number) => (max <= 1 ? 1.5 : 1.25 + 2.75 * Math.sqrt((w - 1) / (max - 1)));
 
@@ -252,7 +270,7 @@ export function graphHtml(spec: GraphSpec): string {
     const d = `M${a.x.toFixed(2)},${y1} C${a.x.toFixed(2)},${ym} ${b.x.toFixed(2)},${ym} ${b.x.toFixed(2)},${y2}`;
     const w = strokeFor(e.weight ?? 1, maxW).toFixed(2);
     const t = time.edge(e.from, e.to);
-    return `<path class="graph-edge" d="${d}" pathLength="1" style="--i:${i};--g-in:${sec(t.delay)};--g-len:${sec(t.len)};stroke-width:${w}px" data-from="${esc(e.from)}" data-to="${esc(e.to)}"/>`;
+    return `<path class="graph-edge" d="${d}" style="--i:${i};--g-in:${sec(t.delay)};--g-len:${sec(t.len)};${edgeClip(y1, y2, rows)};stroke-width:${w}px" data-from="${esc(e.from)}" data-to="${esc(e.to)}"/>`;
   });
 
   const nodes = ordered.map((n, i) => {

@@ -121,21 +121,21 @@ button.graph-btn:hover { box-shadow: 3px 3px 0 var(--accent); }
    Started by reveal.ts's .is-in on the figure; the start state exists only
    under html.reveal-on before that, so with `calm` (and without JS) nothing
    is hidden. Transitions, not animations: once run nothing is left running,
-   and a later X-ray off/on finds the graph drawn. Compositor-friendly
-   properties only (scale, opacity) plus the edges' stroke-dashoffset. */
+   and a later X-ray off/on finds the graph drawn. Scale and opacity, plus a
+   clip window per edge (graph.ts edgeClip(): why not stroke-dashoffset). */
 
 @media (min-width: 700px) {
-  /* edges grow from source to target along their length (pathLength="1") */
+  /* edges grow from source to target: the clip window opens down to the target's row */
   .reveal-on .graph .graph-edge {
-    stroke-dasharray: 1 1;
-    transition: stroke-dashoffset var(--g-len, 0.2s) linear var(--g-in, 0s);
+    clip-path: inset(var(--c1t, 0%) 0 var(--c1b, 0%) 0) view-box;
+    transition: clip-path var(--g-len, 0.2s) linear var(--g-in, 0s);
   }
   /* nodes pop as their edges arrive */
   .reveal-on .graph .graph-btn {
     transition: scale 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) var(--g-in, 0s), opacity 0.12s linear var(--g-in, 0s);
   }
   .reveal-on .graph .graph-legend { transition: opacity 0.3s ease-out var(--g-end, 0s); }
-  .reveal-on .graph:not(.is-in) .graph-edge { stroke-dashoffset: 1; }
+  .reveal-on .graph:not(.is-in) .graph-edge { clip-path: inset(var(--c0t, 0%) 0 var(--c0b, 0%) 0) view-box; }
   .reveal-on .graph:not(.is-in) .graph-btn { scale: 0.2; opacity: 0; }
 }
 
@@ -162,6 +162,6 @@ button.graph-btn:hover { box-shadow: 3px 3px 0 var(--accent); }
   :root:not(.force-motion) .reveal-on .graph :is(.graph-edge, .graph-btn, .graph-legend, .graph-to),
   :root:not(.force-motion) .reveal-on .graph .graph-nodes::before,
   :root:not(.force-motion) .reveal-on .graph .graph-node::before {
-    transition: none; stroke-dashoffset: 0; scale: none; opacity: 1;
+    transition: none; clip-path: none; scale: none; opacity: 1;
   }
 }
