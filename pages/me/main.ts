@@ -23,36 +23,52 @@ import { protectMedia } from "./protect";
 import "./lite.css"; // last: the LITE overrides come after the styles they override
 
 const page = document.getElementById("me")!;
+// What the first screen shows (header, hero) is set before the first paint:
+// language, switches, the plates. Everything below the hero (a full screen
+// further down) is filled in right after that paint, so on a slow phone the
+// hero doesn't wait for ~300 ms of building sections nobody sees yet.
 fillHolos(page); // first: the hero animates its hologram
 mountHero(page);
-mountScenes(page);
-mountJourney(page);
-mountProjects(page);
-mountGalleries(page);
-mountLightbox(page);
-mountWhy(page);
-mountContact(page);
-// the stored or browser language over the static German texts, generated ones included
+// the stored or browser language over the static German texts (the sections
+// generated below are built in it already)
 applyLang();
 initLangSwitch(document.querySelector(".me-lang"));
 initLookSwitch(document.querySelector(".me-looks"));
 initBars();
-initKanjiCards(); // after everything that renders kanji (holograms, the seal)
-protectMedia();
 // blocks sit on plates over the moving background
 document.documentElement.classList.add("plates");
-// the scroll effects (Lenis, GSAP + ScrollTrigger: fx.ts) as their own chunk,
-// once the sections above are filled in. Not with reduced motion, and not
-// under LITE (lite.ts): phones scroll natively, their entrances are CSS
-// (reveal.ts, lite.css), so GSAP never even loads there.
-if (!calm && !lite) {
-  import("./fx").then(({ startFx }) => {
-    const gsap = startFx();
-    heroFx(page, gsap);
-    scenesFx(gsap);
-    projectsFx(page, gsap);
-    whyFx(page, gsap);
-  });
+afterPaint(() => {
+  mountScenes(page);
+  mountJourney(page);
+  mountProjects(page);
+  mountGalleries(page);
+  mountLightbox(page);
+  mountWhy(page);
+  mountContact(page);
+  initKanjiCards(); // after everything that renders kanji (holograms, the seal)
+  protectMedia();
+  // the scroll effects (Lenis, GSAP + ScrollTrigger: fx.ts) as their own chunk,
+  // once the sections are filled in. Not with reduced motion, and not under
+  // LITE (lite.ts): phones scroll natively, their entrances are CSS
+  // (reveal.ts, lite.css), so GSAP never even loads there.
+  if (!calm && !lite) {
+    import("./fx").then(({ startFx }) => {
+      const gsap = startFx();
+      heroFx(page, gsap);
+      scenesFx(gsap);
+      projectsFx(page, gsap);
+      whyFx(page, gsap);
+    });
+  }
+});
+
+/** runs `fn` once, in a task right after the next frame has been painted
+ * (a tab opened in the background paints no frames: there after 1 s at the latest) */
+function afterPaint(fn: () => void) {
+  let done = false;
+  const run = () => { if (!done) { done = true; fn(); } };
+  requestAnimationFrame(() => setTimeout(run, 0));
+  setTimeout(run, 1000);
 }
 // the shader background (and three.js with it, ~145 KB gzip) as its own chunk:
 // it loads beside the page instead of in front of it, so the text and the
