@@ -40,6 +40,9 @@
 .holo-deep .holo-glyph::before, .holo-deep .holo-glyph::after { content: none; }
 .holo-deep .holo-tilt { animation: holo-sway-deep 9s ease-in-out infinite alternate; }
 
+/* off screen (holo.ts): every loop stops where it is, nothing repaints */
+.holo-off .holo-tilt, .holo-off .holo-glyph { animation-play-state: paused; }
+
 @keyframes holo-sway { from { transform: rotateY(-8deg) rotateX(3deg); } to { transform: rotateY(10deg) rotateX(-4deg); } }
 @keyframes holo-sway-deep { from { transform: rotateY(-16deg) rotateX(5deg); } to { transform: rotateY(18deg) rotateX(-6deg); } }
 @keyframes holo-scan { from { -webkit-mask-position: 0 0; mask-position: 0 0; } to { -webkit-mask-position: 0 0.04em; mask-position: 0 0.04em; } }
