@@ -5,7 +5,14 @@
   padding: var(--s6) var(--gutter); overflow: hidden;
 }
 .hero-kicker { font-size: var(--fs-small); letter-spacing: 0.25em; text-transform: uppercase; color: var(--accent); margin: 0 0 var(--s3); }
-.hero-name { font: 400 clamp(44px, 7.2vw, 150px)/0.86 var(--font-display); text-transform: uppercase; margin: 0; letter-spacing: -0.02em; }
+/* The plate is a size container, so the name is sized to the plate's own
+   content box: SCHABERL in Dela Gothic One is ~7 em wide, 13.9cqi leaves it
+   ~3% short of the inner edge at every width. The metric fallback (Arial
+   etc.) is narrower, so it fits too and nothing reflows when Dela arrives.
+   The vw sizes are only for browsers without container units. */
+.hero-text { container-type: inline-size; }
+.hero-name { font: 400 clamp(44px, 6.3vw, 150px)/0.86 var(--font-display); text-transform: uppercase; margin: 0; letter-spacing: -0.02em; }
+@supports (font-size: 1cqi) { .hero-name { font-size: clamp(28px, 13.9cqi, 150px); } }
 .hero-name span { color: var(--accent); }
 .hero-role { margin: var(--s4) 0 var(--s5); color: var(--text-soft); }
 .hero-cv {
@@ -23,9 +30,10 @@
 
 /* --- phone: art on top, name below ----------------------------------------- */
 @media (max-width: 760px) {
-  .hero { grid-template-columns: 1fr; gap: var(--s6); padding-top: var(--s7); align-content: start; }
+  .hero { grid-template-columns: minmax(0, 1fr); gap: var(--s6); padding-top: var(--s7); align-content: start; }
   .hero-art { order: -1; width: min(70vw, 300px); }
-  .hero-name { font-size: clamp(36px, 12.4vw, 64px); }
+  .hero-name { font-size: clamp(28px, 11vw, 64px); }
+  @supports (font-size: 1cqi) { .hero-name { font-size: clamp(28px, 13.9cqi, 64px); } }
   .hero .holo { --holo-size: 200px; }
   .hero-scroll { display: none; }
 }
