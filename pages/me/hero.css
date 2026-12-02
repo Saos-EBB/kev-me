@@ -25,15 +25,44 @@
 .hero-scroll { position: absolute; left: var(--gutter); bottom: var(--s4); margin: 0; font-size: var(--fs-small); letter-spacing: 0.2em; color: var(--text-soft); }
 
 /* the hologram is the picture: big, tilted into the room */
-.hero-art { justify-self: center; width: min(100%, 520px); perspective: 1000px; }
-.hero .holo { width: 100%; --holo-size: clamp(180px, 30vw, 420px); transform: rotateX(10deg) rotateY(-24deg); }
+.hero-art { justify-self: center; width: min(100%, 520px); perspective: 1000px; position: relative; --holo-size: clamp(180px, 30vw, 420px); }
+.hero .holo { width: 100%; transform: rotateX(10deg) rotateY(-24deg); }
+
+/* on load 我 draws itself in its stroke order (7 strokes, one tree's time,
+   tempo.ts), over a faint ghost of the hologram; then the drawing fades out
+   and the hologram comes up. The ghost is painted from the first frame, so
+   the hologram stays the page's first, largest paint (LCP). Only
+   stroke-dashoffset and opacity move, once; afterwards nothing runs.
+   (Opacity on .holo-look flattens the extrusion while it fades: short.)
+   It starts with the first paint, before tempo.ts has set the --t-* vars:
+   the fallbacks are tempo.ts's TREE / FADE / ENTER / EASE, keep them equal. */
+.kanji-draw {
+  position: absolute; left: 50%; top: 50%; width: var(--holo-size); height: var(--holo-size);
+  transform: translate(-45%, -47%) rotateX(10deg) rotateY(-24deg) scale(0.92);
+  fill: none; stroke: var(--glow); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 6px var(--glow)); pointer-events: none;
+  animation: kanji-out var(--t-fade, 0.4s) var(--ease, cubic-bezier(0.33, 1, 0.68, 1)) var(--t-tree, 2.5s) both;
+}
+.kanji-draw path {
+  /* hidden until its turn: a round cap on a zero-length dash would show as a dot */
+  stroke-dasharray: 1; stroke-dashoffset: 1; opacity: 0;
+  animation: kanji-stroke calc(var(--t-tree, 2.5s) / 7) var(--ease, cubic-bezier(0.33, 1, 0.68, 1)) calc(var(--t-tree, 2.5s) / 7 * var(--i)) forwards;
+}
+.hero .holo-look { animation: kanji-holo var(--t-enter, 0.8s) var(--ease, cubic-bezier(0.33, 1, 0.68, 1)) calc(var(--t-tree, 2.5s) - var(--t-fade, 0.4s)) both; }
+@keyframes kanji-stroke { from { opacity: 1; } to { opacity: 1; stroke-dashoffset: 0; } }
+@keyframes kanji-out { to { opacity: 0; visibility: hidden; } }
+@keyframes kanji-holo { from { opacity: 0.12; } }
+:root.lite .kanji-draw { filter: none; }
+@media (prefers-reduced-motion: reduce) {
+  :root:not(.force-motion) .kanji-draw { display: none; }
+  :root:not(.force-motion) .hero .holo-look { animation: none; }
+}
 
 /* --- phone: art on top, name below ----------------------------------------- */
 @media (max-width: 760px) {
   .hero { grid-template-columns: minmax(0, 1fr); gap: var(--s6); padding-top: var(--s7); align-content: start; }
-  .hero-art { order: -1; width: min(70vw, 300px); }
+  .hero-art { order: -1; width: min(70vw, 300px); --holo-size: 200px; }
   .hero-name { font-size: clamp(28px, 11vw, 64px); }
   @supports (font-size: 1cqi) { .hero-name { font-size: clamp(28px, 13.9cqi, 64px); } }
-  .hero .holo { --holo-size: 200px; }
   .hero-scroll { display: none; }
 }

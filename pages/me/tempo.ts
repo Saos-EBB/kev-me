@@ -4,6 +4,8 @@
 // (written below when this module first loads, before any reveal can start).
 // Without JS nothing animates anyway (the start states live under
 // html.reveal-on / html.cnt-on), so the CSS needs no copies of the numbers.
+// One exception: the hero's 我 drawing itself starts with the first paint,
+// before this runs, so hero.css carries TREE / FADE / ENTER / EASE as fallbacks.
 //
 // Change the tempo here, nowhere else.
 
