@@ -23,6 +23,15 @@ export const de = {
   "bar.legal": "Rechtliches",
   "bar.privacy": "[datenschutz]",
   "bar.imprint": "[impressum]",
+  "bar.origin": "[herkunft]",
+  "bar.originShort": "[ki]",
+  // the mark next to pictures an AI image model helped with (prov.ts, /herkunft)
+  "prov.mark.ai": "[KI]",
+  "prov.mark.ai.label": "KI-gestützt bearbeitet: wie dieses Bild entstanden ist",
+  "prov.mark.gen": "[KI-Bild]",
+  "prov.mark.gen.label": "KI-generiert: wie dieses Bild entstanden ist",
+  "prov.alt.ai": "(KI-gestützt bearbeitet)",
+  "prov.alt.gen": "(KI-generiert)",
 
   // hero
   "hero.kicker": "ich",

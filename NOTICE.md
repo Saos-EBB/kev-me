@@ -27,3 +27,13 @@ Full license texts ship with each package in `node_modules/<package>/`.
 | File | License |
 |---|---|
 | `assets/styled/great-wave-*.webp` | Katsushika Hokusai, "Under the Wave off Kanagawa" (ca. 1830–32), The Metropolitan Museum of Art, H. O. Havemeyer Collection, public domain (Met Open Access, CC0), https://www.metmuseum.org/art/collection/search/45434. Sky cut away by `tools/great-wave.py`. |
+
+## Made with an AI image model
+
+Not third-party works, but not drawn by hand either: the drawings and clips
+of "Das bin ich" (`assets/styled/{coden,wurf,kochen}-drawn-*`,
+`selfie-hund-*`, `skate-1.*`, `skate-2.*`, `quatsch.*`) were drawn by an
+image model (`tools/assets.sh` names ChatGPT for the selfie) from my own
+photos and videos,
+then reworked by my scripts. Each picture's origin is listed on `/herkunft`
+(`src/provenance/inventory.ts`).

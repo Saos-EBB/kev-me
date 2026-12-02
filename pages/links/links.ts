@@ -356,6 +356,7 @@ root.innerHTML = `
     <span>© 2026 Kevin Schaberl</span>
     <a href="/impressum">${UI.impressum}</a>
     <a href="/datenschutz">${UI.datenschutz}</a>
+    <a href="/herkunft">${t("Herkunft der Bilder", "How this was made", "Как это сделано", "制作について")}</a>
     <a href="${GH}kev-me" target="_blank" rel="noopener">${t("Code dieser Seite: kev-me", "This page's code: kev-me", "Код этой страницы: kev-me", "このページのコード: kev-me")} ↗</a>
   </footer>`;
 

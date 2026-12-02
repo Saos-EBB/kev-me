@@ -23,6 +23,14 @@ export const en: Record<Key, string> = {
   "bar.legal": "Legal",
   "bar.privacy": "[privacy]",
   "bar.imprint": "[imprint]",
+  "bar.origin": "[how it's made]",
+  "bar.originShort": "[ai]",
+  "prov.mark.ai": "[AI]",
+  "prov.mark.ai.label": "AI-assisted: how this picture was made",
+  "prov.mark.gen": "[AI image]",
+  "prov.mark.gen.label": "AI-generated: how this picture was made",
+  "prov.alt.ai": "(AI-assisted)",
+  "prov.alt.gen": "(AI-generated)",
 
   // hero
   "hero.kicker": "me",

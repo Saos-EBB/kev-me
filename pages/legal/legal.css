@@ -14,3 +14,23 @@
 .nosale-box { border-left: 3px solid var(--accent); padding: var(--s2) var(--s3); background: color-mix(in srgb, var(--text) 6%, transparent); }
 .nosale-box p { margin: var(--s1) 0 0; }
 .legal-consents:empty { display: none; }
+.legal ul { margin: 0 0 var(--s3); padding-left: 1.2em; }
+.legal li { margin: 0 0 var(--s1); }
+.legal code { font-family: var(--font-body); font-size: 0.9em; overflow-wrap: anywhere; }
+
+/* /herkunft: the categories and the table of every picture (src/provenance/) */
+.prov-cats dt { font-weight: 700; margin-top: var(--s3); }
+.prov-cats dd { margin: var(--s1) 0 0; }
+.prov-wrap { overflow-x: auto; margin: 0 0 var(--s3); }
+.prov-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+.prov-table th, .prov-table td { text-align: left; vertical-align: top; padding: var(--s2); border-bottom: 1px solid color-mix(in srgb, var(--text) 25%, transparent); }
+.prov-table th { color: var(--accent); }
+.prov-table td:nth-child(1) { min-width: 9rem; }
+.prov-table td:nth-child(4) { min-width: 16rem; }
+.prov-table td code { display: block; margin-top: var(--s1); color: var(--text-soft); }
+.prov-table tr { scroll-margin-top: calc(var(--bar-h) + var(--s3)); }
+.prov-table tr:target { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+.prov-cat { white-space: nowrap; font-weight: 700; }
+.prov-cat--3, .prov-cat--4 { color: var(--accent); }
+.prov-prelim { color: var(--text-soft); font-size: 0.9em; }
+.prov-mark--demo { font-weight: 700; white-space: nowrap; }

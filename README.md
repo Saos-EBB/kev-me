@@ -10,6 +10,7 @@ Live: https://kev-me.vercel.app/me
 | `/mockup` | dieselbe Seite mit einem lebendigen SVG-Hintergrund, zum Vergleichen |
 | `/links` | "More stuff": die anderen Seiten als Sternbild um `/me`, je mit "Was es ist" und "Warum es so ist" |
 | `/impressum`, `/datenschutz` | statische Rechtsseiten, DE/EN |
+| `/herkunft` | "How this was made": wie jedes Bild und jeder Clip entstanden ist (eigene Arbeit, Filter, KI-gestützt, KI-generiert) und wo KI beim Code und Text geholfen hat, DE/EN |
 
 ## Die Idee
 
@@ -59,7 +60,8 @@ Der `git log` zeigt den Weg: `/me` entstand Ende November 2026 im kev.dev-Monore
 - `journey-tree`: virtuelles Modul plus Baum als verschachtelte Liste im HTML.
 - `me-font-faces`: wirft alle `@font-face`-Blöcke von Dela Gothic One und Noto Sans JP heraus, deren `unicode-range` kein Zeichen aus den eigenen Quellen trifft (spart ~200 KB render-blockierendes CSS).
 - `git-log`: die letzten 10 Commits dieses Repos, zur Build-Zeit gelesen, im Kontaktbereich.
-- `legal-markup`: Impressum/Datenschutz aus `src/legal/legal-content.ts` in beiden Sprachen ins HTML.
+- `legal-markup`: Impressum, Datenschutz und Herkunft aus `src/legal/kev-me-legal.ts` in beiden Sprachen ins HTML (Impressum aus `legal-content.ts`, die Herkunft-Tabelle aus `src/provenance/inventory.ts`).
+- `provenance`: `virtual:provenance`, nur id → Kategorie der Bilder mit KI-Marke, für die kleinen `[KI]`-Links in den Bildunterschriften (`pages/me/prov.ts`).
 - `assetsInlineLimit`: Schriften nie als Base64 ins CSS.
 
 **Medienschutz** (`pages/me/protect.ts`): kein Kontextmenü, kein Drag, kein Long-Press auf Bildern. Laut Kommentar nur eine Hürde, kein Schutz.
@@ -67,6 +69,8 @@ Der `git log` zeigt den Weg: `/me` entstand Ende November 2026 im kev.dev-Monore
 **Asset-Pipeline** (`tools/`, nicht Teil des Builds): `assets.sh` baut alle gestylten Bilder aus Originalen in `assets/raw/` (gitignored) neu. `stylize.sh` macht aus Fotos Tusche- und Raster-Masken, die per CSS je Farbwelt eingefärbt werden; `inkify.py` (XDoG-Linien + Schraffur) als handgezeichnetere Variante; `cutout.mjs` schneidet Personen mit MediaPipe lokal im Headless-Browser frei; `great-wave.py` entfernt den Himmel aus Hokusais "Großer Welle". `img-variants.sh` legt neben jeden Screenshot in `public/projects` und `public/lab` kleinere Kopien (`<name>-<breite>w.webp`); das Build-Plugin `img-srcset` (`vite.config.ts`) macht daraus `srcset`/`sizes`, der Bildbetrachter öffnet weiter das Original.
 
 Kein `api/`, keine Server-Funktionen, keine Requests an Dritte beim Laden.
+
+**Herkunft der Bilder** (`src/provenance/inventory.ts`): eine Liste aller Bilder und Clips mit Kategorie (1 von mir, 2 von mir + Filter, 3 KI-gestützt, 4 KI-generiert, dazu fremde Werke). Daraus entstehen die Tabelle auf `/herkunft` und die kleinen `[KI]`-Marken in den Bildunterschriften auf `/me` (plus ein Satz im Alt-Text), ohne Wasserzeichen auf dem Bild (Transparenz nach Art. 50 Abs. 4 KI-Verordnung). Neues Bild: eine Zeile in `inventory.ts`, in `scenes.ts` per `prov:` darauf verweisen.
 
 ## Pros / Cons
 
@@ -81,8 +85,8 @@ Cons:
 - `FORCE_MOTION = true` (`pages/me/motion.ts`) ignoriert für alle Besucher die OS-Einstellung "Bewegung reduzieren". Bewusste Entscheidung, aber nicht barrierefrei.
 - Keine Tests, kein Smoke-Check, keine CI. `npm run build` (Typecheck + Build) ist die einzige Prüfung.
 - Keine Security-Header oder CSP in `vercel.json`. Die Inline-Skripte im `<head>` müssten dafür per Hash erlaubt oder ausgelagert werden.
-- Viel Handarbeit: eigener Graph-Renderer, eigenes Baum-Layout, eigene i18n, acht Vite-Plugins. Mehr Code zu pflegen als mit einer Bibliothek.
-- Zwei i18n-Varianten: `/links` nutzt noch die ältere Reload-Variante aus `src/i18n/` (vier Sprachen, eigener 62-KB-Chunk), die beim Laden auch den Sprach-Key der YourBrand-App in `localStorage` schreibt.
+- Viel Handarbeit: eigener Graph-Renderer, eigenes Baum-Layout, eigene i18n, neun Vite-Plugins. Mehr Code zu pflegen als mit einer Bibliothek.
+- Zwei i18n-Varianten: `/links` nutzt noch die ältere Reload-Variante aus `src/i18n/` (vier Sprachen, eigener 62-KB-Chunk).
 - Fragile Stellen im Build: die Font-Preloads finden Dateien per Regex auf gehashte Namen, und `me-font-faces` scannt `data/graphs/` nicht (ein Kanji dort fiele still auf eine Ersatzschrift). `dist/` ist 24 MB groß, davon ~11 MB Schrift-Subsets, von denen eine Seite nur wenige lädt.
 
 ## Lokal starten

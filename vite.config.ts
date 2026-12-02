@@ -4,7 +4,8 @@ import { execSync } from "node:child_process";
 import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { buildTree, listHtml, sanitize } from "./pages/me/journey-tree/data.ts";
-import { kevMeTexts } from "./src/legal/kev-me-legal.ts";
+import { kevMeTexts, type Doc } from "./src/legal/kev-me-legal.ts";
+import { ITEMS, MARKED } from "./src/provenance/inventory.ts";
 import { fillHoloHtml } from "./pages/me/holo-markup.ts";
 
 const root = (path: string) => fileURLToPath(new URL(path, import.meta.url));
@@ -18,6 +19,7 @@ const PAGES: Record<string, string> = {
   links: "pages/links",
   impressum: "pages/legal/impressum",
   datenschutz: "pages/legal/datenschutz",
+  herkunft: "pages/legal/herkunft", // how the pictures were made (AI transparency)
 };
 
 // dev serves the sources (pages/<folder>/index.html), preview the build (dist/<name>.html)
@@ -226,20 +228,33 @@ export default defineConfig({
         return `export default ${JSON.stringify(commits)};`;
       },
     },
-    // /impressum and /datenschutz: the texts of src/legal/legal-content.ts (DE
-    // and EN; what kev-me shows of them: src/legal/kev-me-legal.ts) written into the HTML where <!-- legal-content --> stands, so
+    // /impressum, /datenschutz and /herkunft: the texts of src/legal/kev-me-legal.ts
+    // (DE and EN; the Impressum from legal-content.ts, /herkunft's table from
+    // src/provenance/inventory.ts) written into the HTML where <!-- legal-content --> stands, so
     // they read without JS (pages/legal/legal.ts shows the chosen language).
     {
       name: "legal-markup",
       transformIndexHtml: {
         order: "pre",
         handler(html, ctx) {
-          const doc = /data-doc="(IMPRESSUM|DATENSCHUTZ)"/.exec(html)?.[1];
+          const doc = /data-doc="(IMPRESSUM|DATENSCHUTZ|HERKUNFT)"/.exec(html)?.[1] as Doc | undefined;
           if (!doc || !ctx.filename.replace(/\\/g, "/").includes("pages/legal/")) return html;
-          const note = '<p class="legal-note">Translated from German. In case of discrepancies, the German version prevails.</p>';
-          const block = (lang: "de" | "en") => `<div lang="${lang}" data-legal="${lang}"${lang === "de" ? "" : " hidden"}>${kevMeTexts(doc as "IMPRESSUM" | "DATENSCHUTZ", lang)}${lang === "en" ? note : ""}</div>`;
+          const note = doc === "HERKUNFT" ? "" : '<p class="legal-note">Translated from German. In case of discrepancies, the German version prevails.</p>';
+          const block = (lang: "de" | "en") => `<div lang="${lang}" data-legal="${lang}"${lang === "de" ? "" : " hidden"}>${kevMeTexts(doc, lang)}${lang === "en" ? note : ""}</div>`;
           return html.replace("<!-- legal-content -->", () => block("de") + block("en"));
         },
+      },
+    },
+    // The small [KI] marks on /me (pages/me/prov.ts): only id -> category of the
+    // pictures in src/provenance/inventory.ts that get one (MARKED), so the
+    // page doesn't carry the whole table with its texts.
+    {
+      name: "provenance",
+      resolveId: (id) => (id === "virtual:provenance" ? "\0virtual:provenance" : null),
+      load(id) {
+        if (id !== "\0virtual:provenance") return null;
+        const marks = Object.fromEntries(ITEMS.filter((it) => MARKED.includes(it.cat)).map((it) => [it.id, it.cat]));
+        return `export default ${JSON.stringify(marks)};`;
       },
     },
     // Vite writes dist/pages/<folder>/index.html; move each page to the URL
