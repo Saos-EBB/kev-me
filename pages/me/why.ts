@@ -275,11 +275,26 @@ function fall(root: HTMLElement) {
     }
   }, { rootMargin: "100000px 0px -67% 0px", threshold: [0, 0.99] });
 
+  // the floor is as high as the pile will be, so the pile ends right under
+  // the contact card and the page ends with the pile: every letter a circle
+  // of 2r, rows of them across the floor's width, rows sit ~0.87 of a
+  // diameter apart (they settle into the gaps of the row below), plus room
+  // for the mound the falling sentences build on their side
+  const sizeFloor = () => {
+    const all = lines.flatMap((l) => l.bodies);
+    const h = all[0]?.el.offsetHeight ?? 0;
+    const d = h * 0.68;
+    if (!d) return;
+    const rows = Math.ceil(all.length / Math.max(1, Math.floor(floor.clientWidth / d)));
+    floor.style.height = `${Math.round((rows * 0.87 + 3.2) * d)}px`;
+  };
   const reset = () => {
     cancelAnimationFrame(raf); raf = 0; sim = []; homing = [];
     lines.forEach((l) => { io.unobserve(l.el); split(l); io.observe(l.el); });
+    sizeFloor();
   };
   lines.forEach(split);
+  sizeFloor();
   lines.forEach((l) => io.observe(l.el));
   // a language switch writes the sentences new (plain text): split again,
   // the observer tells again which ones are above
@@ -288,6 +303,6 @@ function fall(root: HTMLElement) {
   let resizing = 0;
   addEventListener("resize", () => {
     cancelAnimationFrame(resizing);
-    resizing = requestAnimationFrame(() => { if (sim.length) { measure(); wakeAll(); start(); } });
+    resizing = requestAnimationFrame(() => { sizeFloor(); if (sim.length) { measure(); wakeAll(); start(); } });
   });
 }
