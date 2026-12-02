@@ -9,10 +9,12 @@
 //         .gal > .gal-view[role=tabpanel] > ul.gal-track > li.gal-slide > figure
 //         .gal > .gal-nav > .gal-prev, .gal-count, .gal-next
 
-// motion.ts's switch like everything else: reading the OS setting here made
-// the arrows jump instead of glide for visitors whose OS reduces motion,
-// although FORCE_MOTION promises them the motion
-import { calm } from "./motion";
+// The arrows glide with glide() (scroll.ts), not scrollTo({ behavior:
+// "smooth" }), which jumps wherever the browser's own smooth scrolling is
+// off. It follows motion.ts's switch (`calm`) like everything else: reading
+// the OS setting here made the arrows jump for visitors whose OS reduces
+// motion, although FORCE_MOTION promises them the motion.
+import { glide, type Glide } from "./scroll";
 
 export function mountGalleries(root: ParentNode = document) {
   root.querySelectorAll<HTMLElement>("[data-gallery]").forEach(mountGallery);
@@ -52,13 +54,27 @@ function mountGallery(gal: HTMLElement) {
 
   // where a glide is heading: a second press while it runs steps on from there
   let target = -1;
-  let settle = 0;
+  // the running glide (scroll.ts) and its track: scroll-snap is off while it
+  // runs (mandatory snapping would pull every step of it back to a slide) and
+  // comes back at its end, where it sits on a snap point anyway
+  let run: { g: Glide; t: HTMLElement } | null = null;
+  const stop = () => {
+    if (!run) return;
+    run.g.cancel();
+    run.t.style.scrollSnapType = "";
+    run = null;
+    target = -1;
+  };
   const go = (i: number) => {
     const all = slides();
-    target = Math.max(0, Math.min(all.length - 1, i));
-    track().scrollTo({ left: all[target].offsetLeft, behavior: calm ? "auto" : "smooth" });
-    clearTimeout(settle);
-    settle = window.setTimeout(() => { target = -1; }, 700);
+    const to = Math.max(0, Math.min(all.length - 1, i));
+    stop();
+    target = to;
+    const t = track();
+    t.style.scrollSnapType = "none";
+    const g = glide(() => t.scrollLeft, all[to].offsetLeft, (v) => { t.scrollLeft = v; });
+    run = { g, t };
+    g.done.then(() => { if (run?.g === g) stop(); });
   };
   const step = (d: number) => go((target >= 0 ? target : current()) + d);
 
@@ -70,6 +86,8 @@ function mountGallery(gal: HTMLElement) {
   views.forEach((v) => {
     const t = v.querySelector<HTMLElement>(".gal-track")!;
     t.addEventListener("scroll", onScroll, { passive: true });
+    // a hand on the track takes over from a glide (swiping stays native)
+    for (const ev of ["wheel", "touchstart", "pointerdown"]) t.addEventListener(ev, stop, { passive: true });
     // arrows step one screen (instead of the browser's few pixels)
     t.addEventListener("keydown", (e) => {
       if (e.key !== "ArrowLeft" && e.key !== "ArrowRight") return;
@@ -89,6 +107,7 @@ function mountGallery(gal: HTMLElement) {
       if (!panel) return;
       panel.hidden = !on;
       if (on) {
+        stop();
         view = panel;
         target = -1;
         panel.querySelectorAll<HTMLImageElement>("img[data-src]").forEach((img) => {
