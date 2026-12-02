@@ -9,7 +9,9 @@ export function initBars() {
   const update = () => {
     const y = scrollY;
     const atStart = y < 40;
-    const atEnd = y + innerHeight >= document.documentElement.scrollHeight - 40;
+    // scrollHeight only when it matters: read at the top it would force a
+    // layout of the whole page while it's still being built
+    const atEnd = !atStart && y + innerHeight >= document.documentElement.scrollHeight - 40;
     const goingUp = touch && y < lastY - 4;
     const goingDown = y > lastY + 4;
     if (atStart || atEnd || goingUp) html.classList.add("bars-on");
