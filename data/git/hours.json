@@ -1,0 +1,32 @@
+{
+  "stand": "2026-12-02",
+  "hinweis": "erzeugt von tools/commit-hours.mjs (lokal); eigene Commits aller Repos unter ~/dev, ohne Merges, Autor Claude/dependabot nicht gezählt, per Hash einmal; Stunde der Autor-Zeit in Wien",
+  "repos": 36,
+  "commits": 5229,
+  "hours": [
+    363,
+    380,
+    373,
+    253,
+    255,
+    200,
+    150,
+    80,
+    82,
+    156,
+    156,
+    228,
+    168,
+    250,
+    161,
+    201,
+    149,
+    163,
+    132,
+    190,
+    165,
+    287,
+    396,
+    291
+  ]
+}

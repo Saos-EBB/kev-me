@@ -526,6 +526,8 @@ export const en: Record<Key, string> = {
   "contact.kicker": "talk",
   "contact.title": "Contact",
   "contact.gitlog": "The latest commits of this site",
+  "contact.hours.title": "When I commit",
+  "contact.hours.sum": "{n} of my own commits from {r} repos by hour (Vienna time), most of them between {a}:00 and {b}:00. As of {d}.",
   // the names (YourBrand, Tschobbo) stay as they are in every language
   "contact.offer": "What I can build for you: platforms based on YourBrand · product pages · automation like Tschobbo",
   "contact.demos": "Product demo: the YourBrand concept, the white-label community platform as a concept page –",
