@@ -17,6 +17,7 @@ const T = {
     whyBody: `<p>Ich will mich hier zeigen, aber nicht meine Fotos 1:1 online stellen, und meinen Sohn schon gar nicht. Deshalb ist jedes Bild anders bearbeitet, und zwar bewusst: manche nur mit einem Filter, manche hat ein KI-Bildmodell nach meinem Foto angepasst, eines ist komplett KI.</p>
       <p>KI ist für mich ein Werkzeug, das ich gezielt einsetze, wo es passt, nicht die Abkürzung für alles. Wie viel davon in welchem Bild steckt und warum, steht unten.</p>`,
     scale: "Wie viel KI",
+    marks: `<p>Auf /me steht in der Bildunterschrift jedes bearbeiteten Bildes ein kleiner Hinweis, der hierher führt: [Filter], [KI-angepasst] oder [KI]. Im Alternativtext steht dasselbe. Wasserzeichen auf den Bildern gibt es bewusst keine.</p>`,
     items: "Alle Bilder und Clips",
     where: "Wo",
     what: "Was gemacht wurde",
@@ -37,6 +38,7 @@ const T = {
     whyBody: `<p>I want to show myself here, but not put my photos online 1:1, and my son not at all. So every picture is treated differently, and on purpose: some only with a filter, some an AI image model adjusted from my photo, one is fully AI.</p>
       <p>To me AI is a tool I use deliberately where it fits, not a shortcut for everything. How much of it is in which picture, and why, is below.</p>`,
     scale: "How much AI",
+    marks: `<p>On /me the caption of every edited picture carries a small note that leads here: [Filter], [AI-adjusted] or [AI]. The alt text says the same. There are no watermarks on the pictures, on purpose.</p>`,
     items: "Every picture and clip",
     where: "Where",
     what: "What was done",
@@ -95,6 +97,7 @@ export function herkunftHtml(l: Lang): string {
     ${t.whyBody}
     <h2>${t.scale}</h2>
     <ul class="prov-scale">${scale}</ul>
+    ${t.marks}
     <h2>${t.items}</h2>
     <div class="prov-items">${cards}</div>
     <h2>${t.code}</h2>

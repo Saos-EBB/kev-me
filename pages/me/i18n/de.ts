@@ -25,6 +25,16 @@ export const de = {
   "bar.imprint": "[impressum]",
   "bar.origin": "[herkunft]",
   "bar.originShort": "[ki]",
+  // the note next to a picture that isn't just my photo (prov.ts, /herkunft)
+  "prov.mark.filter": "[Filter]",
+  "prov.mark.filter.label": "Mit Filter bearbeitet, ohne KI: wie dieses Bild entstanden ist",
+  "prov.mark.partial": "[KI-angepasst]",
+  "prov.mark.partial.label": "Mein Foto, mit KI angepasst: wie dieses Bild entstanden ist",
+  "prov.mark.full": "[KI]",
+  "prov.mark.full.label": "Komplett KI-generiert: wie dieses Bild entstanden ist",
+  "prov.alt.filter": "(mit Filter bearbeitet, ohne KI)",
+  "prov.alt.partial": "(mein Foto, mit KI angepasst)",
+  "prov.alt.full": "(komplett KI-generiert)",
 
   // hero
   "hero.kicker": "ich",

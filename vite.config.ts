@@ -5,6 +5,7 @@ import { mkdirSync, readdirSync, readFileSync, renameSync, rmSync } from "node:f
 import { dirname, join } from "node:path";
 import { buildTree, listHtml, sanitize } from "./pages/me/journey-tree/data.ts";
 import { kevMeTexts, type Doc } from "./src/legal/kev-me-legal.ts";
+import { ITEMS, MARKED } from "./src/provenance/inventory.ts";
 import { fillHoloHtml } from "./pages/me/holo-markup.ts";
 
 const root = (path: string) => fileURLToPath(new URL(path, import.meta.url));
@@ -242,6 +243,18 @@ export default defineConfig({
           const block = (lang: "de" | "en") => `<div lang="${lang}" data-legal="${lang}"${lang === "de" ? "" : " hidden"}>${kevMeTexts(doc, lang)}${lang === "en" ? note : ""}</div>`;
           return html.replace("<!-- legal-content -->", () => block("de") + block("en"));
         },
+      },
+    },
+    // The small notes on /me (pages/me/prov.ts): only id -> level of the
+    // pictures in src/provenance/inventory.ts that get one (MARKED), so the
+    // page doesn't carry the whole list with its texts.
+    {
+      name: "provenance",
+      resolveId: (id) => (id === "virtual:provenance" ? "\0virtual:provenance" : null),
+      load(id) {
+        if (id !== "\0virtual:provenance") return null;
+        const marks = Object.fromEntries(ITEMS.filter((it) => MARKED.includes(it.ai)).map((it) => [it.id, it.ai]));
+        return `export default ${JSON.stringify(marks)};`;
       },
     },
     // Vite writes dist/pages/<folder>/index.html; move each page to the URL

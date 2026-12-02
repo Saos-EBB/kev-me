@@ -61,6 +61,7 @@ Der `git log` zeigt den Weg: `/me` entstand Ende November 2026 im kev.dev-Monore
 - `me-font-faces`: wirft alle `@font-face`-Blöcke von Dela Gothic One und Noto Sans JP heraus, deren `unicode-range` kein Zeichen aus den eigenen Quellen trifft (spart ~200 KB render-blockierendes CSS).
 - `git-log`: die letzten 10 Commits dieses Repos, zur Build-Zeit gelesen, im Kontaktbereich.
 - `legal-markup`: Impressum, Datenschutz und Herkunft aus `src/legal/kev-me-legal.ts` in beiden Sprachen ins HTML (das Impressum aus `legal-content.ts`, die Herkunft-Karten aus `src/provenance/inventory.ts`).
+- `provenance`: `virtual:provenance`, nur id → KI-Stufe der Bilder mit Hinweis, für die kleinen `[Filter]`/`[KI-angepasst]`/`[KI]`-Links in den Bildunterschriften (`pages/me/prov.ts`).
 - `assetsInlineLimit`: Schriften nie als Base64 ins CSS.
 
 **Medienschutz** (`pages/me/protect.ts`): kein Kontextmenü, kein Drag, kein Long-Press auf Bildern. Laut Kommentar nur eine Hürde, kein Schutz.
@@ -69,7 +70,7 @@ Der `git log` zeigt den Weg: `/me` entstand Ende November 2026 im kev.dev-Monore
 
 Kein `api/`, keine Server-Funktionen, keine Requests an Dritte beim Laden.
 
-**Herkunft der Bilder** (`src/provenance/inventory.ts`): eine Liste aller Bilder und Clips mit KI-Anteil (`none`, `filter`, `partial`, `full`, dazu fremde und noch nicht eingeordnete), was gemacht wurde und warum. Daraus entstehen die Karten auf `/herkunft`. Neues Bild: eine Zeile in `inventory.ts`.
+**Herkunft der Bilder** (`src/provenance/inventory.ts`): eine Liste aller Bilder und Clips mit KI-Anteil (`none`, `filter`, `partial`, `full`, dazu fremde und noch nicht eingeordnete), was gemacht wurde und warum. Daraus entstehen die Karten auf `/herkunft` und die kleinen Hinweise in den Bildunterschriften auf `/me` (plus derselbe Satz im Alt-Text), ohne Wasserzeichen auf dem Bild. In `scenes.ts` verweist ein Bild per `prov:` auf seine Zeile. Neues Bild: eine Zeile in `inventory.ts`.
 
 ## Pros / Cons
 
@@ -84,7 +85,7 @@ Cons:
 - `FORCE_MOTION = true` (`pages/me/motion.ts`) ignoriert für alle Besucher die OS-Einstellung "Bewegung reduzieren". Bewusste Entscheidung, aber nicht barrierefrei.
 - Keine Tests, kein Smoke-Check, keine CI. `npm run build` (Typecheck + Build) ist die einzige Prüfung.
 - Keine Security-Header oder CSP in `vercel.json`. Die Inline-Skripte im `<head>` müssten dafür per Hash erlaubt oder ausgelagert werden.
-- Viel Handarbeit: eigener Graph-Renderer, eigenes Baum-Layout, eigene i18n, acht Vite-Plugins. Mehr Code zu pflegen als mit einer Bibliothek.
+- Viel Handarbeit: eigener Graph-Renderer, eigenes Baum-Layout, eigene i18n, neun Vite-Plugins. Mehr Code zu pflegen als mit einer Bibliothek.
 - Zwei i18n-Varianten: `/links` nutzt noch die ältere Reload-Variante aus `src/i18n/` (vier Sprachen, eigener 62-KB-Chunk).
 - Fragile Stellen im Build: die Font-Preloads finden Dateien per Regex auf gehashte Namen, und `me-font-faces` scannt `data/graphs/` nicht (ein Kanji dort fiele still auf eine Ersatzschrift). `dist/` ist 24 MB groß, davon ~11 MB Schrift-Subsets, von denen eine Seite nur wenige lädt.
 
