@@ -23,7 +23,7 @@ const apply = (m: SmokeMsg) => {
 self.onmessage = (e: MessageEvent<SmokeMsg>) => {
   const m = e.data;
   if (m.type === "init") {
-    loop = createSmoke(m.canvas, raf, m.calm);
+    loop = createSmoke(m.canvas, raf, m.calm, m.lite);
     if (!loop) { self.postMessage("no-webgl"); return; }
     queue.splice(0).forEach(apply);
     return;

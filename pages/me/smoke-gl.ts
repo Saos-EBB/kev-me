@@ -211,7 +211,7 @@ export type Rgb = [number, number, number];
 export type Look = { scene: number; bg: Rgb; colA: Rgb; colB: Rgb; colC: Rgb; colD: Rgb; colE: Rgb; colF: Rgb; lineCol: Rgb };
 /** Messages from the page to the loop (smoke.ts -> smoke-worker.ts). */
 export type SmokeMsg =
-  | { type: "init"; canvas: OffscreenCanvas; calm: boolean }
+  | { type: "init"; canvas: OffscreenCanvas; calm: boolean; lite: boolean }
   | { type: "size"; w: number; h: number }
   | { type: "look"; look: Look }
   | { type: "focus"; focus: [number, number, number] }
@@ -229,10 +229,12 @@ type Raf = (cb: (t: number) => void) => unknown;
  * llvmpipe …) at a few frames a second and with the whole CPU. There it runs
  * at 20 frames a second and two thirds of the resolution (each canvas pixel
  * is already 1.33-2 screen pixels, the bands and smoke are soft and creep
- * slowly, so neither shows). Everywhere else nothing changes: every frame, at
+ * slowly, so neither shows). LITE (lite.ts, phones) gets the same 20 frames a
+ * second at full resolution: it saves the battery, and nobody sees the gap.
+ * Everywhere else nothing changes: every frame, at
  * the resolution smoke.ts asks for.
  */
-export function createSmoke(canvas: Canvas, raf: Raf, calm: boolean) {
+export function createSmoke(canvas: Canvas, raf: Raf, calm: boolean, lite = false) {
   const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: true, stencil: false, premultipliedAlpha: true, preserveDrawingBuffer: false }) as WebGL2RenderingContext | null;
   if (!gl) return null;
   const sh = (type: number, src: string) => {
@@ -263,7 +265,7 @@ export function createSmoke(canvas: Canvas, raf: Raf, calm: boolean) {
   const renderer = info ? String(gl.getParameter(info.UNMASKED_RENDERER_WEBGL)) : "";
   const software = /swiftshader|llvmpipe|softpipe|software|basic render/i.test(renderer);
   const scale = software ? 2 / 3 : 1;
-  const minGap = software ? 1000 / 20 - 2 : 0;
+  const minGap = software || lite ? 1000 / 20 - 2 : 0;
 
   let w = 0, h = 0;
   const t0 = performance.now();

@@ -39,6 +39,8 @@ Der `git log` zeigt den Weg: `/me` entstand Ende November 2026 im kev.dev-Monore
 
 **Ein Scroll-Takt.** Lenis wird über `gsap.ticker` getickt, ScrollTrigger hört auf Lenis (`pages/me/main.ts`), also keine zwei konkurrierenden rAF-Schleifen.
 
+**LITE auf Handys.** Ein Inline-Skript im `<head>` setzt `html.lite` vor dem ersten Paint (schmal ≤ 900 px oder Touch ohne Hover; `?lite`/`?full` erzwingen es, `pages/me/lite.ts`). Dieselbe Seite, nur billiger zu zeichnen (`pages/me/lite.css`): natives Scrollen statt Lenis, Hologramme ohne Scanline-Animation und Flackern, halb so viele Extrusions-Ebenen, Kästen statt `drop-shadow`-Ketten, kein Header-Blur, der Shader erst nach dem Laden und mit 20 fps.
+
 **Shader im Worker.** Der Hintergrund (`pages/me/smoke.ts`, `smoke-gl.ts`) ist ein Fullscreen-Shader in WebGL2 auf einem `OffscreenCanvas` in `smoke-worker.ts`, damit er nie den Main-Thread blockiert. Wo `transferControlToOffscreen` fehlt, läuft derselbe Code auf der Seite. Der Chunk wird nach dem Rest nachgeladen.
 
 **Vier Farbwelten.** `pages/me/tokens.css` definiert gift, welle, blood, paper über `data-look`, mit WCAG-Kontrasttabelle im Kopf. Ein Inline-Skript im `<head>` setzt die gespeicherte Wahl vor dem ersten Paint (`look.ts` liefert den Schalter).

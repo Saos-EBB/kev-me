@@ -4,6 +4,7 @@
 // header links to); the modules below only add behaviour and fill in what
 // is generated.
 import { calm } from "./motion"; // first: sets html.force-motion before anything checks it
+import { lite } from "./lite";
 import "./base.css";
 import Lenis from "lenis";
 import gsap from "gsap";
@@ -23,11 +24,13 @@ import { mountContact } from "./contact";
 import { initKanjiCards } from "./kanji";
 import { protectMedia } from "./protect";
 import { useLenis } from "./scroll";
+import "./lite.css"; // last: the LITE overrides come after the styles they override
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Lenis drives the scroll, ScrollTrigger listens to it (one clock: GSAP's ticker)
-if (!calm) {
+// Lenis drives the scroll, ScrollTrigger listens to it (one clock: GSAP's ticker).
+// Not under LITE (lite.ts): phones scroll natively, smoother and for free.
+if (!calm && !lite) {
   // anchors: the header's links glide too (they stop below the header via
   // scroll-margin-top in base.css, which Lenis respects)
   // respectReducedMotion: off, Lenis reads the OS setting itself (default
@@ -60,5 +63,17 @@ protectMedia();
 document.documentElement.classList.add("plates");
 // the shader background (and three.js with it, ~145 KB gzip) as its own chunk:
 // it loads beside the page instead of in front of it, so the text and the
-// hero hologram don't wait for it
-if (!document.documentElement.classList.contains("mock")) import("./smoke").then((m) => m.mountSmoke());
+// hero hologram don't wait for it. Under LITE it waits until the page has
+// loaded and the phone has a quiet moment.
+const smoke = () => import("./smoke").then((m) => m.mountSmoke());
+if (document.documentElement.classList.contains("mock")) {
+  // the mockup brings its own background
+} else if (!lite) smoke();
+else afterLoad(smoke);
+
+/** runs `fn` once the page has loaded and the main thread is idle (or after 2 s at most) */
+function afterLoad(fn: () => void) {
+  const idle = () => ("requestIdleCallback" in window ? requestIdleCallback(() => fn(), { timeout: 2000 }) : setTimeout(fn, 200));
+  if (document.readyState === "complete") idle();
+  else addEventListener("load", idle, { once: true });
+}
