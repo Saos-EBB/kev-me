@@ -86,6 +86,9 @@ body { padding-bottom: var(--bar-h); } /* at the end the footer sits below the l
   background: color-mix(in srgb, var(--bg) 88%, transparent);
   border: 3px solid var(--text); box-shadow: 8px 8px 0 var(--accent); padding: var(--s4);
 }
+/* the hero's plate gives a small phone a bit more room for the name (hero.css):
+   16 px at 320 px wide, the full 24 px from 480 px on */
+.plates .hero-text { padding: clamp(var(--s3), 5vw, var(--s4)); }
 
 /* the smoke canvas (smoke.ts) */
 .smoke-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
