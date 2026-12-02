@@ -74,13 +74,13 @@ export const NUMBERS: NumberEntry[] = [
     id: "yb-commits", panel: "baukasten", labelKey: "num.commits",
     value: 600, unit: "",
     source: "git log (YBalt), recon Baukasten/Commit-Historie",
-    date: "2026-11-30", env: "num.env.open", status: "belegt",
+    date: "2026-11-30", env: "num.env.repo", status: "belegt",
   },
   {
     id: "yb-endpoints", panel: "baukasten", labelKey: "num.endpoints",
     value: 198, unit: "",
     source: "Route-Decorators auf d5c628f",
-    date: "2026-11-28", env: "num.env.open", status: "belegt",
+    date: "2026-11-28", env: "num.env.repo", status: "belegt",
   },
   {
     id: "yb-admin-routes", panel: "baukasten", labelKey: "num.adminRoutes",
@@ -100,7 +100,7 @@ export const NUMBERS: NumberEntry[] = [
     id: "db-fk-index", panel: "db", labelKey: "num.fkNoIndex", mangaBar: true,
     from: 39, value: 0, of: 71, unit: "",
     source: "backend/README.md:830 (Audit 2026-10-27); backend/migrations/014_fk_missing_indexes.sql (0904cd0)",
-    date: "2026-10-27", env: "num.env.open", status: "belegt",
+    date: "2026-10-27", env: "num.env.repo", status: "belegt",
   },
   {
     id: "db-media-pending", panel: "db", labelKey: "num.mediaPending", mangaBar: true,
@@ -138,7 +138,7 @@ export const NUMBERS: NumberEntry[] = [
     id: "lt-budgets", panel: "loadtest", labelKey: "num.budgets",
     value: "100 / 500 / 1500", unit: "ms",
     source: "LT targets/yourbrand/target.sh:75-78",
-    date: "[KEVIN: Datum]", env: "num.env.open", status: "belegt",
+    date: "", env: "num.env.ltStack", status: "belegt",
   },
 
   // --- TschoBBo ---
@@ -204,12 +204,28 @@ export const NUMBERS: NumberEntry[] = [
     id: "kd-skull", panel: "kevdev", labelKey: "num.skull",
     from: 1928000, value: 361179, unit: "Bytes",
     source: "7fcbab0",
-    date: "2026-10-31", env: "num.env.open", status: "belegt",
+    date: "2026-10-31", env: "num.env.repo", status: "belegt",
   },
-  // Core Web Vitals of /me: measured in step 7
-  { id: "kd-lcp", panel: "kevdev", labelKey: "num.lcp", value: null, unit: "s", source: "", date: "[KEVIN: Datum]", env: "num.env.open", status: "fehlt" },
-  { id: "kd-cls", panel: "kevdev", labelKey: "num.cls", value: null, unit: "", source: "", date: "[KEVIN: Datum]", env: "num.env.open", status: "fehlt" },
-  { id: "kd-inp", panel: "kevdev", labelKey: "num.inp", value: null, unit: "ms", source: "", date: "[KEVIN: Datum]", env: "num.env.open", status: "fehlt" },
+  // Core Web Vitals of /me, measured live (kev-me.vercel.app/me) on 2026-12-02.
+  // LCP/CLS: Lighthouse 13.6.0 mobile preset, 3 runs (LCP 1.20 / 1.21 / 1.40 s, CLS 0 each), median.
+  // INP: Lighthouse can't (navigation only); Playwright, phone emulation 412×823, 4× CPU throttling,
+  // Event Timing over 9 taps (language, journey +/−, a node, X-ray on/off, gallery), the worst
+  // per run (INP with < 50 interactions), 3 runs 264 / 256 / 272 ms, median; the worst is the X-ray switch.
+  {
+    id: "kd-lcp", panel: "kevdev", labelKey: "num.lcp", value: 1.21, unit: "s",
+    source: "Lighthouse 13.6.0, kev-me.vercel.app/me, mobile preset, Median aus 3 Läufen",
+    date: "2026-12-02", env: "num.env.lighthouseMobile", status: "belegt",
+  },
+  {
+    id: "kd-cls", panel: "kevdev", labelKey: "num.cls", value: 0, unit: "",
+    source: "Lighthouse 13.6.0, kev-me.vercel.app/me, mobile preset, 3 Läufe",
+    date: "2026-12-02", env: "num.env.lighthouseMobile", status: "belegt",
+  },
+  {
+    id: "kd-inp", panel: "kevdev", labelKey: "num.inp", value: 264, unit: "ms",
+    source: "Playwright Event Timing, kev-me.vercel.app/me, 4× CPU, 9 Interaktionen, Median aus 3 Läufen (Röntgen-Schalter)",
+    date: "2026-12-02", env: "num.env.inpMobile", status: "belegt",
+  },
 ];
 
 /** A text that is still an open placeholder for Kevin. */
