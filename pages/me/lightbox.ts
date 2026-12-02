@@ -21,12 +21,14 @@ let group: HTMLImageElement[] = [];
 let at = 0;
 let origin: HTMLElement | null = null;
 
+// the original, not the smaller copy the page picked from the srcset
+// (currentSrc): src and width/height always name the full-size file
 const shotOf = (el: HTMLImageElement): Shot => ({
-  src: el.currentSrc || el.getAttribute("src") || el.dataset.src || "",
+  src: el.getAttribute("src") || el.dataset.src || el.currentSrc || "",
   alt: el.alt,
   caption: el.closest("figure")?.querySelector("figcaption")?.textContent?.trim() || el.alt,
-  w: el.naturalWidth || +(el.getAttribute("width") ?? 0),
-  h: el.naturalHeight || +(el.getAttribute("height") ?? 0),
+  w: +(el.getAttribute("width") ?? 0) || el.naturalWidth,
+  h: +(el.getAttribute("height") ?? 0) || el.naturalHeight,
 });
 
 function build() {

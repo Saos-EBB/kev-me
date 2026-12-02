@@ -271,7 +271,9 @@ function fillArt(el: HTMLElement) {
   // the scene filled: the picture on the same speedlines, sized up front (no layout shift)
   else if ("shot" in art) {
     const s = art.shot;
-    html = `<figure class="proj-art proj-scene proj-scene--shot"><img src="${s.src}" width="${s.w}" height="${s.h}" loading="lazy" decoding="async" alt="${tHtml(s.alt)}" data-i18n-attr="alt:${s.alt}"></figure>`;
+    // its smaller copies (tools/img-variants.sh) for the panel, the original for the viewer (lightbox.ts)
+    const set = s.widths?.length ? ` srcset="${[...s.widths.map((w) => `${s.src.replace(/(\.\w+)$/, `-${w}w$1`)} ${w}w`), `${s.src} ${s.w}w`].join(", ")}" sizes="auto, (max-width: 1099px) 80vw, 48vw"` : "";
+    html = `<figure class="proj-art proj-scene proj-scene--shot"><img src="${s.src}"${set} width="${s.w}" height="${s.h}" loading="lazy" decoding="async" alt="${tHtml(s.alt)}" data-i18n-attr="alt:${s.alt}"></figure>`;
   }
   else if (art.kanji) html = `<p class="proj-art proj-kanji" lang="ja">${art.kanji}</p>`;
   else if (DEV) html = `<p class="proj-art proj-kanji is-dev" title="Kanji fehlt (panels.ts)">[KEVIN: Kanji]</p>`;

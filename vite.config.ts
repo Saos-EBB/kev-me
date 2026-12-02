@@ -57,6 +57,54 @@ export default defineConfig({
         },
       },
     },
+    // Screenshots in public/ come in smaller copies next to the original
+    // (<name>-<width>w.webp, tools/img-variants.sh). Every <img> in the pages'
+    // HTML whose src (or data-src, gallery.ts) has such copies gets a srcset
+    // (data-srcset) over them plus the original, and a sizes: "auto" (the
+    // laid-out width, lazy images in Chromium) else the panel width (80vw in
+    // one column, under 1100 px; ~48vw beside another). The src stays the
+    // original, which is what the image viewer (lightbox.ts) opens.
+    // Runs after "mockup-markup", so /mockup's copy of /me gets them too.
+    {
+      name: "img-srcset",
+      transformIndexHtml: {
+        order: "pre",
+        handler(html) {
+          const pub = root("public");
+          const variants = new Map<string, [number, string][]>();
+          const of = (src: string) => {
+            if (!variants.has(src)) {
+              const m = /^(\/.*\/)([^/]+)\.(webp|png|jpe?g|avif)$/.exec(src);
+              let found: [number, string][] = [];
+              if (m) {
+                const [, dir, name, ext] = m;
+                const re = new RegExp(`^${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}-(\\d+)w\\.${ext}$`);
+                try {
+                  found = readdirSync(join(pub, dir))
+                    .map((f) => [re.exec(f), f] as const)
+                    .filter(([r]) => r)
+                    .map(([r, f]) => [Number(r![1]), `${dir}${f}`] as [number, string])
+                    .sort((a, b) => a[0] - b[0]);
+                } catch { /* not in public/ */ }
+              }
+              variants.set(src, found);
+            }
+            return variants.get(src)!;
+          };
+          return html.replace(/<img\b[^>]*>/g, (tag) => {
+            const m = /\s(data-src|src)="(\/[^"]+)"/.exec(tag);
+            const w = /\swidth="(\d+)"/.exec(tag)?.[1];
+            if (!m || !w || /\s(data-)?srcset=/.test(tag)) return tag;
+            const vs = of(m[2]).filter(([vw]) => vw < Number(w));
+            if (!vs.length) return tag;
+            const set = [...vs.map(([vw, u]) => `${u} ${vw}w`), `${m[2]} ${w}w`].join(", ");
+            const attr = m[1] === "src" ? "srcset" : "data-srcset";
+            const sizes = /\ssizes=/.test(tag) ? "" : ` sizes="${/\sloading="lazy"/.test(tag) ? "auto, " : ""}(max-width: 1099px) 80vw, 48vw"`;
+            return tag.replace(/^<img\b/, `<img ${attr}="${set}"${sizes}`);
+          });
+        },
+      },
+    },
     // The journey tree of /me (pages/me/journey-tree/): data/journey/history.json,
     // sanitized (only what may be shown, see data.ts), as "virtual:journey";
     // and the same tree as a nested list where index.html says
