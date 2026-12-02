@@ -30,7 +30,9 @@ gsap.registerPlugin(ScrollTrigger);
 if (!calm) {
   // anchors: the header's links glide too (they stop below the header via
   // scroll-margin-top in base.css, which Lenis respects)
-  const lenis = new Lenis({ anchors: true });
+  // respectReducedMotion: off, Lenis reads the OS setting itself (default
+  // true) and drops the smoothing; motion.ts already decided (`calm`)
+  const lenis = new Lenis({ anchors: true, respectReducedMotion: false });
   useLenis(lenis); // for scrolls started from code (scroll.ts)
   lenis.on("scroll", ScrollTrigger.update);
   gsap.ticker.add((time) => lenis.raf(time * 1000));
