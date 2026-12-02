@@ -20,6 +20,7 @@ import { mountWhy, whyFx } from "./why";
 import { mountContact } from "./contact";
 import { initKanjiCards } from "./kanji";
 import { protectMedia } from "./protect";
+import { liteAnchors } from "./scroll";
 import "./lite.css"; // last: the LITE overrides come after the styles they override
 
 const page = document.getElementById("me")!;
@@ -35,6 +36,8 @@ applyLang();
 initLangSwitch(document.querySelector(".me-lang"));
 initLookSwitch(document.querySelector(".me-looks"));
 initBars();
+// LITE: the anchors home in on sections that are laid out on the way (scroll.ts)
+if (lite) liteAnchors();
 afterPaint(() => {
   mountScenes(page);
   mountJourney(page);

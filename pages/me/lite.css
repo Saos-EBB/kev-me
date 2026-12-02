@@ -28,7 +28,9 @@
   }
 }
 
-/* native anchor jumps glide (Lenis did that on desktop) */
+/* native anchor jumps glide (Lenis did that on desktop); the page's own
+   anchor links home instead (liteAnchors() in scroll.ts), since the sections
+   below are laid out only on the way (content-visibility, end of this file) */
 :root.lite { scroll-behavior: smooth; }
 @media (prefers-reduced-motion: reduce) { :root.lite:not(.force-motion) { scroll-behavior: auto; } }
 
