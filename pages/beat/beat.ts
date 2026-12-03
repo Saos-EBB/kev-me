@@ -7,8 +7,6 @@
 // the knobs reach every track at once.
 // - lofi dark: 4 bars in C minor, Cm9 – Abmaj7 – Fm9 – G7(b9), 72 bpm,
 //   swung 16ths.
-// The drop button works in every style: 4 bars build-up, a beat of silence,
-// then the drop on the one.
 // - tekk: 4 bars in A minor, Am – F – C – G, 155 bpm, straight: distorted
 //   four-to-the-floor kick, rolling bass between the kicks, offbeat hats,
 //   a supersaw lead arpeggio.
@@ -21,6 +19,9 @@
 // - trap: 4 bars in F minor, Fm – Db – Bbm – C, 72 bpm (half-time feel),
 //   straight: short kick, a long 808 that slides up, clap on 2 and 4,
 //   hi-hats with 32nd and triplet rolls, a dark FM bell, a quiet pad.
+//
+// The drop button works in every style: 4 bars build-up, a beat of silence,
+// then the drop on the one.
 import * as Tone from "tone";
 import "./beat.css";
 
@@ -423,7 +424,7 @@ document.querySelector(".beat-style")!.addEventListener("click", (e) => {
 useStyle(lofi);
 
 // --- drop ------------------------------------------------------------------
-// From the next bar: 4 bars build-up (kick and bass out, a noise riser
+// From the next bar: 4 bars build-up (kick and bass out: kick, bass, sub, reese, a noise riser
 // opens, a snare roll speeds up from quarters to 32nds, a high-pass thins
 // everything), the last beat silent, then the drop on the one: everything
 // back, a crash, and a distorted wobble bass on the chords' roots for 8 bars.
@@ -463,7 +464,7 @@ dropBtn.addEventListener("click", () => {
   const b = Math.floor(transport.ticks / BAR) + (transport.ticks % BAR > BAR * 0.8 ? 2 : 1);
   const tick = (bars: number) => Math.round((b + bars) * BAR);
   const at = (ticks: number) => `${ticks}i`;
-  const cut = ["kick", "bass"].filter((k) => s.tracks[k] && !s.tracks[k].mute);
+  const cut = ["kick", "bass", "sub", "reese"].filter((k) => s.tracks[k] && !s.tracks[k].mute);
   const build = Tone.Time("4m").toSeconds();
 
   transport.scheduleOnce((t) => {
