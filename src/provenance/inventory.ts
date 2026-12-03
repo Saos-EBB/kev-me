@@ -252,9 +252,17 @@ export const ITEMS: Item[] = [
   {
     id: "favicon", ai: "none", ext: true, confirmed: true,
     where: { de: "Browser-Tab", en: "browser tab" },
-    title: { de: "Favicon „kev“", en: "Favicon “kev”" },
+    title: { de: "Favicon „我“", en: "Favicon “我”" },
+    what: { de: "Nicht von mir: das Zeichen 我 aus der Schrift Noto Sans JP Bold (SIL Open Font License), in einen SVG-Pfad umgewandelt und eingefärbt (grün für gift, rot für paper).", en: "Not mine: the character 我 from the font Noto Sans JP Bold (SIL Open Font License), converted to an SVG path and colored (green for gift, red for paper)." },
+    files: ["public/favicon.svg", "public/favicon-gift.svg", "public/favicon-paper.svg"],
+    basis: "NOTICE.md",
+  },
+  {
+    id: "touch-icon", ai: "none", ext: true, confirmed: true,
+    where: { de: "Startbildschirm (iPhone/iPad)", en: "home screen (iPhone/iPad)" },
+    title: { de: "App-Icon „kev“", en: "App icon “kev”" },
     what: { de: "Nicht von mir: die Buchstaben aus der Freeware-Schrift Don Graffiti, in SVG-Pfade umgewandelt.", en: "Not mine: the letters from the freeware font Don Graffiti, converted to SVG paths." },
-    files: ["public/favicon.svg", "public/apple-touch-icon.png"],
+    files: ["public/apple-touch-icon.png"],
     basis: "NOTICE.md",
   },
 ];
