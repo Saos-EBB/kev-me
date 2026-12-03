@@ -436,9 +436,24 @@ html.lb-open { overflow: hidden; }
 .wl-w { white-space: nowrap; }
 .wl-c { display: inline-block; pointer-events: none; }
 .wl-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* the letters that are out, painted (why.ts): one screen big, moved along the page; above the contact card, under the bars, never in the way of a click */
+.why-canvas { position: absolute; left: 0; top: 0; z-index: 1; pointer-events: none; }
+/* LITE (why.ts): a sentence crumbles in CSS, each letter to its own spot
+   (--wx/--wy/--wr, after --wd), and comes back the same way; transform and
+   opacity only. The pile lies on a canvas in the floor that reaches 160 px
+   above it, for the mound leaning on the card. */
+:root.lite .wl-c { transition: transform var(--t-enter) var(--ease) var(--wd, 0s), opacity var(--t-enter) var(--ease) var(--wd, 0s); }
+:root.lite .why-line.is-down .wl-c { transform: translate(var(--wx), var(--wy)) rotate(var(--wr)); opacity: 0; }
+/* the why section is never skipped off screen (lite.css skips every
+   section): a skipped sentence reads as "not above" to the observer and
+   would come home while you're down at the pile. Three sentences: cheap. */
+:root.lite.why-fall #me > :is(.why, .contact) { content-visibility: visible; }
+.why-floor:has(.why-pile) { position: relative; }
+.why-pile { position: absolute; left: -20px; bottom: 0; width: calc(100% + 40px); height: calc(100% + 160px); pointer-events: none; } /* 20 px to the sides: turned letters at the walls */
 /* the floor the letters land on, under the contact card; only there with the fall */
 .why-floor { display: none; }
-.why-fall .why-floor { display: block; height: 280px; }
+.why-fall .why-floor { display: block; height: 280px; } /* why.ts sizes it to the pile */
+.why-fall .contact { padding-bottom: 0; } /* the page ends with the pile (the footer bar's room is body's padding) */
 .why-line { font: 400 clamp(24px, 3.4vw, 46px)/1.15 var(--font-display); margin: 0 0 var(--s5); }
 .why-line:nth-child(2) { color: var(--accent); padding-left: 6vw; }
 .why-line:nth-child(3) { padding-left: 12vw; }

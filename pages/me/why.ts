@@ -17,23 +17,45 @@
 //   - a letter that has been slow for a few frames sleeps: it stops moving and
 //     counts as solid ground for the others; only a fast one wakes it.
 //   - no bounce, damped spin; the loop stops as soon as everything sleeps.
-// Positions are offsets from each letter's place in the sentence, written as
-// transform (no layout); its place is read from offsetLeft/Top, which ignore
-// the entrance's transforms. The floor is measured against the sentences'
-// box (.why-lines) whenever a sentence falls or comes home, so whatever
-// changed in between (resize, the contact section) is picked up.
+// Positions are offsets from each letter's place in the sentence; its place
+// is read from offsetLeft/Top, which ignore the entrance's transforms. The
+// floor is measured against the sentences' box (.why-lines) whenever a
+// sentence falls or comes home, so whatever changed in between (resize, the
+// contact section) is picked up.
+// A letter that is out (falling, lying, on its way home) isn't its span any
+// more: the span keeps its room in the sentence but is hidden, and the letter
+// is painted on one canvas (.why-canvas) in the line's font and colour: 242
+// moving spans cost style recalc and layerizing every frame, the canvas one
+// bitmap. It is one screen big, not the whole way down: it lies in the page
+// (scrolls along by itself between paints) at the screen's top, but never
+// further down than the floor's bottom, so it can't make the page longer. It is painted on every step and when the page
+// scrolls while letters are out; with nothing moving and no scroll no frame
+// runs, and with no letter out it has no bitmap at all.
+//
+// Under LITE (phones, tablets) the same, cheaper: the page scrolls natively
+// there (anything JS paints per frame would trail the finger) and every
+// section is skipped off screen (content-visibility: nothing falls out of
+// it). So a sentence crumbles in CSS: its letters tip away, turn and fade
+// (a transition per letter, transform + opacity, the compositor's), and come
+// back the same way. Meanwhile the same physics works out the pile unseen,
+// in idle slices, the letters starting just above the floor instead of up at
+// their sentence, and the pile is painted once onto a canvas in the floor
+// (.why-pile), which scrolls with the page by itself and then costs nothing.
 import "./sections.css";
 import type { Gsap } from "./fx";
 import { LANG_EVENT } from "./i18n";
 import { lite } from "./lite";
+import { calm } from "./motion";
 import { reveal } from "./reveal";
 import { ENTER, GSAP_EASE, STAGGER, ease } from "./tempo";
 
 export function mountWhy(root: HTMLElement) {
-  if (lite) reveal(root.querySelectorAll(".why-line"), { threshold: 0.2 });
+  if (!lite) return; // desktop: whyFx
+  reveal(root.querySelectorAll(".why-line"), { threshold: 0.2 });
+  if (!calm) fall(root);
 }
 
-/** The sentences' entrance and fall (main.ts starts it with the GSAP of fx.ts; never under `calm` or LITE). */
+/** The sentences' entrance and fall on desktop (main.ts starts it with the GSAP of fx.ts; never under `calm` or LITE). */
 export function whyFx(root: HTMLElement, gsap: Gsap) {
   // one sentence at a time, each one slams in bigger than the last fades
   gsap.utils.toArray<HTMLElement>(root.querySelectorAll(".why-line")).forEach((el) =>
@@ -55,9 +77,10 @@ const SETTLE = 180; // steps (3 s) in contact: asleep anyway. A letter wedged
                     // would be pushed back and forth for ever (the shaking).
 const WAKE_SPEED = 3; // a letter at least this fast wakes a sleeping one it hits
 const CRUMBLE = 0.6; // s: the letters of one sentence let go within this time
+const rnd = (spread: number) => +((Math.random() - 0.5) * spread).toFixed(1);
 
 type Body = {
-  el: HTMLElement; id: number;
+  el: HTMLElement; id: number; ch: string; w: number; // its span, letter, width
   cx: number; cy: number; r: number; // place in the sentence (center, .why-lines space), radius
   ox: number; oy: number; rot: number; // offset from the place
   px: number; py: number; spin: number; // offset one step ago (velocity = o - p), spin per step
@@ -75,11 +98,19 @@ function fall(root: HTMLElement) {
   const box = root.querySelector<HTMLElement>(".why-lines")!;
   const floor = root.querySelector<HTMLElement>(".why-floor")!;
   document.documentElement.classList.add("why-fall");
+  const cv = document.createElement("canvas");
+  cv.className = lite ? "why-pile" : "why-canvas";
+  cv.setAttribute("aria-hidden", "true");
+  cv.width = cv.height = 0;
+  (lite ? floor : document.body).append(cv);
+  const ctx = cv.getContext("2d")!;
   const lines: Line[] = [...box.querySelectorAll<HTMLElement>(".why-line")].map((el) => ({ el, bodies: [], down: false }));
   let sim: Body[] = []; // falling or lying
   let homing: Body[] = [];
   let raf = 0;
   let last = 0;
+  let acc = 0; // ms not yet stepped
+  const STEP_MS = 1000 / 60;
   let nextId = 0;
 
   // the sentence as letters (aria-hidden), the text itself stays for screen readers
@@ -98,13 +129,15 @@ function fall(root: HTMLElement) {
         const c = document.createElement("span");
         c.className = "wl-c";
         c.textContent = ch;
+        // LITE: where it tips to when the sentence crumbles (sections.css)
+        if (lite) c.style.cssText = `--wx:${rnd(40)}px;--wy:${(80 + Math.random() * 120).toFixed(0)}px;--wr:${rnd(180)}deg;--wd:${(Math.random() * CRUMBLE).toFixed(2)}s`;
         w.append(c);
       }
       shown.append(w);
     });
     line.el.replaceChildren(sr, shown);
     line.bodies = [...shown.querySelectorAll<HTMLElement>(".wl-c")].map((el) => ({
-      el, id: nextId++, cx: 0, cy: 0, r: 0, ox: 0, oy: 0, rot: 0, px: 0, py: 0, spin: 0, speed: 0, touch: false, contact: 0, minX: 0, maxX: 0, maxY: 0, wait: 0, still: 0, sleep: false,
+      el, id: nextId++, ch: el.textContent ?? "", w: 0, cx: 0, cy: 0, r: 0, ox: 0, oy: 0, rot: 0, px: 0, py: 0, spin: 0, speed: 0, touch: false, contact: 0, minX: 0, maxX: 0, maxY: 0, wait: 0, still: 0, sleep: false,
     }));
     line.down = false;
   };
@@ -119,7 +152,7 @@ function fall(root: HTMLElement) {
       for (const b of line.bodies) {
         let x = 0, y = 0;
         for (let e: HTMLElement | null = b.el; e && e !== box; e = e.offsetParent as HTMLElement | null) { x += e.offsetLeft; y += e.offsetTop; }
-        const w = b.el.offsetWidth, h = b.el.offsetHeight;
+        const w = (b.w = b.el.offsetWidth), h = b.el.offsetHeight;
         b.r = h * 0.34; // a bit less than the glyph: letters in a pile overlap a little
         b.cx = x + w / 2;
         b.cy = y + h / 2;
@@ -137,6 +170,21 @@ function fall(root: HTMLElement) {
   const crumble = (line: Line) => {
     line.down = true;
     measure();
+    if (lite) {
+      line.el.classList.add("is-down");
+      for (const b of line.bodies) {
+        // starts a little above the floor, straight below its place: the pile
+        // comes out the same, without hundreds of steps of falling through air
+        b.ox = b.px = Math.min(b.maxX, Math.max(b.minX, rnd(6)));
+        b.oy = b.py = b.maxY - 150 - Math.random() * 250;
+        b.rot = rnd(30); b.spin = rnd(2);
+        b.wait = 0; b.still = 0; b.sleep = false;
+        sim.push(b);
+      }
+      wakeAll();
+      settle();
+      return;
+    }
     for (const b of line.bodies) {
       if (b.home) { homing = homing.filter((h) => h !== b); b.home = undefined; } // caught on its way back: falls from there
       b.px = b.ox - (Math.random() - 0.5) * 3; // a small nudge sideways and down
@@ -145,6 +193,7 @@ function fall(root: HTMLElement) {
       b.wait = Math.round(Math.random() * CRUMBLE * 60);
       b.still = 0;
       b.sleep = false;
+      b.el.style.visibility = "hidden"; // the canvas shows it now
       sim.push(b);
     }
     wakeAll();
@@ -155,6 +204,14 @@ function fall(root: HTMLElement) {
     line.down = false;
     const now = performance.now();
     sim = sim.filter((b) => !line.bodies.includes(b));
+    if (lite) {
+      line.el.classList.remove("is-down");
+      for (const b of line.bodies) { b.ox = b.oy = b.rot = b.px = b.py = b.spin = 0; }
+      measure();
+      wakeAll(); // what lay on these letters falls into the gap
+      settle();
+      return;
+    }
     for (const b of line.bodies) {
       b.home = { t0: now + Math.random() * STAGGER * 1000 * 4, x: b.ox, y: b.oy, rot: b.rot };
       homing.push(b);
@@ -168,6 +225,22 @@ function fall(root: HTMLElement) {
     if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); }
   };
 
+  // LITE: the pile worked out in idle time, a few steps per slice, then
+  // painted once; a new crumble or restore while it runs just carries on
+  let settling = 0;
+  const idle = (cb: (d?: IdleDeadline) => void) =>
+    "requestIdleCallback" in window ? requestIdleCallback(cb, { timeout: 100 }) : setTimeout(cb, 16);
+  const settle = () => {
+    if (settling) return;
+    const slice = (d?: IdleDeadline) => {
+      const until = performance.now() + Math.max(4, Math.min(12, d?.timeRemaining() ?? 8));
+      while (sim.some((b) => !b.sleep) && performance.now() < until) step();
+      if (sim.some((b) => !b.sleep)) settling = idle(slice);
+      else { settling = 0; paintPile(); }
+    };
+    settling = idle(slice);
+  };
+
   const CELL = 40; // px, at least the widest pair of radii (2 × 0.34 × the 53 px line height)
   const cellOf = (x: number, y: number) => Math.floor(x / CELL) * 4096 + Math.floor(y / CELL);
   const grid = new Map<number, Body[]>();
@@ -178,7 +251,11 @@ function fall(root: HTMLElement) {
     const min = a.r + b.r;
     if (dx * dx + dy * dy >= min * min) return;
     const d = Math.hypot(dx, dy) || 0.01, nx = dx / d, ny = dy / d, push = min - d;
-    if (b.sleep && a.speed > WAKE_SPEED) wake(b); // a fast letter wakes it (its own speed, not a push)
+    // a fast letter wakes it (its own speed, not a push). Not under LITE: the
+    // pile is worked out unseen there, with every letter starting close to
+    // the others; pushes out of those overlaps turn into speed (Verlet) and
+    // would wake the pile again and again. A sleeping letter stays ground.
+    if (b.sleep && !lite && a.speed > WAKE_SPEED) wake(b);
     if (b.sleep) { a.ox -= nx * push; a.oy -= ny * push; }
     else { a.ox -= nx * push / 2; a.oy -= ny * push / 2; b.ox += nx * push / 2; b.oy += ny * push / 2; }
     a.touch = b.touch = true;
@@ -201,7 +278,7 @@ function fall(root: HTMLElement) {
     // goes into a grid of cells one letter wide, an awake one looks at the
     // 3 × 3 cells around it (a pair of awake letters once, by id).
     for (let pass = 0; pass < PASSES; pass++) {
-      for (const cell of grid.values()) cell.length = 0;
+      grid.clear(); // only this pass's cells (kept empty ones piled up along the whole fall)
       for (const b of sim) {
         if (b.wait > 0) continue;
         const k = cellOf(b.cx + b.ox, b.cy + b.oy);
@@ -234,26 +311,84 @@ function fall(root: HTMLElement) {
     }
   };
 
-  const draw = (b: Body) => {
-    b.el.style.transform = b.ox || b.oy || b.rot ? `translate(${b.ox.toFixed(1)}px, ${b.oy.toFixed(1)}px) rotate(${b.rot.toFixed(1)}deg)` : "";
+  // every letter that is out, onto the canvas: the part of the page the
+  // screen shows, as it is now
+  const EDGE = 60; // px: a letter this far off the canvas may still reach into it
+  const paint = () => {
+    if (!sim.length && !homing.length) { if (cv.width) cv.width = cv.height = 0; return; } // no bitmap
+    const W = document.documentElement.clientWidth, H = document.documentElement.clientHeight;
+    const dpr = devicePixelRatio || 1;
+    const pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+    if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; cv.style.width = `${W}px`; cv.style.height = `${H}px`; }
+    else { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, pw, ph); }
+    const b0 = box.getBoundingClientRect();
+    const bx = b0.left + box.clientLeft, by = b0.top + box.clientTop; // places count from inside its border
+    const top = Math.min(0, floor.getBoundingClientRect().bottom - H); // the canvas' top, screen space
+    cv.style.transform = `translate(${scrollX}px, ${scrollY + top}px)`;
+    for (const line of lines) {
+      let gy = NaN; // the baseline under a letter's center; NaN: line's style not read yet
+      for (const b of line.bodies) {
+        if (!line.down && !b.home) continue;
+        const x = bx + b.cx + b.ox, y = by + b.cy + b.oy - top;
+        if (y < -EDGE || y > H + EDGE || x < -EDGE || x > W + EDGE) continue;
+        if (gy !== gy) {
+          const cs = getComputedStyle(line.el);
+          ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+          ctx.fillStyle = cs.color;
+          const m = ctx.measureText(b.ch);
+          gy = (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2; // as CSS puts it in the line box
+        }
+        ctx.setTransform(dpr, 0, 0, dpr, x * dpr, y * dpr);
+        if (b.rot) ctx.rotate((b.rot * Math.PI) / 180);
+        ctx.fillText(b.ch, -b.w / 2, gy);
+      }
+    }
   };
 
+  // LITE: the lying letters onto the canvas in the floor, once. It reaches
+  // above the floor (sections.css) for the mound that leans on the card.
+  const paintPile = () => {
+    const out = lines.filter((l) => l.down);
+    if (!out.length) { cv.width = cv.height = 0; return; }
+    const r = cv.getBoundingClientRect();
+    const dpr = devicePixelRatio || 1;
+    cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr);
+    const b0 = box.getBoundingClientRect();
+    const bx = b0.left + box.clientLeft - r.left, by = b0.top + box.clientTop - r.top;
+    for (const line of out) {
+      const cs = getComputedStyle(line.el);
+      ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+      ctx.fillStyle = cs.color;
+      let gy = NaN;
+      for (const b of line.bodies) {
+        if (gy !== gy) { const m = ctx.measureText(b.ch); gy = (m.fontBoundingBoxAscent - m.fontBoundingBoxDescent) / 2; }
+        ctx.setTransform(dpr, 0, 0, dpr, (bx + b.cx + b.ox) * dpr, (by + b.cy + b.oy) * dpr);
+        if (b.rot) ctx.rotate((b.rot * Math.PI) / 180);
+        ctx.fillText(b.ch, -b.w / 2, gy);
+      }
+    }
+  };
+
+  // one frame: a step if anything is awake, the way home, the canvas. Also
+  // started by a scroll alone (then it only paints)
   function tick(now: number) {
-    // fixed steps of 1/60 s, at most 3 per frame (a background tab doesn't explode)
-    const steps = Math.min(3, Math.max(1, Math.round((now - last) / 16.7)));
+    // steps of 1/60 s, never more than one per frame: on a fast screen
+    // (120 Hz) some frames skip, on a slow machine the fall gets slower
+    // instead of every frame getting heavier with catch-up steps
+    acc = Math.min(acc + now - last, 2 * STEP_MS);
     last = now;
-    for (let s = 0; s < steps; s++) step();
-    for (const b of sim) if (b.wait <= 0 && (!b.sleep || b.still)) { draw(b); if (b.sleep) b.still = 0; }
+    if (acc >= STEP_MS) { acc -= STEP_MS; if (sim.some((b) => !b.sleep)) step(); }
     homing = homing.filter((b) => {
       const h = b.home!;
       const p = Math.min(1, Math.max(0, (now - h.t0) / (ENTER * 1000)));
       const e = 1 - ease(p);
       b.ox = h.x * e; b.oy = h.y * e; b.rot = h.rot * e;
-      draw(b);
       if (p < 1) return true;
-      b.home = undefined; b.px = b.py = b.spin = 0;
+      b.home = undefined; b.ox = b.oy = b.rot = b.px = b.py = b.spin = 0;
+      b.el.style.visibility = ""; // home: the span again
       return false;
     });
+    paint();
     raf = homing.length || sim.some((b) => !b.sleep) ? requestAnimationFrame(tick) : 0;
   }
 
@@ -271,11 +406,28 @@ function fall(root: HTMLElement) {
     }
   }, { rootMargin: "100000px 0px -67% 0px", threshold: [0, 0.99] });
 
+  // the floor is as high as the pile will be, so the pile ends right under
+  // the contact card and the page ends with the pile: every letter a circle
+  // of 2r, rows of them across the floor's width, rows sit ~0.87 of a
+  // diameter apart (they settle into the gaps of the row below), plus room
+  // for the mound the falling sentences build on their side
+  const sizeFloor = () => {
+    const all = lines.flatMap((l) => l.bodies);
+    const h = all[0]?.el.offsetHeight ?? 0;
+    const d = h * 0.68;
+    if (!d) return;
+    const rows = Math.ceil(all.length / Math.max(1, Math.floor(floor.clientWidth / d)));
+    // LITE works the pile out from letters spread evenly above the floor: no mound
+    floor.style.height = `${Math.round((rows * 0.87 + (lite ? 1 : 3.2)) * d)}px`;
+  };
   const reset = () => {
     cancelAnimationFrame(raf); raf = 0; sim = []; homing = [];
-    lines.forEach((l) => { io.unobserve(l.el); split(l); io.observe(l.el); });
+    lines.forEach((l) => { l.el.classList.remove("is-down"); io.unobserve(l.el); split(l); io.observe(l.el); });
+    sizeFloor();
+    if (lite) paintPile(); else paint(); // nothing out: the canvas lets its bitmap go
   };
   lines.forEach(split);
+  sizeFloor();
   lines.forEach((l) => io.observe(l.el));
   // a language switch writes the sentences new (plain text): split again,
   // the observer tells again which ones are above
@@ -284,6 +436,13 @@ function fall(root: HTMLElement) {
   let resizing = 0;
   addEventListener("resize", () => {
     cancelAnimationFrame(resizing);
-    resizing = requestAnimationFrame(() => { if (sim.length) { measure(); wakeAll(); start(); } });
+    resizing = requestAnimationFrame(() => {
+      sizeFloor();
+      if (!sim.length) return;
+      measure(); wakeAll();
+      if (lite) settle(); else start();
+    });
   });
+  // the canvas shows one screen of the page: a scroll needs a new paint
+  if (!lite) addEventListener("scroll", () => { if (sim.length || homing.length) start(); }, { passive: true });
 }
