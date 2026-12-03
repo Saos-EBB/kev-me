@@ -253,6 +253,7 @@ export const de = {
   "proj.userscripts.b5": "Bei AniScript steht jede Debug-Erkenntnis als Kommentar direkt im Code",
   "proj.userscripts.annoyed": "Lange ein Render-Bug mit Darstellungsfehlern — Ursache war nicht das Script, sondern der Userscript-Manager unter Braves Umstieg von Manifest V2 auf V3. Der Wechsel von Violentmonkey zu ScriptCat hat's behoben, das mit MV3 sauber zurechtkam.",
   // Web-Labs: the lab names stay as they are, only the line labels and descriptions are texts
+  "proj.labs.demos": "Alle Demos ansehen",
   "proj.labs.limit": "Limit getestet:",
   "sfx.labs": "AUSPROBIEREN! LERNEN!",
   "sfx.oskalizer": "DIE GROSSE MAUER",

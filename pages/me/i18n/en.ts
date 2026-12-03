@@ -245,6 +245,7 @@ export const en: Record<Key, string> = {
   "proj.userscripts.b5": "In AniScript every debugging insight is a comment right in the code",
   "proj.userscripts.annoyed": "A long-running render bug with display glitches — the cause wasn't the script but the userscript manager during Brave's move from Manifest V2 to V3. Switching from Violentmonkey to ScriptCat, which handled MV3 cleanly, fixed it.",
   // Web-Labs: the lab names stay as they are, only the line labels and descriptions are texts
+  "proj.labs.demos": "See all demos",
   "proj.labs.limit": "Limit tested:",
   "sfx.labs": "TRY IT! LEARN!",
   "sfx.oskalizer": "THE GREAT WALL",
