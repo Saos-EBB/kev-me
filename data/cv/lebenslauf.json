@@ -1,0 +1,122 @@
+{
+  "name": "Kevin Schaberl",
+  "titel": "Junior Software Developer",
+  "kurzprofil": "Quereinsteiger aus dem Handwerk und der Betreuungsarbeit. Jeder Beruf ist ein Handwerk: Probleme zerlegen, Lösungen finden, sie beim nächsten Mal abwandeln. Genau so baue ich Software.",
+  "kontakt": {
+    "E-Mail": "kevin.schaberl.work@gmail.com",
+    "Telefon": "+43 676 471 88 07",
+    "Adresse": "Lerchenfeldstraße 7, 4100 Ottensheim",
+    "Website": "kev-me.vercel.app",
+    "GitHub": "github.com/Saos-EBB",
+    "Geburtsdatum": "24.04.1996",
+    "Staatsangehörigkeit": "Österreich"
+  },
+  "kenntnisse": {
+    "Programmiersprachen": ["TypeScript", "JavaScript", "Java", "SQL", "HTML", "CSS"],
+    "Frameworks": ["NestJS", "Node.js", "React", "Next.js"],
+    "Datenbanken": ["PostgreSQL", "PostGIS", "MySQL"],
+    "Tools": ["Docker", "Git", "Linux", "Postman"],
+    "KI": ["Lokale LLMs (llama.cpp)", "Claude Code"],
+    "Persönlich": ["Teamplayer", "schnelle Auffassungsgabe", "stressresistent", "lernbereit", "verlässlich"]
+  },
+  "projekte": [
+    {
+      "name": "YourBrand",
+      "untertitel": "Multi-Mandanten-White-Label-Plattform, demo- und produktionsreif",
+      "kontext": "Bootcamp-Abschlussprojekt, seither weiterentwickelt, allein end-to-end gebaut",
+      "punkte": [
+        "Mandantenfähige Plattform mit eigenem Dashboard für Mandanten; NestJS/PostgreSQL-Backend, modular aufgebaut",
+        "Eigene Lasttest-Suite (3 Modi, Live-Dashboard): Schwächen gefunden und von 500 auf 1.400 req/s stabil im gewichteten Nutzer-Mix gesteigert, innerhalb der Latenz-Budgets; Login-Durchsatz per bcrypt-Worker-Threads rund verdreifacht",
+        "Medien-Verarbeitung im eigenen Worker-Prozess (Redis/BullMQ), Betrieb in Docker-Containern",
+        "Echtzeit-Chat über WebSockets, Stripe-Zahlungen, Geodaten mit PostGIS",
+        "DSGVO-konformer Consent-Flow mit versioniertem AGB-System und Moderations-Pipeline"
+      ],
+      "tech": ["TypeScript", "NestJS", "PostgreSQL", "PostGIS", "Redis", "BullMQ", "WebSockets", "Stripe", "Docker"]
+    },
+    {
+      "name": "JobBot",
+      "untertitel": "Bewerbungs-Automatisierung mit lokalem LLM, laufend",
+      "kontext": "Eigenes Projekt, Pipeline von der Stellensuche bis zum Versand",
+      "punkte": [
+        "Scraper für 12 Jobportale (5 regionale, 7 Remote), Fit-Filter, Anschreiben-Generierung und Gmail-Versand mit Review vor jeder Mail",
+        "Umstieg auf llama.cpp mit Gemma 4: Anschreiben rund viermal schneller (ca. 20–80 s statt 3–5 min), komplett lokal",
+        "Guardrails gegen erfundene Skills und Floskeln, per Benchmark mit mehreren Prompt-Varianten gegeneinander getestet",
+        "Rund 850 automatisierte Tests (node:test), eigene JSON-Storage-Schicht mit atomaren Schreibvorgängen"
+      ],
+      "tech": ["TypeScript", "Node.js", "llama.cpp", "React", "Playwright", "node:test"]
+    },
+    {
+      "name": "kev.dev",
+      "untertitel": "persönliche Website, live",
+      "kontext": "kev-me.vercel.app",
+      "punkte": [
+        "Portfolio-Seite ohne Framework: Werdegang als interaktiver Baum, Projekte mit Röntgen-Ansicht, deren Architektur-Graphen und Zahlen aus dem Code der Projekte extrahiert sind",
+        "Auf Performance getrimmt: Desktop-Lighthouse von 0,64 auf rund 1,0 (Rauch-Animation im Web Worker), Deutsch/Englisch ohne Neuladen"
+      ],
+      "tech": ["TypeScript", "Vite", "GSAP", "Lenis", "Web Workers", "Vercel"]
+    },
+    {
+      "name": "Java-Grundlagen",
+      "punkte": [
+        "RPN-Rechner mit selbst implementierter verketteter Liste und Stack; Game of Life mit Zykluserkennung"
+      ],
+      "tech": ["Java"]
+    }
+  ],
+  "berufserfahrung": [
+    {
+      "titel": "Administrator",
+      "zeit": "Jan 2022 – Jun 2023",
+      "ort": "BBU – Bundesagentur für Betreuungs- und Unterstützungsleistungen, Linz",
+      "punkte": [
+        "Stellvertretende Leitung: Mitverantwortung für operative Abläufe und Aufgabenpriorisierung unter Termindruck",
+        "500 Klienten an einem Tag im System neu zugewiesen und erfasst, samt Dokumenten; zwei Wochen Anwesenheitslisten an einem Tag nachgetragen",
+        "Krisenmanagement und Deeskalation: sicheres Handeln in emotional belastenden Situationen",
+        "Schnittstellenmanagement: Koordination mit Behörden (BFA) und internationalen Organisationen (IOM, Frontex)",
+        "Administration: strukturierte Dokumentation, Statistikführung, Unterstützung bei der Ausreiseorganisation"
+      ]
+    },
+    {
+      "titel": "Zivildiener",
+      "zeit": "Mär 2021 – Dez 2021",
+      "ort": "BBU – Bundesagentur für Betreuungs- und Unterstützungsleistungen GmbH, Linz"
+    },
+    {
+      "titel": "Auslandsaufenthalt",
+      "zeit": "Sep 2019 – Feb 2021",
+      "ort": "Sabbatjahr, verschiedene Standorte (Schwerpunkt Europa)"
+    },
+    {
+      "titel": "Sonnenschutztechniker",
+      "zeit": "Jul 2017 – Apr 2019",
+      "ort": "Sunstar, Leonding",
+      "punkte": ["Bis zu 100 Rollläden an einem Tag montiert; Sinn für Details und termingerechte Ausführung im Team"]
+    },
+    {
+      "titel": "Bodenleger",
+      "zeit": "Sep 2012 – Mai 2017",
+      "ort": "Bodendesign Mittermayer, Linz; Ausbildung zum Bodenleger 2012 – 2015",
+      "punkte": [
+        "Spezialisiert auf präzises Verlegen und Schleifen von Holzböden in Wohn- und Gewerbeobjekten",
+        "Bis zu 2.000 m² an einem Tag gespachtelt; Zusammenarbeit mit Architekten und Bauleitern"
+      ]
+    }
+  ],
+  "ausbildung": [
+    {
+      "titel": "Junior Developer – Full-Stack-Bootcamp",
+      "zeit": "Okt 2025 – Jun 2026",
+      "ort": "Talent Hub – IT Ibis Acam, Linz",
+      "punkte": [
+        "Grundausbildung (Okt – Dez 2025): prozedurale Programmierung, Lern- und Arbeitsmethoden",
+        "Bootcamp (Dez 2025 – Jun 2026): OOP in Java, Datenbanken (MySQL, SQL, Oracle), Web-Entwicklung (HTML, CSS, JS, PHP), 2-monatiges Abschlussprojekt (YourBrand)"
+      ]
+    }
+  ],
+  "sprachkenntnisse": ["Deutsch – Muttersprache", "Englisch – B2 (Online-Kommunikation, technische Dokumentation)"],
+  "zertifikate": [
+    "Junior Developer, Talent Hub IT Ibis Acam (Jun 2026)",
+    "Grundlagen der prozeduralen Programmierung",
+    "Datenbanken (SQL)"
+  ]
+}
