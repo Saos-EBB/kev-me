@@ -25,35 +25,10 @@
 import * as Tone from "tone";
 import "./beat.css";
 
-type Chord = { name: string; root: string; fifth?: string; notes?: string[] };
-type Track = { label: string; mute: boolean };
-type Style = { bpm: [min: number, max: number, start: number]; swing: number; dark: number; chords: Chord[]; tracks: Record<string, Track> };
-
-const transport = Tone.getTransport();
-transport.swingSubdivision = "16n";
-const BAR = transport.PPQ * 4;
-
-// master: everything → low-pass → high-pass → gate → volume → limiter → speakers. The
-// high-pass and the gate stay open; only the drop moves them.
-// a limiter at the end: no style and no drop can clip
-const out = new Tone.Volume(Tone.gainToDb(0.7)).chain(new Tone.Limiter(-1), Tone.getDestination());
-const gate = new Tone.Gain(1).connect(out);
-const hp = new Tone.Filter(20, "highpass").connect(gate);
-const dark = new Tone.Filter(1300, "lowpass").connect(hp);
-const room = new Tone.Reverb({ decay: 3.5, wet: 0.35 }).connect(dark);
-
-const chordAt = (s: Style, t: number) => s.chords[Math.floor(transport.getTicksAtTime(t) / BAR) % s.chords.length];
-// one bar of 16ths, looped; 0 = rest, else the hit's strength
-const steps = (pattern: number[], hit: (time: number, v: number) => void) =>
-  new Tone.Sequence((time, v) => { if (v) hit(time, v); }, pattern, "16n").start(0);
-// any: Tone.Part's event types don't infer from these arrays
-const fourBars = <T,>(cb: (t: number, ev: T) => void, events: any[]) => {
-  const p = new Tone.Part(cb as any, events).start(0);
-  p.loop = true;
-  p.loopEnd = "4m";
-  return p;
-};
-const track = (label: string, part: { mute: boolean }): Track => ({ label, get mute() { return part.mute; }, set mute(v) { part.mute = v; } });
+import { addStyle, BAR, chordAt, dark, fourBars, gate, hp, out, room, steps, STYLES, track, transport } from "./core";
+import type { Style, Track } from "./core";
+// every file in styles/ registers its own styles on import
+import.meta.glob("./styles/*.ts", { eager: true });
 
 // --- lofi dark -------------------------------------------------------------
 const lofi: Style = {
@@ -369,10 +344,8 @@ const trap: Style = {
 }
 
 // --- UI --------------------------------------------------------------------
-const STYLES = { lofi, tekk, deep, abyss, trap };
+Object.entries({ lofi, tekk, deep, abyss, trap }).forEach(([k, s]) => addStyle(k, s));
 let style: Style = lofi;
-// all but the first style start muted
-Object.values(STYLES).forEach((s) => s !== lofi && Object.values(s.tracks).forEach((t) => (t.mute = true)));
 
 const play = document.querySelector<HTMLButtonElement>(".beat-play")!;
 const now = document.querySelector<HTMLElement>(".beat-now")!;
@@ -412,15 +385,21 @@ const useStyle = (s: Style) => {
   box.innerHTML = "<legend>Spuren</legend>" + Object.entries(s.tracks)
     .map(([k, t]) => `<label><input type="checkbox" name="${k}" checked /> ${t.label}</label>`).join("");
   Object.values(s.tracks).forEach((t) => (t.mute = false));
-  document.querySelectorAll<HTMLButtonElement>(".beat-style button").forEach((b) => b.setAttribute("aria-pressed", String(STYLES[b.value as keyof typeof STYLES] === s)));
+  document.querySelectorAll<HTMLButtonElement>(".beat-style button").forEach((b) => b.setAttribute("aria-pressed", String(STYLES[b.value] === s)));
 };
 box.addEventListener("change", (e) => {
   const input = e.target as HTMLInputElement;
   style.tracks[input.name].mute = !input.checked;
 });
-document.querySelector(".beat-style")!.addEventListener("click", (e) => {
+// one row of buttons per group: the five base styles, then one row per styles/ file
+const switcher = document.querySelector<HTMLElement>(".beat-style")!;
+const groups: Record<string, string[]> = {};
+Object.keys(STYLES).forEach((k) => (groups[k.includes("-") ? k.split("-")[0] : ""] ??= []).push(k));
+switcher.innerHTML = Object.entries(groups).map(([g, keys]) => `<div class="beat-row">${g ? `<span>${g}</span>` : ""}${
+  keys.map((k) => `<button type="button" value="${k}">${g ? k.slice(g.length + 1) : k}</button>`).join("")}</div>`).join("");
+switcher.addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest("button");
-  if (b) useStyle(STYLES[b.value as keyof typeof STYLES]);
+  if (b) useStyle(STYLES[b.value]);
 });
 useStyle(lofi);
 
