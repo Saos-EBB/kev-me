@@ -487,6 +487,18 @@ html.lb-open { overflow: hidden; }
 .ch-ticks { position: relative; height: 1.7em; border-top: 1px solid var(--text-soft); }
 .ch-ticks span { position: absolute; left: calc(var(--at) / 24 * 100%); }
 .ch-sum { margin-top: var(--s2); }
+/* music by the hour: bars that play are buttons, lit on hover and while playing */
+.ch-music { margin: 0 0 var(--s1); color: var(--text); }
+button.ch-bar { padding: 0; border: 0; font: inherit; cursor: pointer; transition: background-color var(--t-fast, 0.15s); }
+button.ch-bar:hover, button.ch-bar:focus-visible, button.ch-bar.is-on { background: var(--text); }
+button.ch-bar:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.ch-ask, .ch-now { margin: var(--s2) 0 0; color: var(--text); }
+.ch-ask p { margin: 0 0 var(--s1); }
+.ch-ask button, .ch-now button { font: inherit; color: var(--text); background: none; border: 1px solid var(--text-soft); padding: 2px 10px; margin-right: 6px; cursor: pointer; }
+.ch-ask button[data-yt="yes"] { border-color: var(--accent); color: var(--accent); }
+.ch-now span { color: var(--text-soft); }
+/* the player: off screen at full size (tiny or hidden frames get throttled) */
+.ch-yt { position: fixed; left: -10000px; top: 0; width: 320px; height: 180px; border: 0; }
 .gitlog li { display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: var(--s3); }
 .gl-hash { color: var(--accent); }
 .gl-subject { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }

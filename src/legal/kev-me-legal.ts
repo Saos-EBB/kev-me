@@ -17,6 +17,7 @@ const DSB = `<a href="https://www.dsb.gv.at" target="_blank" rel="noopener noref
 const ARROW = `<svg class="nosale-arrow" viewBox="0 0 54 54" aria-hidden="true"><path d="M4 27h38M30 13l14 14-14 14" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ext = (href: string, text: string) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`;
 const VERCEL = ext("https://vercel.com/legal/privacy-policy", "vercel.com/legal/privacy-policy");
+const GOOGLE = ext("https://policies.google.com/privacy", "policies.google.com/privacy");
 const GITHUB = ext("https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement", "GitHub General Privacy Statement");
 
 const DATENSCHUTZ: Record<Lang, string> = {
@@ -43,12 +44,12 @@ const DATENSCHUTZ: Record<Lang, string> = {
       <h2>Kurz gesagt</h2>
       <p>
         Keine Cookies. Die Seiten binden keine Analyse-, Statistik- oder
-        Trackingwerkzeuge ein, auch nicht die von Vercel. Keine
-        eingebetteten Inhalte Dritter (kein YouTube, keine Karten, keine
-        Schriften von Google). Schriften, Bilder, Videos, Skripte und der
-        Lebenslauf (PDF) werden vom selben Hoster ausgeliefert wie die
+        Trackingwerkzeuge ein, auch nicht die von Vercel. Keine Karten,
+        keine Schriften von Google. Schriften, Bilder, Videos, Skripte und
+        der Lebenslauf (PDF) werden vom selben Hoster ausgeliefert wie die
         Seite. Beim Besuch geht deshalb keine Anfrage an einen anderen
-        Anbieter als den Hoster.
+        Anbieter als den Hoster. Einzige Ausnahme: Musik von YouTube, aber
+        nur, wenn Sie sie selbst starten und vorher zustimmen (siehe unten).
       </p>
 
       <h2>Hosting und Serverprotokolle</h2>
@@ -71,6 +72,30 @@ const DATENSCHUTZ: Record<Lang, string> = {
         nicht ganz ausschließen. Wie Vercel mit den Daten umgeht, auch wie
         lange es sie aufbewahrt, steht in Vercels Datenschutzerklärung:
         ${VERCEL}
+      </p>
+
+      <h2>Musik von YouTube (nur auf Ihren Wunsch)</h2>
+      <p>
+        In der Kontakt-Sektion von /me können Sie auf eine Stunde der
+        Commit-Uhr tippen, um einen Song zu hören, den ich um diese Zeit
+        höre. Erst wenn Sie danach „Ja, abspielen“ wählen, lädt Ihr Browser
+        einen YouTube-Player im erweiterten Datenschutzmodus
+        (youtube-nocookie.com) von <strong>Google Ireland Limited</strong>,
+        Gordon House, Barrow Street, Dublin 4, Irland. Vorher wird nichts
+        von YouTube geladen. Google erhält dabei Ihre IP-Adresse, Browser-
+        und Geräteinformationen und welches Video abgespielt wird; beim
+        Abspielen kann YouTube Daten in Ihrem Browser speichern oder
+        auslesen. Daten können an Google LLC in die USA übermittelt werden;
+        laut Google ist das Unternehmen nach dem EU-US Data Privacy
+        Framework zertifiziert.
+      </p>
+      <p>
+        Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO,
+        § 165 Abs. 3 TKG 2021). Die Zustimmung gilt nur für den aktuellen
+        Besuch und wird nicht gespeichert. Sie können sie jederzeit
+        widerrufen: „Stopp“ entfernt den Player, nach dem Neuladen der Seite
+        wird wieder gefragt. Wie Google mit den Daten umgeht, steht in
+        Googles Datenschutzerklärung: ${GOOGLE}
       </p>
 
       <h2>Speicher in Ihrem Browser</h2>
@@ -164,10 +189,11 @@ const DATENSCHUTZ: Record<Lang, string> = {
       <h2>In short</h2>
       <p>
         No cookies. The pages include no analytics, statistics or tracking
-        tools, not Vercel's either. No embedded third-party content (no
-        YouTube, no maps, no Google Fonts). Fonts, images, videos, scripts
-        and the CV (PDF) are served by the same host as the site. So a
-        visit sends no request to any provider other than the host.
+        tools, not Vercel's either. No maps, no Google Fonts. Fonts,
+        images, videos, scripts and the CV (PDF) are served by the same
+        host as the site. So a visit sends no request to any provider other
+        than the host. The one exception: music from YouTube, but only if
+        you start it yourself and agree first (see below).
       </p>
 
       <h2>Hosting and server logs</h2>
@@ -188,6 +214,28 @@ const DATENSCHUTZ: Record<Lang, string> = {
         clauses. Access by US authorities still can't be ruled out
         completely. How Vercel handles the data, including how long it
         keeps it, is in Vercel's privacy policy: ${VERCEL}
+      </p>
+
+      <h2>Music from YouTube (only if you want it)</h2>
+      <p>
+        In the contact section of /me you can tap an hour of the commit
+        clock to hear a song I listen to at that time. Only when you then
+        choose "Yes, play" does your browser load a YouTube player in
+        privacy-enhanced mode (youtube-nocookie.com) from
+        <strong>Google Ireland Limited</strong>, Gordon House, Barrow
+        Street, Dublin 4, Ireland. Nothing is loaded from YouTube before
+        that. Google receives your IP address, browser and device
+        information and which video plays; while playing, YouTube may
+        store or read data in your browser. Data may be transferred to
+        Google LLC in the USA; according to Google, the company is
+        certified under the EU-US Data Privacy Framework.
+      </p>
+      <p>
+        The legal basis is your consent (Art. 6(1)(a) GDPR, § 165(3) TKG
+        2021). Your consent applies to the current visit only and is not
+        stored. You can withdraw it at any time: "Stop" removes the player,
+        and after reloading the page you are asked again. How Google
+        handles the data is in Google's privacy policy: ${GOOGLE}
       </p>
 
       <h2>Storage in your browser</h2>
