@@ -13,6 +13,8 @@ export const de = {
   "bar.warum": "[warum]",
   "bar.kontakt": "[kontakt]",
   "bar.looks": "Farbwelt",
+  "bar.musicHint": "Willst du wissen, wie gecodete Musik klingt? Kein Sample, keine Audiodatei: jeder Ton entsteht hier in deinem Browser, aus Code.",
+  "bar.music": "Musik",
   "bar.lang": "Sprache",
   // footer
   "bar.more": "Mehr",
