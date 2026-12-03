@@ -14,6 +14,7 @@ export const en: Record<Key, string> = {
   "bar.kontakt": "[contact]",
   "bar.looks": "Colorway",
   "bar.musicHint": "Want to hear what coded music sounds like? No sample, no audio file: every sound is made right here in your browser, from code.",
+  "bar.musicSkip": "Next beat",
   "bar.music": "Music",
   "bar.lang": "Language",
   // footer
