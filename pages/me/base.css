@@ -107,3 +107,15 @@ body { padding-bottom: var(--bar-h); } /* at the end the footer sits below the l
 @keyframes me-hint-in { from { opacity: 0; translate: 0 -6px; } }
 .me-music.is-hint { animation: me-blink 1s ease-in-out infinite; }
 @keyframes me-blink { 50% { color: var(--accent); opacity: 0.35; } }
+
+/* the right-click menu (ctxmenu.ts): the header's switches in a small box */
+.me-ctx { position: fixed; inset: auto; margin: 0; padding: var(--s2) var(--s3); min-width: 170px;
+  background: var(--bg); color: var(--text); border: 1px solid var(--accent); box-shadow: 0 14px 30px rgb(0 0 0 / 0.4);
+  font: 400 13px/1.4 var(--font-body); letter-spacing: 0.04em; }
+.me-ctx p { margin: var(--s1) 0 2px; color: var(--text-soft); }
+.me-ctx p:first-child { margin-top: 0; }
+.me-ctx div { display: flex; gap: var(--s2); }
+.me-ctx button { font: inherit; color: inherit; background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.me-ctx button::before { content: "["; } .me-ctx button::after { content: "]"; }
+.me-ctx button[aria-checked="true"] { color: var(--accent); }
+.me-ctx button:hover, .me-ctx button:focus-visible { color: var(--accent); outline: none; text-decoration: underline; }

@@ -22,6 +22,7 @@ import { mountWhy, whyFx } from "./why";
 import { mountContact } from "./contact";
 import { initKanjiCards } from "./kanji";
 import { protectMedia } from "./protect";
+import { initContextMenu } from "./ctxmenu";
 import { liteAnchors } from "./scroll";
 import "./lite.css"; // last: the LITE overrides come after the styles they override
 
@@ -51,6 +52,8 @@ afterPaint(() => {
   mountContact(page);
   initKanjiCards(); // after everything that renders kanji (holograms, the seal)
   protectMedia();
+  // after protectMedia: on pictures its "no menu" wins (ctxmenu.ts)
+  if (!lite) initContextMenu();
   // the scroll effects (Lenis, GSAP + ScrollTrigger: fx.ts) as their own chunk,
   // once the sections are filled in. Not with reduced motion, and not under
   // LITE (lite.ts): phones scroll natively, their entrances are CSS
