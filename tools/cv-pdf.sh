@@ -10,6 +10,6 @@ CHROME="${CHROME:-$(command -v brave-browser || command -v brave || command -v c
 for pair in gift:dark paper:light; do
   look="${pair%%:*}"; name="${pair##*:}"
   "$CHROME" --headless --disable-gpu --no-pdf-header-footer --virtual-time-budget=8000 \
-    --print-to-pdf="public/cv/lebenslauf-kevin-schaberl-$name.pdf" "$URL/cv?look=$look" 2>/dev/null
+    --print-to-pdf="public/cv/lebenslauf-kevin-schaberl-$name.pdf" "$URL/lebenslauf?look=$look" 2>/dev/null
   echo "public/cv/lebenslauf-kevin-schaberl-$name.pdf ($look)"
 done
