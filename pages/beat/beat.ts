@@ -10,6 +10,9 @@
 // - tekk: 4 bars in A minor, Am – F – C – G, 155 bpm, straight: distorted
 //   four-to-the-floor kick, rolling bass between the kicks, offbeat hats,
 //   a supersaw lead arpeggio.
+// - abyss: 4 bars in E phrygian, Em – F – Em – Dm, 132 bpm, straight: dark
+//   techno, a heavy kick, a sine sub and a reese bass (detuned saws through a
+//   moving low-pass) rolling between the kicks, an E drone, sparse stabs.
 import * as Tone from "tone";
 import "./beat.css";
 
@@ -149,10 +152,75 @@ const tekk: Style = {
   };
 }
 
+// --- abyss -----------------------------------------------------------------
+// dark techno: E phrygian, the bass carries the track, the rest stays sparse
+const abyss: Style = {
+  bpm: [124, 140, 132], swing: 0, dark: 35,
+  chords: [
+    { name: "Em", notes: ["E3", "G3", "B3"], root: "E1" },
+    { name: "F", notes: ["F3", "A3", "C4"], root: "F1" },
+    { name: "Em", notes: ["E3", "G3", "B3"], root: "E1" },
+    { name: "Dm", notes: ["D3", "F3", "A3"], root: "D1" },
+  ],
+  tracks: {},
+};
+{
+  // a long, heavy kick, a little grit
+  const kick = new Tone.MembraneSynth({ pitchDecay: 0.06, octaves: 8, envelope: { attack: 0.001, decay: 0.5, sustain: 0, release: 0.1 } })
+    .chain(new Tone.Distortion(0.25), dark);
+  kick.volume.value = -4;
+  // sub: a clean sine one octave under the reese, only between the kicks
+  const sub = new Tone.MonoSynth({
+    oscillator: { type: "sine" },
+    envelope: { attack: 0.01, decay: 0.2, sustain: 0.8, release: 0.15 },
+    filterEnvelope: { attack: 0.01, decay: 0.1, sustain: 1, baseFrequency: 200, octaves: 0 },
+  }).connect(dark);
+  sub.volume.value = -9;
+  // reese: three detuned saws, roughened, through a low-pass that opens and
+  // closes over two bars
+  const reeseFilter = new Tone.Filter({ type: "lowpass", frequency: 300, rolloff: -24, Q: 3 }).connect(dark);
+  new Tone.LFO({ frequency: "2m", min: 140, max: 1100 }).connect(reeseFilter.frequency).sync().start(0);
+  const reese = new Tone.MonoSynth({
+    oscillator: { type: "fatsawtooth", count: 3, spread: 35 },
+    envelope: { attack: 0.005, decay: 0.15, sustain: 0.6, release: 0.08 },
+    filterEnvelope: { attack: 0.003, decay: 0.12, sustain: 0.3, baseFrequency: 120, octaves: 3 },
+  }).chain(new Tone.Distortion(0.3), reeseFilter);
+  reese.volume.value = -13;
+  const hat = new Tone.MetalSynth({ envelope: { attack: 0.001, decay: 0.06, release: 0.02 }, harmonicity: 5.1, modulationIndex: 32, resonance: 5000, octaves: 1.5 })
+    .connect(dark);
+  hat.volume.value = -26;
+  const clap = new Tone.NoiseSynth({ noise: { type: "pink" }, envelope: { attack: 0.001, decay: 0.15, sustain: 0 } })
+    .chain(new Tone.Filter(1100, "bandpass"), room);
+  clap.volume.value = 0;
+  // drone: an E pedal under everything, so the F and Dm bars rub against it
+  const drone = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "fatsawtooth", count: 3, spread: 40 }, envelope: { attack: 2, decay: 1, sustain: 0.8, release: 3 } })
+    .chain(new Tone.Filter(450, "lowpass"), room);
+  drone.volume.value = -16;
+  const stab = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "fatsawtooth", count: 2, spread: 15 }, envelope: { attack: 0.003, decay: 0.22, sustain: 0, release: 0.2 } })
+    .chain(new Tone.Filter(1400, "lowpass"), new Tone.FeedbackDelay("8n.", 0.4), room);
+  stab.volume.value = -8;
+
+  const up = (note: string) => Tone.Frequency(note).transpose(12).toNote();
+  const beat = (p: number[]) => [...p, ...p, ...p, ...p];
+  abyss.tracks = {
+    kick: track("Kick", steps(beat([1, 0, 0, 0]), (t) => kick.triggerAttackRelease("E1", "8n", t))),
+    sub: track("Sub", steps(beat([0, 0, 1, 0]), (t) => sub.triggerAttackRelease(chordAt(abyss, t).root, "8n", t))),
+    // rolling 16ths around the kicks; 0.6 = a softer ghost note
+    reese: track("Reese", steps([0, 1, 1, 0.6, 0, 1, 0.6, 1, 0, 1, 1, 0.6, 0, 0.6, 1, 1], (t, v) => reese.triggerAttackRelease(up(chordAt(abyss, t).root), "16n", t, v))),
+    hats: track("Hi-Hats", steps([0, 0, 1, 0, 0, 0, 1, 0.4, 0, 0, 1, 0, 0, 0, 1, 0], (t, v) => hat.triggerAttackRelease("C4", "32n", t, v))),
+    clap: track("Clap", steps([0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0], (t) => clap.triggerAttackRelease("16n", t, 0.8))),
+    drone: track("Drone", fourBars<null>((t) => drone.triggerAttackRelease(["E2", "B2"], "4m", t), [["0:0:0", null]])),
+    // one stab per bar, never in the same place twice
+    stab: track("Stab", fourBars<null>((t) => stab.triggerAttackRelease(chordAt(abyss, t).notes!, "16n", t, 0.7),
+      ["0:1:2", "1:0:3", "2:2:2", "3:1:1", "3:3:2"].map((at) => [at, null]))),
+  };
+}
+
 // --- UI --------------------------------------------------------------------
-const STYLES = { lofi, tekk };
+const STYLES = { lofi, tekk, abyss };
 let style: Style = lofi;
 Object.values(tekk.tracks).forEach((t) => (t.mute = true));
+Object.values(abyss.tracks).forEach((t) => (t.mute = true));
 
 const play = document.querySelector<HTMLButtonElement>(".beat-play")!;
 const now = document.querySelector<HTMLElement>(".beat-now")!;
