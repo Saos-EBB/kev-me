@@ -2,7 +2,7 @@
 // (MIT, Web Audio) builds every sound in the browser. A prototype to listen
 // to, not linked anywhere yet.
 //
-// Two styles, each a set of tracks; the switch mutes one set and wakes the
+// Three styles, each a set of tracks; the switch mutes one set and wakes the
 // other. Everything runs through one low-pass ("Dunkel") and one volume, so
 // the knobs reach every track at once.
 // - lofi dark: 4 bars in C minor, Cm9 – Abmaj7 – Fm9 – G7(b9), 72 bpm,
@@ -10,6 +10,9 @@
 // - tekk: 4 bars in A minor, Am – F – C – G, 155 bpm, straight: distorted
 //   four-to-the-floor kick, rolling bass between the kicks, offbeat hats,
 //   a supersaw lead arpeggio.
+// - deep: 4 bars in F minor, Fm – Db – Bbm – C, 140 bpm in half time: a long
+//   distorted 808 that glides between notes, sparse kick, snare on 3, hats
+//   with 32nd rolls, a low dark pad and a cold FM bell.
 import * as Tone from "tone";
 import "./beat.css";
 
@@ -149,10 +152,75 @@ const tekk: Style = {
   };
 }
 
+// --- deep ------------------------------------------------------------------
+const deep: Style = {
+  bpm: [130, 150, 140], swing: 0, dark: 25,
+  chords: [{ name: "Fm", root: "F1" }, { name: "Db", root: "Db2" }, { name: "Bbm", root: "Bb1" }, { name: "C", root: "C2" }],
+  tracks: {},
+};
+{
+  // the 808: a long sine sub, driven into distortion so small speakers hear
+  // it too, then low-passed so the grit stays dark
+  const sub = new Tone.Synth({ oscillator: { type: "sine" }, envelope: { attack: 0.005, decay: 1.5, sustain: 0.7, release: 0.25 } })
+    .chain(new Tone.Distortion({ distortion: 0.6, oversample: "4x" }), new Tone.Filter(900, "lowpass"), new Tone.Gain(0.6), dark);
+  sub.volume.value = -6;
+  const kick = new Tone.MembraneSynth({ pitchDecay: 0.02, octaves: 5, envelope: { attack: 0.001, decay: 0.18, sustain: 0, release: 0.05 } }).connect(dark);
+  kick.volume.value = -1;
+  const snare = new Tone.NoiseSynth({ noise: { type: "pink" }, envelope: { attack: 0.001, decay: 0.22, sustain: 0 } })
+    .chain(new Tone.Filter(1600, "bandpass"), new Tone.Distortion(0.3), room);
+  snare.volume.value = 2;
+  const hat = new Tone.NoiseSynth({ noise: { type: "white" }, envelope: { attack: 0.001, decay: 0.03, sustain: 0 } })
+    .chain(new Tone.Filter(6000, "highpass"), dark);
+  hat.volume.value = -5;
+  const pad = new Tone.PolySynth(Tone.Synth, { oscillator: { type: "fatsawtooth", count: 3, spread: 20 }, envelope: { attack: 1.5, decay: 1, sustain: 0.8, release: 3 } })
+    .chain(new Tone.Filter(700, "lowpass"), room);
+  pad.volume.value = -19;
+  const bell = new Tone.PolySynth(Tone.FMSynth, {
+    harmonicity: 3.5, modulationIndex: 12,
+    envelope: { attack: 0.001, decay: 1.4, sustain: 0, release: 1.4 },
+    modulationEnvelope: { attack: 0.001, decay: 0.3, sustain: 0, release: 0.3 },
+  }).chain(new Tone.FeedbackDelay("4n.", 0.35), room);
+  bell.volume.value = -17;
+
+  // 808 line: note, length, and where it glides to (if anywhere) in its tail
+  const SUB = [
+    ["0:0:0", "F1", "2n"], ["0:2:2", "F1", "8n"], ["0:3:2", "F1", "8n", "F2"],
+    ["1:0:0", "Db2", "2n"], ["1:2:3", "Db2", "8n"], ["1:3:2", "Eb2", "8n", "Db2"],
+    ["2:0:0", "Bb1", "2n."], ["2:3:0", "Db2", "8n", "Bb1"],
+    ["3:0:0", "C2", "4n."], ["3:1:2", "C2", "8n"], ["3:2:2", "G1", "8n"], ["3:3:0", "C2", "4n", "F1"],
+  ];
+  const BELL = [
+    ["0:0:0", "F5"], ["0:0:3", "C5"], ["0:1:2", "Db5"], ["0:2:2", "C5"],
+    ["1:0:0", "F5"], ["1:0:3", "C5"], ["1:1:2", "Db5"], ["1:2:2", "Ab4"],
+    ["2:0:0", "F5"], ["2:0:3", "Db5"], ["2:1:2", "Bb4"], ["2:2:2", "Db5"],
+    ["3:0:0", "E5"], ["3:0:3", "C5"], ["3:1:2", "G4"], ["3:2:2", "E4"],
+  ];
+  const PAD = [["F3", "Ab3", "C4"], ["F3", "Ab3", "Db4"], ["F3", "Bb3", "Db4"], ["E3", "G3", "C4"]];
+  // hats: two bars of 16ths; a sub-array splits its 16th into a roll
+  const HATS = [
+    1, 0, 0.6, 0, 1, 0, 0.6, 0, 1, 0, 0.6, 0, 1, 0, [0.5, 0.6], [0.7, 0.8],
+    1, 0, 0.6, 0, 1, 0, [0.5, 0.6, 0.7], 0, 1, 0, 0.6, 0, [0.5, 0.6], [0.7, 0.8], [0.9, 1], [0.6, 0.7],
+  ];
+  deep.tracks = {
+    kick: track("Kick", steps([1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0], (t) => kick.triggerAttackRelease("F1", "8n", t))),
+    sub: track("808", fourBars<{ note: string; len: string; to?: string }>((t, ev) => {
+      sub.triggerAttackRelease(ev.note, ev.len, t);
+      if (!ev.to) return;
+      const len = Tone.Time(ev.len).toSeconds();
+      sub.frequency.exponentialRampTo(Tone.Frequency(ev.to).toFrequency(), len * 0.6, t + len * 0.3);
+    }, SUB.map(([time, note, len, to]) => ({ time, note, len, to })))),
+    snare: track("Snare", steps([0, 0, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0], (t) => snare.triggerAttackRelease("16n", t))),
+    hats: track("Hi-Hats", new Tone.Sequence((t, v) => { if (v) hat.triggerAttackRelease("32n", t, v * 0.8); }, HATS, "16n").start(0)),
+    pad: track("Fläche", fourBars<string[]>((t, notes) => pad.triggerAttackRelease(notes, "1m", t), PAD.map((n, b) => [`${b}:0:0`, n]))),
+    bell: track("Glocke", fourBars<{ note: string }>((t, ev) => bell.triggerAttackRelease(ev.note, "8n", t), BELL.map(([time, note]) => ({ time, note })))),
+  };
+}
+
 // --- UI --------------------------------------------------------------------
-const STYLES = { lofi, tekk };
+const STYLES = { lofi, tekk, deep };
 let style: Style = lofi;
 Object.values(tekk.tracks).forEach((t) => (t.mute = true));
+Object.values(deep.tracks).forEach((t) => (t.mute = true));
 
 const play = document.querySelector<HTMLButtonElement>(".beat-play")!;
 const now = document.querySelector<HTMLElement>(".beat-now")!;
