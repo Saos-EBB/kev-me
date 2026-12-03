@@ -552,7 +552,10 @@ export const de = {
   "contact.music.now": "Läuft:",
   "contact.music.stop": "Stopp",
   // the names (YourBrand, Tschobbo) stay as they are in every language
-  "contact.offer": "Was ich für dich bauen kann: Plattformen auf Basis von YourBrand · Produktseiten · Automatisierung wie Tschobbo",
+  "contact.offer": "Was ich für dich bauen kann",
+  "contact.offer1": "Plattformen auf Basis von YourBrand",
+  "contact.offer2": "Produktseiten",
+  "contact.offer3": "Automatisierung wie TschoBBo",
   "contact.demos": "Produkt-Demo: YourBrand-Konzept, die White-Label-Community-Plattform als Konzeptseite –",
   // kanji hovercards (kanji.ts): what each kanji means
   "kanji.hint": "Kanji",

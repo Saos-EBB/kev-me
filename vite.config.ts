@@ -21,6 +21,7 @@ const PAGES: Record<string, string> = {
   datenschutz: "pages/legal/datenschutz",
   herkunft: "pages/legal/herkunft", // how the pictures were made (AI transparency)
   beat: "pages/beat", // prototype: a lofi beat from code, not linked
+  lebenslauf: "pages/cv", // the CV, only to print public/cv/*.pdf (tools/cv-pdf.sh), not linked (not /cv: that is the PDFs folder)
 };
 
 // dev serves the sources (pages/<folder>/index.html), preview the build (dist/<name>.html)

@@ -390,7 +390,7 @@
           <article class="proj proj--wide" data-panel="tschobbo">
             <div class="proj-manga">
               <p class="sec-kicker" data-i18n="proj.tschobbo.kicker">Bewerbungs-Bot</p>
-              <h3>TschoBBo</h3>
+              <h3 id="tschobbo-title">TschoBBo</h3>
               <div class="bubble">
                 <h4 data-i18n="proj.annoyed">Was mich genervt hat</h4>
                 <p data-i18n="proj.tschobbo.annoyed">Erst wollte ich mit einem LLM filtern – viel zu langsam, also Regex. Dann bin ich auf JEV gestoßen, ein kleines lokales Modell, hab's ausprobiert und optimiert. Jetzt bewerte ich die gefilterten Jobs selbst: Damit wird JEV besser, und mit denselben Bewertungen schärfe ich den Regex nach, weil der immer noch viel schneller ist.</p>
@@ -624,7 +624,12 @@
         </header>
         <div class="contact-body">
           <div class="contact-offer">
-            <p data-i18n="contact.offer">Was ich für dich bauen kann: Plattformen auf Basis von YourBrand · Produktseiten · Automatisierung wie Tschobbo</p>
+            <h3 class="offer-title" data-i18n="contact.offer">Was ich für dich bauen kann</h3>
+            <ol class="offer-list">
+              <li><a href="#yourbrand-title" data-i18n="contact.offer1">Plattformen auf Basis von YourBrand</a></li>
+              <li><span data-i18n="contact.offer2">Produktseiten</span></li>
+              <li><a href="#tschobbo-title" data-i18n="contact.offer3">Automatisierung wie TschoBBo</a></li>
+            </ol>
             <p><span data-i18n="contact.demos">Produkt-Demo: YourBrand-Konzept, die White-Label-Community-Plattform als Konzeptseite –</span> <a class="proj-link" href="https://yourbrand-concept.vercel.app" target="_blank" rel="noopener">yourbrand-concept.vercel.app</a></p>
           </div>
           <div class="contact-grid">

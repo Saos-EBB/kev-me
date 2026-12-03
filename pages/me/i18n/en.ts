@@ -541,7 +541,10 @@ export const en: Record<Key, string> = {
   "contact.music.now": "Playing:",
   "contact.music.stop": "Stop",
   // the names (YourBrand, Tschobbo) stay as they are in every language
-  "contact.offer": "What I can build for you: platforms based on YourBrand · product pages · automation like Tschobbo",
+  "contact.offer": "What I can build for you",
+  "contact.offer1": "Platforms based on YourBrand",
+  "contact.offer2": "Product pages",
+  "contact.offer3": "Automation like TschoBBo",
   "contact.demos": "Product demo: the YourBrand concept, the white-label community platform as a concept page –",
   // kanji hovercards (kanji.ts)
   "kanji.hint": "Kanji",

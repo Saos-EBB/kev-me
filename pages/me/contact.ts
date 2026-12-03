@@ -57,7 +57,10 @@ export function mountContact(root: HTMLElement) {
     update();
   });
 
+  // one sound at a time: a song stops the header's beat (music.ts), the beat stops the song
+  document.addEventListener("me:beat-play", () => { if (playing) { stop(); update(); } });
   function play(h: number) {
+    document.dispatchEvent(new Event("me:yt-play"));
     const songs = music.hours[h];
     const song = songs[Math.floor(Math.random() * songs.length)];
     playing = { h, ...song };

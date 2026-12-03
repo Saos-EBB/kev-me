@@ -467,9 +467,18 @@ html.lb-open { overflow: hidden; }
 .plates .contact .sec-head > div:not(.holo) { border-width: 1px; box-shadow: none; }
 .contact-body { max-width: 1200px; }
 .plates .contact-body { background: color-mix(in srgb, var(--bg) 90%, transparent); border: 1px solid var(--text-soft); padding: var(--s5); }
-.contact-offer { max-width: 64ch; margin-bottom: var(--s6); color: var(--text-soft); }
-.contact-offer p { margin: 0 0 var(--s3); }
-.contact-offer p:first-child { color: var(--text); }
+.contact-offer { margin-bottom: var(--s6); color: var(--text-soft); }
+.contact-offer p { margin: 0 0 var(--s3); max-width: 64ch; }
+/* the offer: a headline and three numbered cards, the first thing of the section */
+.offer-title { margin: 0 0 var(--s4); font: 400 clamp(26px, 3.6vw, 48px)/1.1 var(--font-display); color: var(--text); }
+.offer-list { list-style: none; counter-reset: offer; margin: 0 0 var(--s5); padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s3); }
+.offer-list li { counter-increment: offer; padding: var(--s4) var(--s3); border: 1px solid var(--text-soft); border-top: 3px solid var(--accent);
+  background: color-mix(in srgb, var(--bg) 85%, transparent); font: 400 clamp(17px, 1.6vw, 22px)/1.25 var(--font-display); color: var(--text); }
+.offer-list li::before { content: counter(offer, decimal-leading-zero); display: block; margin-bottom: var(--s2); font: 700 var(--fs-small)/1 var(--font-body); letter-spacing: 0.12em; color: var(--accent); }
+.offer-list a { color: inherit; text-decoration: none; }
+.offer-list a::after { content: " ↑"; color: var(--accent); font-family: var(--font-body); font-size: 0.8em; }
+.offer-list li:has(a:hover), .offer-list li:has(a:focus-visible) { border-color: var(--accent); }
+@media (max-width: 760px) { .offer-list { grid-template-columns: minmax(0, 1fr); } }
 .contact-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--s6); } /* one column: the log gets the full width */
 .contact-actions { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s4); }
 .contact-mail { font: 400 clamp(20px, 2.6vw, 34px)/1.1 var(--font-display); overflow-wrap: anywhere; }
