@@ -1,0 +1,122 @@
+{
+  "name": "Kevin Schaberl",
+  "titel": "Junior Software Developer",
+  "kurzprofil": "Career changer from skilled trades and care work. Every job is a craft: break problems down, find solutions, adapt them the next time. That is exactly how I build software.",
+  "kontakt": {
+    "Email": "kevin.schaberl.work@gmail.com",
+    "Phone": "+43 676 471 88 07",
+    "Address": "Lerchenfeldstraße 7, 4100 Ottensheim, Austria",
+    "Website": "kev-me.vercel.app",
+    "GitHub": "github.com/Saos-EBB",
+    "Date of birth": "24 April 1996",
+    "Nationality": "Austrian"
+  },
+  "kenntnisse": {
+    "Programming languages": ["TypeScript", "JavaScript", "Java", "SQL", "HTML", "CSS"],
+    "Frameworks": ["NestJS", "Node.js", "React", "Next.js"],
+    "Databases": ["PostgreSQL", "PostGIS", "MySQL"],
+    "Tools": ["Docker", "Git", "Linux", "Postman"],
+    "AI": ["Local LLMs (llama.cpp)", "Claude Code"],
+    "Personal": ["team player", "quick to grasp new topics", "resilient under pressure", "willing to learn", "reliable"]
+  },
+  "projekte": [
+    {
+      "name": "YourBrand",
+      "untertitel": "multi-tenant white-label platform, demo- and production-ready",
+      "kontext": "Bootcamp final project, developed further since, built end-to-end on my own",
+      "punkte": [
+        "Multi-tenant platform with its own dashboard for tenants; NestJS/PostgreSQL backend with a modular structure",
+        "Own load-test suite (3 modes, live dashboard): found weak spots and raised throughput from 500 to a stable 1,400 req/s in a weighted user mix, within the latency budgets; roughly tripled login throughput with bcrypt worker threads",
+        "Media processing in a separate worker process (Redis/BullMQ), running in Docker containers",
+        "Real-time chat over WebSockets, Stripe payments, geodata with PostGIS",
+        "GDPR-compliant consent flow with a versioned terms system and a moderation pipeline"
+      ],
+      "tech": ["TypeScript", "NestJS", "PostgreSQL", "PostGIS", "Redis", "BullMQ", "WebSockets", "Stripe", "Docker"]
+    },
+    {
+      "name": "JobBot",
+      "untertitel": "job application automation with a local LLM, ongoing",
+      "kontext": "Own project, pipeline from job search to sending",
+      "punkte": [
+        "Scrapers for 12 job portals (5 regional, 7 remote), fit filter, cover letter generation and Gmail sending with a review before every mail",
+        "Switch to llama.cpp with Gemma 4: cover letters about four times faster (approx. 20–80 s instead of 3–5 min), fully local",
+        "Guardrails against invented skills and filler phrases, tested against each other in a benchmark with several prompt variants",
+        "Around 850 automated tests (node:test), own JSON storage layer with atomic writes"
+      ],
+      "tech": ["TypeScript", "Node.js", "llama.cpp", "React", "Playwright", "node:test"]
+    },
+    {
+      "name": "kev.dev",
+      "untertitel": "personal website, live",
+      "kontext": "kev-me.vercel.app",
+      "punkte": [
+        "Portfolio site without a framework: my path as an interactive tree, projects with an X-ray view whose architecture graphs and numbers are extracted from the projects' code",
+        "Tuned for performance: desktop Lighthouse from 0.64 to about 1.0 (smoke animation in a web worker), German/English without reloading"
+      ],
+      "tech": ["TypeScript", "Vite", "GSAP", "Lenis", "Web Workers", "Vercel"]
+    },
+    {
+      "name": "Java basics",
+      "punkte": [
+        "RPN calculator with a self-implemented linked list and stack; Game of Life with cycle detection"
+      ],
+      "tech": ["Java"]
+    }
+  ],
+  "berufserfahrung": [
+    {
+      "titel": "Administrator",
+      "zeit": "Jan 2022 – Jun 2023",
+      "ort": "BBU – Austrian Federal Agency for Reception and Support Services, Linz",
+      "punkte": [
+        "Deputy lead: shared responsibility for operational processes and task prioritisation under deadline pressure",
+        "Reassigned and recorded 500 clients in the system in one day, including documents; caught up on two weeks of attendance lists in one day",
+        "Crisis management and de-escalation: acting safely in emotionally stressful situations",
+        "Interface management: coordination with authorities (BFA) and international organisations (IOM, Frontex)",
+        "Administration: structured documentation, statistics, support in organising departures"
+      ]
+    },
+    {
+      "titel": "Civilian service",
+      "zeit": "Mar 2021 – Dec 2021",
+      "ort": "BBU – Austrian Federal Agency for Reception and Support Services, Linz"
+    },
+    {
+      "titel": "Time abroad",
+      "zeit": "Sep 2019 – Feb 2021",
+      "ort": "Sabbatical, various locations (mainly Europe)"
+    },
+    {
+      "titel": "Sun protection technician",
+      "zeit": "Jul 2017 – Apr 2019",
+      "ort": "Sunstar, Leonding",
+      "punkte": ["Installed up to 100 roller shutters in one day; eye for detail and on-time delivery in a team"]
+    },
+    {
+      "titel": "Floor layer",
+      "zeit": "Sep 2012 – May 2017",
+      "ort": "Bodendesign Mittermayer, Linz; apprenticeship as a floor layer 2012 – 2015",
+      "punkte": [
+        "Specialised in precise laying and sanding of wooden floors in residential and commercial buildings",
+        "Filled up to 2,000 m² in one day; worked with architects and site managers"
+      ]
+    }
+  ],
+  "ausbildung": [
+    {
+      "titel": "Junior Developer – full-stack bootcamp",
+      "zeit": "Oct 2025 – Jun 2026",
+      "ort": "Talent Hub – IT Ibis Acam, Linz",
+      "punkte": [
+        "Foundation course (Oct – Dec 2025): procedural programming, learning and working methods",
+        "Bootcamp (Dec 2025 – Jun 2026): OOP in Java, databases (MySQL, SQL, Oracle), web development (HTML, CSS, JS, PHP), 2-month final project (YourBrand)"
+      ]
+    }
+  ],
+  "sprachkenntnisse": ["German – native", "English – B2 (online communication, technical documentation)"],
+  "zertifikate": [
+    "Junior Developer, Talent Hub IT Ibis Acam (Jun 2026)",
+    "Fundamentals of procedural programming",
+    "Databases (SQL)"
+  ]
+}

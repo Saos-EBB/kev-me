@@ -5,15 +5,17 @@
 // turn is a CSS scroll-driven animation (lite.css) and there's no lean.
 import "./hero.css";
 import type { Gsap } from "./fx";
+import { currentLang, LANG_EVENT } from "./i18n";
 
-const CV = (look: string) => `/cv/lebenslauf-kevin-schaberl-${look === "paper" ? "light" : "dark"}.pdf`;
+const CV = (look: string) => `/cv/${currentLang() === "en" ? "cv" : "lebenslauf"}-kevin-schaberl-${look === "paper" ? "light" : "dark"}.pdf`;
 
 export function mountHero(root: HTMLElement) {
   // the CV links (here and in the contact section) match the colorway
-  // (light PDF on paper, dark PDF on the dark looks)
+  // (light PDF on paper, dark PDF on the dark looks) and the language
   const cvs = root.querySelectorAll<HTMLAnchorElement>(".hero-cv");
   const setCv = () => cvs.forEach((a) => (a.href = CV(document.documentElement.dataset.look ?? "gift")));
   setCv();
+  document.addEventListener(LANG_EVENT, setCv);
   new MutationObserver(setCv).observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["data-look"],
