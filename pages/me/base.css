@@ -49,9 +49,9 @@ body { padding-bottom: var(--bar-h); } /* at the end the footer sits below the l
 .me-bar-copy { color: var(--text-soft); }
 .me-lang, .me-looks { display: flex; gap: var(--s3); }
 .me-bar-short { display: none; }
-.me-lang button::before, .me-looks button::before { content: "["; }
-.me-lang button::after, .me-looks button::after { content: "]"; }
-.me-lang button[aria-pressed="true"], .me-looks button[aria-pressed="true"] { color: var(--accent); }
+.me-lang button::before, .me-looks button::before, .me-music-box button::before { content: "["; }
+.me-lang button::after, .me-looks button::after, .me-music-box button::after { content: "]"; }
+.me-lang button[aria-pressed="true"], .me-looks button[aria-pressed="true"], .me-music-box button[aria-pressed="true"] { color: var(--accent); }
 
 /* below 1180 px the section links don't fit beside both switches: the header
    keeps home and the switches, the footer takes the short link names */
@@ -96,3 +96,33 @@ body { padding-bottom: var(--bar-h); } /* at the end the footer sits below the l
 /* the smoke canvas (smoke.ts) */
 .smoke-bg { position: fixed; inset: 0; z-index: -1; pointer-events: none; }
 .smoke-bg canvas { width: 100%; height: 100%; display: block; }
+
+/* the note under [♪] at the start (music.ts hint()): an arrow up to it, [♪] blinks */
+.me-music-hint { position: fixed; z-index: 60; margin: 0; padding: var(--s2) var(--s3); background: var(--bg); border: 1px solid var(--accent);
+  color: var(--text); font: 400 13px/1.5 var(--font-body); box-shadow: 0 14px 30px rgb(0 0 0 / 0.4);
+  animation: me-hint-in 300ms ease both; transition: opacity 300ms ease; }
+.me-music-hint::before { content: ""; position: absolute; bottom: 100%; left: calc(var(--arrow) - 7px);
+  border: 7px solid transparent; border-bottom-color: var(--accent); }
+.me-music-hint.is-gone { opacity: 0; }
+@keyframes me-hint-in { from { opacity: 0; translate: 0 -6px; } }
+.me-music.is-hint { animation: me-blink 1s ease-in-out infinite; }
+@keyframes me-blink { 50% { color: var(--accent); opacity: 0.35; } }
+
+/* the right-click menu (ctxmenu.ts): the header's switches in a small box */
+.me-ctx { position: fixed; inset: auto; margin: 0; padding: var(--s2) var(--s3); min-width: 170px;
+  background: var(--bg); color: var(--text); border: 1px solid var(--accent); box-shadow: 0 14px 30px rgb(0 0 0 / 0.4);
+  font: 400 13px/1.4 var(--font-body); letter-spacing: 0.04em; }
+.me-ctx p { margin: var(--s1) 0 2px; color: var(--text-soft); }
+.me-ctx p:first-child { margin-top: 0; }
+.me-ctx div { display: flex; gap: var(--s2); }
+.me-ctx button { font: inherit; color: inherit; background: none; border: 0; padding: 4px 2px; cursor: pointer; }
+.me-ctx button::before { content: "["; } .me-ctx button::after { content: "]"; }
+.me-ctx button[aria-checked="true"] { color: var(--accent); }
+.me-ctx button:hover, .me-ctx button:focus-visible { color: var(--accent); outline: none; text-decoration: underline; }
+
+/* [♪] and, while it plays, [»] and the row [1]–[5] (music.ts); the row only
+   where the header has room, [»] everywhere */
+.me-music-box { display: flex; gap: var(--s2); }
+.me-music-tracks { display: flex; gap: var(--s1); }
+.me-music-box:not(.is-on) .me-music-skip, .me-music-box:not(.is-on) .me-music-tracks { display: none; }
+@media (max-width: 760px) { .me-music-tracks { display: none !important; } }

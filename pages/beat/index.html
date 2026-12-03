@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- prototype: not linked anywhere, not for search engines -->
+    <meta name="robots" content="noindex" />
+    <title>beat | KevinSchaberl | SAØSGØNE</title>
+  </head>
+  <body>
+    <main class="beat">
+      <h1>beat <span>— aus Code</span></h1>
+      <p class="beat-note">Kein Sample, keine Audiodatei: jeder Ton wird im Browser erzeugt (Web Audio, Tone.js).</p>
+      <div class="beat-style"></div>
+      <button type="button" class="beat-play" aria-pressed="false">▶ start</button>
+      <button type="button" class="beat-drop" disabled>drop ↓</button>
+      <div class="beat-knobs">
+        <label><span>Tempo <output data-for="bpm">72</output> bpm</span><input type="range" name="bpm" min="60" max="90" value="72" /></label>
+        <label><span>Swing <output data-for="swing">30</output> %</span><input type="range" name="swing" min="0" max="60" value="30" /></label>
+        <label><span>Dunkel <output data-for="dark">60</output> %</span><input type="range" name="dark" min="0" max="100" value="60" /></label>
+        <label><span>Lautstärke <output data-for="vol">70</output> %</span><input type="range" name="vol" min="0" max="100" value="70" /></label>
+      </div>
+      <fieldset class="beat-tracks"></fieldset>
+      <p class="beat-now" aria-live="polite"></p>
+    </main>
+    <script type="module" src="/pages/beat/beat.ts"></script>
+  </body>
+</html>
