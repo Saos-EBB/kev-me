@@ -74,11 +74,11 @@ const DATENSCHUTZ: Record<Lang, string> = {
         ${VERCEL}
       </p>
 
-      <h2>Musik von YouTube (nur auf Ihren Wunsch)</h2>
+      <h2 data-anchor="youtube">Musik von YouTube (nur auf Ihren Wunsch)</h2>
       <p>
         In der Kontakt-Sektion von /me können Sie auf eine Stunde der
         Commit-Uhr tippen, um einen Song zu hören, den ich um diese Zeit
-        höre. Erst wenn Sie danach „Ja, abspielen“ wählen, lädt Ihr Browser
+        höre. Erst wenn Sie danach im Hinweis „Abspielen“ wählen, lädt Ihr Browser
         einen YouTube-Player im erweiterten Datenschutzmodus
         (youtube-nocookie.com) von <strong>Google Ireland Limited</strong>,
         Gordon House, Barrow Street, Dublin 4, Irland. Vorher wird nichts
@@ -91,11 +91,17 @@ const DATENSCHUTZ: Record<Lang, string> = {
       </p>
       <p>
         Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO,
-        § 165 Abs. 3 TKG 2021). Die Zustimmung gilt nur für den aktuellen
-        Besuch und wird nicht gespeichert. Sie können sie jederzeit
-        widerrufen: „Stopp“ entfernt den Player, nach dem Neuladen der Seite
-        wird wieder gefragt. Wie Google mit den Daten umgeht, steht in
-        Googles Datenschutzerklärung: ${GOOGLE}
+        § 165 Abs. 3 TKG 2021). Ihr Browser merkt sich diese Wahl
+        (<code>kev-yt-consent</code> im localStorage), damit der Hinweis
+        nicht bei jedem Song erscheint. Sie können sie jederzeit mit Wirkung
+        für die Zukunft widerrufen, hier oder durch Löschen der
+        Website-Daten in Ihrem Browser; „Stopp“ beendet einen laufenden
+        Song. Wie Google mit den Daten umgeht, steht in Googles
+        Datenschutzerklärung: ${GOOGLE}
+      </p>
+      <p class="legal-consent">
+        Einwilligung YouTube in diesem Browser: <b data-consent-state>nicht erteilt</b>
+        <button type="button" data-consent-revoke disabled>Widerrufen</button>
       </p>
 
       <h2>Speicher in Ihrem Browser</h2>
@@ -108,6 +114,7 @@ const DATENSCHUTZ: Record<Lang, string> = {
       <ul>
         <li><code>kev-me-lang</code>: die gewählte Sprache (DE/EN) auf /me, /mockup und den Rechtsseiten</li>
         <li><code>kev-look</code>: die gewählte Farbwelt</li>
+        <li><code>kev-yt-consent</code>: Ihre Einwilligung zu YouTube (siehe oben)</li>
         <li><code>kev-me-xray</code>: ob der Röntgen-Schalter an ist</li>
         <li><code>kev-lang</code>: die gewählte Sprache auf /links</li>
         <li><code>kev-soft-reload</code> (Sitzungsspeicher, /links): die Seitenfarbe für den Übergang beim Sprachwechsel, wird gleich nach dem Neuladen gelöscht</li>
@@ -216,11 +223,11 @@ const DATENSCHUTZ: Record<Lang, string> = {
         keeps it, is in Vercel's privacy policy: ${VERCEL}
       </p>
 
-      <h2>Music from YouTube (only if you want it)</h2>
+      <h2 data-anchor="youtube">Music from YouTube (only if you want it)</h2>
       <p>
         In the contact section of /me you can tap an hour of the commit
         clock to hear a song I listen to at that time. Only when you then
-        choose "Yes, play" does your browser load a YouTube player in
+        choose "Play" in the notice does your browser load a YouTube player in
         privacy-enhanced mode (youtube-nocookie.com) from
         <strong>Google Ireland Limited</strong>, Gordon House, Barrow
         Street, Dublin 4, Ireland. Nothing is loaded from YouTube before
@@ -232,10 +239,16 @@ const DATENSCHUTZ: Record<Lang, string> = {
       </p>
       <p>
         The legal basis is your consent (Art. 6(1)(a) GDPR, § 165(3) TKG
-        2021). Your consent applies to the current visit only and is not
-        stored. You can withdraw it at any time: "Stop" removes the player,
-        and after reloading the page you are asked again. How Google
-        handles the data is in Google's privacy policy: ${GOOGLE}
+        2021). Your browser remembers this choice
+        (<code>kev-yt-consent</code> in local storage), so the notice
+        doesn't appear for every song. You can withdraw it at any time with
+        effect for the future, here or by clearing this site's data in your
+        browser; "Stop" ends a song that is playing. How Google handles the
+        data is in Google's privacy policy: ${GOOGLE}
+      </p>
+      <p class="legal-consent">
+        YouTube consent in this browser: <b data-consent-state>not given</b>
+        <button type="button" data-consent-revoke disabled>Withdraw</button>
       </p>
 
       <h2>Storage in your browser</h2>
@@ -247,6 +260,7 @@ const DATENSCHUTZ: Record<Lang, string> = {
       <ul>
         <li><code>kev-me-lang</code>: the chosen language (DE/EN) on /me, /mockup and the legal pages</li>
         <li><code>kev-look</code>: the chosen colorway</li>
+        <li><code>kev-yt-consent</code>: your consent to YouTube (see above)</li>
         <li><code>kev-me-xray</code>: whether the X-ray switch is on</li>
         <li><code>kev-lang</code>: the chosen language on /links</li>
         <li><code>kev-soft-reload</code> (session storage, /links): the page color for the transition when switching language, deleted right after the reload</li>

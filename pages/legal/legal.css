@@ -43,3 +43,6 @@
   .prov-item dl { grid-template-columns: 1fr; gap: 0; }
   .prov-item dd { margin-bottom: var(--s2); }
 }
+.legal-consent { padding: var(--s2) var(--s3); border-left: 3px solid var(--accent); background: color-mix(in srgb, var(--text) 6%, transparent); }
+.legal-consent button { font: inherit; margin-left: var(--s2); padding: 2px 12px; background: none; color: var(--text); border: 1px solid var(--accent); cursor: pointer; }
+.legal-consent button:disabled { border-color: var(--text-soft); color: var(--text-soft); cursor: default; }
