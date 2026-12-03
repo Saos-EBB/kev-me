@@ -39,7 +39,8 @@ mountHero(page);
 applyLang();
 initLangSwitch(document.querySelector(".me-lang"));
 initLookSwitch(document.querySelector(".me-looks"));
-initMusic(document.querySelector(".me-music"));
+// no music on phones (LITE): the beats made the page hang there
+if (!lite) initMusic(document.querySelector(".me-music"));
 initBars();
 // LITE: the anchors home in on sections that are laid out on the way (scroll.ts)
 if (lite) liteAnchors();

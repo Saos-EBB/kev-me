@@ -73,3 +73,6 @@
 /* sections focused by the anchor homing (scroll.ts, tabindex=-1) are only
    the starting point for Tab, not something to point at: no focus ring */
 :root.lite #me > :is(.hero, .sec)[tabindex="-1"]:focus { outline: none; }
+
+/* no [♪] on phones: the beats made the page hang (main.ts skips initMusic) */
+:root.lite .me-music-box { display: none; }
