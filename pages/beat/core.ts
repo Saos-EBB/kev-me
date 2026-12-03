@@ -21,7 +21,8 @@ export const hp = new Tone.Filter(20, "highpass").connect(gate);
 export const dark = new Tone.Filter(1300, "lowpass").connect(hp);
 export const room = new Tone.Reverb({ decay: 3.5, wet: 0.35 }).connect(dark);
 
-export const chordAt = (s: Style, t: number) => s.chords[Math.floor(transport.getTicksAtTime(t) / BAR) % s.chords.length];
+// the bar's chord; never below bar 0 (a time just before a restart reads as negative ticks)
+export const chordAt = (s: Style, t: number) => s.chords[Math.max(0, Math.floor(transport.getTicksAtTime(t) / BAR)) % s.chords.length];
 // one bar of 16ths, looped; 0 = rest, else the hit's strength
 export const steps = (pattern: number[], hit: (time: number, v: number) => void) =>
   new Tone.Sequence((time, v) => { if (v) hit(time, v); }, pattern, "16n").start(0);

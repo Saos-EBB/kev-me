@@ -364,7 +364,9 @@ play.addEventListener("click", async () => {
 });
 
 const knobs: Record<string, (v: number) => void> = {
-  bpm: (v) => transport.bpm.rampTo(v, 0.2),
+  // Tone 15 breaks on a ramp to the tempo it already has (145 → 145 hangs the
+  // page, 66 → 65.99… throws in getTicksAtTime): only ramp to a new tempo
+  bpm: (v) => { if (Math.abs(transport.bpm.value - v) > 0.01) transport.bpm.rampTo(v, 0.2); },
   swing: (v) => (transport.swing = v / 100),
   dark: (v) => dark.frequency.rampTo(500 + 6000 * (1 - v / 100) ** 2, 0.1),
   vol: (v) => out.volume.rampTo(v ? Tone.gainToDb(v / 100) : -Infinity, 0.05),
