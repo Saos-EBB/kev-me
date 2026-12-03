@@ -14,3 +14,6 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 ui-m
 .beat-tracks legend { color: var(--soft); padding: 0 6px; }
 .beat-tracks input { accent-color: var(--accent); }
 .beat-now { color: var(--soft); min-height: 1.6em; margin-top: 24px; }
+.beat-style { display: flex; gap: 8px; margin-bottom: 16px; }
+.beat-style button { font: inherit; padding: 6px 14px; background: none; color: var(--soft); border: 1px solid var(--soft); cursor: pointer; }
+.beat-style button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }

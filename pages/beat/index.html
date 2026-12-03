@@ -10,8 +10,9 @@
   </head>
   <body>
     <main class="beat">
-      <h1>lofi dark <span>— ein Beat aus Code</span></h1>
+      <h1>beat <span>— aus Code</span></h1>
       <p class="beat-note">Kein Sample, keine Audiodatei: jeder Ton wird im Browser erzeugt (Web Audio, Tone.js).</p>
+      <div class="beat-style"><button type="button" value="lofi">lofi dark</button><button type="button" value="tekk">tekk</button></div>
       <button type="button" class="beat-play" aria-pressed="false">▶ start</button>
       <div class="beat-knobs">
         <label><span>Tempo <output data-for="bpm">72</output> bpm</span><input type="range" name="bpm" min="60" max="90" value="72" /></label>
@@ -19,16 +20,7 @@
         <label><span>Dunkel <output data-for="dark">60</output> %</span><input type="range" name="dark" min="0" max="100" value="60" /></label>
         <label><span>Lautstärke <output data-for="vol">70</output> %</span><input type="range" name="vol" min="0" max="100" value="70" /></label>
       </div>
-      <fieldset class="beat-tracks">
-        <legend>Spuren</legend>
-        <label><input type="checkbox" name="kick" checked /> Kick</label>
-        <label><input type="checkbox" name="snare" checked /> Snare</label>
-        <label><input type="checkbox" name="hats" checked /> Hi-Hats</label>
-        <label><input type="checkbox" name="bass" checked /> Bass</label>
-        <label><input type="checkbox" name="keys" checked /> Akkorde</label>
-        <label><input type="checkbox" name="lead" checked /> Melodie</label>
-        <label><input type="checkbox" name="vinyl" checked /> Vinyl</label>
-      </fieldset>
+      <fieldset class="beat-tracks"></fieldset>
       <p class="beat-now" aria-live="polite"></p>
     </main>
     <script type="module" src="/pages/beat/beat.ts"></script>
