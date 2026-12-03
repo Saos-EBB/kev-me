@@ -541,6 +541,15 @@ export const de = {
   // the commit clock (contact.ts); {n} commits, {r} repos, {a}–{b} the busiest three hours, {d} the date of the data
   "contact.hours.title": "Wann ich committe",
   "contact.hours.sum": "{n} eigene Commits aus {r} Repos nach Uhrzeit (Wien), am meisten zwischen {a} und {b} Uhr. Stand {d}.",
+  "contact.music.ask": "Willst du wissen, was ich beim Bauen höre? Tipp auf eine Stunde.",
+  "contact.music.bar": "{h} Uhr: einen Song spielen, den ich um diese Zeit höre",
+  "contact.music.consent": "Der Song kommt von YouTube. Mit „Abspielen“ lädt dein Browser den Player von Google (USA); Google erhält dabei deine IP-Adresse und Geräteinfos. Dein Browser merkt sich die Wahl; widerrufen geht jederzeit unter",
+  "contact.music.yes": "Abspielen",
+  "contact.music.no": "Abbrechen",
+  "contact.music.privacy": "[datenschutz]",
+  "contact.music.onYt": "auf YouTube öffnen ↗",
+  "contact.music.now": "Läuft:",
+  "contact.music.stop": "Stopp",
   // the names (YourBrand, Tschobbo) stay as they are in every language
   "contact.offer": "Was ich für dich bauen kann: Plattformen auf Basis von YourBrand · Produktseiten · Automatisierung wie Tschobbo",
   "contact.demos": "Produkt-Demo: YourBrand-Konzept, die White-Label-Community-Plattform als Konzeptseite –",

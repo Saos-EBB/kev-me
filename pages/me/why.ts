@@ -432,9 +432,11 @@ function fall(root: HTMLElement) {
   // a language switch writes the sentences new (plain text): split again,
   // the observer tells again which ones are above
   document.addEventListener(LANG_EVENT, reset);
-  // a new width moves every place: measure again, let the pile settle anew
+  // a new width moves every place, and the contact card growing (the commit
+  // clock asking about YouTube) moves the floor: measure again, let the pile
+  // settle anew
   let resizing = 0;
-  addEventListener("resize", () => {
+  const relayout = () => {
     cancelAnimationFrame(resizing);
     resizing = requestAnimationFrame(() => {
       sizeFloor();
@@ -442,7 +444,9 @@ function fall(root: HTMLElement) {
       measure(); wakeAll();
       if (lite) settle(); else start();
     });
-  });
+  };
+  addEventListener("resize", relayout);
+  new ResizeObserver(relayout).observe(floor.parentElement!);
   // the canvas shows one screen of the page: a scroll needs a new paint
   if (!lite) addEventListener("scroll", () => { if (sim.length || homing.length) start(); }, { passive: true });
 }

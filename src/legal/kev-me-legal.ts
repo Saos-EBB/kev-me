@@ -17,6 +17,7 @@ const DSB = `<a href="https://www.dsb.gv.at" target="_blank" rel="noopener noref
 const ARROW = `<svg class="nosale-arrow" viewBox="0 0 54 54" aria-hidden="true"><path d="M4 27h38M30 13l14 14-14 14" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const ext = (href: string, text: string) => `<a href="${href}" target="_blank" rel="noopener noreferrer">${text}</a>`;
 const VERCEL = ext("https://vercel.com/legal/privacy-policy", "vercel.com/legal/privacy-policy");
+const GOOGLE = ext("https://policies.google.com/privacy", "policies.google.com/privacy");
 const GITHUB = ext("https://docs.github.com/site-policy/privacy-policies/github-general-privacy-statement", "GitHub General Privacy Statement");
 
 const DATENSCHUTZ: Record<Lang, string> = {
@@ -43,12 +44,12 @@ const DATENSCHUTZ: Record<Lang, string> = {
       <h2>Kurz gesagt</h2>
       <p>
         Keine Cookies. Die Seiten binden keine Analyse-, Statistik- oder
-        Trackingwerkzeuge ein, auch nicht die von Vercel. Keine
-        eingebetteten Inhalte Dritter (kein YouTube, keine Karten, keine
-        Schriften von Google). Schriften, Bilder, Videos, Skripte und der
-        Lebenslauf (PDF) werden vom selben Hoster ausgeliefert wie die
+        Trackingwerkzeuge ein, auch nicht die von Vercel. Keine Karten,
+        keine Schriften von Google. Schriften, Bilder, Videos, Skripte und
+        der Lebenslauf (PDF) werden vom selben Hoster ausgeliefert wie die
         Seite. Beim Besuch geht deshalb keine Anfrage an einen anderen
-        Anbieter als den Hoster.
+        Anbieter als den Hoster. Einzige Ausnahme: Musik von YouTube, aber
+        nur, wenn Sie sie selbst starten und vorher zustimmen (siehe unten).
       </p>
 
       <h2>Hosting und Serverprotokolle</h2>
@@ -73,6 +74,36 @@ const DATENSCHUTZ: Record<Lang, string> = {
         ${VERCEL}
       </p>
 
+      <h2 data-anchor="youtube">Musik von YouTube (nur auf Ihren Wunsch)</h2>
+      <p>
+        In der Kontakt-Sektion von /me können Sie auf eine Stunde der
+        Commit-Uhr tippen, um einen Song zu hören, den ich um diese Zeit
+        höre. Erst wenn Sie danach im Hinweis „Abspielen“ wählen, lädt Ihr Browser
+        einen YouTube-Player im erweiterten Datenschutzmodus
+        (youtube-nocookie.com) von <strong>Google Ireland Limited</strong>,
+        Gordon House, Barrow Street, Dublin 4, Irland. Vorher wird nichts
+        von YouTube geladen. Google erhält dabei Ihre IP-Adresse, Browser-
+        und Geräteinformationen und welches Video abgespielt wird; beim
+        Abspielen kann YouTube Daten in Ihrem Browser speichern oder
+        auslesen. Daten können an Google LLC in die USA übermittelt werden;
+        laut Google ist das Unternehmen nach dem EU-US Data Privacy
+        Framework zertifiziert.
+      </p>
+      <p>
+        Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO,
+        § 165 Abs. 3 TKG 2021). Ihr Browser merkt sich diese Wahl
+        (<code>kev-yt-consent</code> im localStorage), damit der Hinweis
+        nicht bei jedem Song erscheint. Sie können sie jederzeit mit Wirkung
+        für die Zukunft widerrufen, hier oder durch Löschen der
+        Website-Daten in Ihrem Browser; „Stopp“ beendet einen laufenden
+        Song. Wie Google mit den Daten umgeht, steht in Googles
+        Datenschutzerklärung: ${GOOGLE}
+      </p>
+      <p class="legal-consent">
+        Einwilligung YouTube in diesem Browser: <b data-consent-state>nicht erteilt</b>
+        <button type="button" data-consent-revoke disabled>Widerrufen</button>
+      </p>
+
       <h2>Speicher in Ihrem Browser</h2>
       <p>
         Die Seiten merken sich ein paar Einstellungen, die Sie selbst
@@ -83,6 +114,7 @@ const DATENSCHUTZ: Record<Lang, string> = {
       <ul>
         <li><code>kev-me-lang</code>: die gewählte Sprache (DE/EN) auf /me, /mockup und den Rechtsseiten</li>
         <li><code>kev-look</code>: die gewählte Farbwelt</li>
+        <li><code>kev-yt-consent</code>: Ihre Einwilligung zu YouTube (siehe oben)</li>
         <li><code>kev-me-xray</code>: ob der Röntgen-Schalter an ist</li>
         <li><code>kev-lang</code>: die gewählte Sprache auf /links</li>
         <li><code>kev-soft-reload</code> (Sitzungsspeicher, /links): die Seitenfarbe für den Übergang beim Sprachwechsel, wird gleich nach dem Neuladen gelöscht</li>
@@ -164,10 +196,11 @@ const DATENSCHUTZ: Record<Lang, string> = {
       <h2>In short</h2>
       <p>
         No cookies. The pages include no analytics, statistics or tracking
-        tools, not Vercel's either. No embedded third-party content (no
-        YouTube, no maps, no Google Fonts). Fonts, images, videos, scripts
-        and the CV (PDF) are served by the same host as the site. So a
-        visit sends no request to any provider other than the host.
+        tools, not Vercel's either. No maps, no Google Fonts. Fonts,
+        images, videos, scripts and the CV (PDF) are served by the same
+        host as the site. So a visit sends no request to any provider other
+        than the host. The one exception: music from YouTube, but only if
+        you start it yourself and agree first (see below).
       </p>
 
       <h2>Hosting and server logs</h2>
@@ -190,6 +223,34 @@ const DATENSCHUTZ: Record<Lang, string> = {
         keeps it, is in Vercel's privacy policy: ${VERCEL}
       </p>
 
+      <h2 data-anchor="youtube">Music from YouTube (only if you want it)</h2>
+      <p>
+        In the contact section of /me you can tap an hour of the commit
+        clock to hear a song I listen to at that time. Only when you then
+        choose "Play" in the notice does your browser load a YouTube player in
+        privacy-enhanced mode (youtube-nocookie.com) from
+        <strong>Google Ireland Limited</strong>, Gordon House, Barrow
+        Street, Dublin 4, Ireland. Nothing is loaded from YouTube before
+        that. Google receives your IP address, browser and device
+        information and which video plays; while playing, YouTube may
+        store or read data in your browser. Data may be transferred to
+        Google LLC in the USA; according to Google, the company is
+        certified under the EU-US Data Privacy Framework.
+      </p>
+      <p>
+        The legal basis is your consent (Art. 6(1)(a) GDPR, § 165(3) TKG
+        2021). Your browser remembers this choice
+        (<code>kev-yt-consent</code> in local storage), so the notice
+        doesn't appear for every song. You can withdraw it at any time with
+        effect for the future, here or by clearing this site's data in your
+        browser; "Stop" ends a song that is playing. How Google handles the
+        data is in Google's privacy policy: ${GOOGLE}
+      </p>
+      <p class="legal-consent">
+        YouTube consent in this browser: <b data-consent-state>not given</b>
+        <button type="button" data-consent-revoke disabled>Withdraw</button>
+      </p>
+
       <h2>Storage in your browser</h2>
       <p>
         The pages remember a few settings you choose yourself in your
@@ -199,6 +260,7 @@ const DATENSCHUTZ: Record<Lang, string> = {
       <ul>
         <li><code>kev-me-lang</code>: the chosen language (DE/EN) on /me, /mockup and the legal pages</li>
         <li><code>kev-look</code>: the chosen colorway</li>
+        <li><code>kev-yt-consent</code>: your consent to YouTube (see above)</li>
         <li><code>kev-me-xray</code>: whether the X-ray switch is on</li>
         <li><code>kev-lang</code>: the chosen language on /links</li>
         <li><code>kev-soft-reload</code> (session storage, /links): the page color for the transition when switching language, deleted right after the reload</li>
