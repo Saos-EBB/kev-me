@@ -23,6 +23,7 @@ import { mountContact } from "./contact";
 import { initKanjiCards } from "./kanji";
 import { protectMedia } from "./protect";
 import { initContextMenu } from "./ctxmenu";
+import { devtoolsCard } from "./card";
 import { liteAnchors } from "./scroll";
 import "./lite.css"; // last: the LITE overrides come after the styles they override
 
@@ -43,6 +44,7 @@ initBars();
 // LITE: the anchors home in on sections that are laid out on the way (scroll.ts)
 if (lite) liteAnchors();
 afterPaint(() => {
+  devtoolsCard();
   mountScenes(page);
   mountJourney(page);
   mountProjects(page);
