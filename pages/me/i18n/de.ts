@@ -556,6 +556,7 @@ export const de = {
   "contact.offer1": "Plattformen auf Basis von YourBrand",
   "contact.offer2": "Produktseiten",
   "contact.offer3": "Automatisierung wie TschoBBo",
+  "contact.open": "Und für neue Challenges bin ich immer offen: schreib mir.",
   "contact.demos": "Produkt-Demo: YourBrand-Konzept, die White-Label-Community-Plattform als Konzeptseite –",
   // kanji hovercards (kanji.ts): what each kanji means
   "kanji.hint": "Kanji",

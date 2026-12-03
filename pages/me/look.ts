@@ -16,6 +16,7 @@ export function initLookSwitch(nav: HTMLElement | null) {
     const look = (e.target as HTMLElement).closest("button")?.dataset.look;
     if (!look) return;
     html.dataset.look = look;
+    document.querySelector<HTMLLinkElement>("link[rel=icon]")!.href = look === "paper" ? "/favicon-paper.svg" : "/favicon-gift.svg";
     try { localStorage.setItem(KEY, look); } catch { /* this visit only */ }
     mark();
   });

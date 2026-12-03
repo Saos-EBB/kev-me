@@ -545,6 +545,7 @@ export const en: Record<Key, string> = {
   "contact.offer1": "Platforms based on YourBrand",
   "contact.offer2": "Product pages",
   "contact.offer3": "Automation like TschoBBo",
+  "contact.open": "And I'm always open to new challenges: drop me a line.",
   "contact.demos": "Product demo: the YourBrand concept, the white-label community platform as a concept page –",
   // kanji hovercards (kanji.ts)
   "kanji.hint": "Kanji",
