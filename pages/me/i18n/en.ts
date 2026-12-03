@@ -13,6 +13,7 @@ export const en: Record<Key, string> = {
   "bar.warum": "[why]",
   "bar.kontakt": "[contact]",
   "bar.looks": "Colorway",
+  "bar.music": "Music",
   "bar.lang": "Language",
   // footer
   "bar.more": "More",

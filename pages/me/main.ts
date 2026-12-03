@@ -8,6 +8,7 @@ import "./tempo"; // the page's one tempo as CSS custom properties (--t-*, --eas
 import { lite } from "./lite";
 import "./base.css";
 import { initLookSwitch } from "./look";
+import { initMusic } from "./music";
 import { applyLang, initLangSwitch } from "./i18n";
 import { initBars } from "./bars";
 import { fillHolos } from "./holo";
@@ -36,6 +37,7 @@ mountHero(page);
 applyLang();
 initLangSwitch(document.querySelector(".me-lang"));
 initLookSwitch(document.querySelector(".me-looks"));
+initMusic(document.querySelector(".me-music"));
 initBars();
 // LITE: the anchors home in on sections that are laid out on the way (scroll.ts)
 if (lite) liteAnchors();

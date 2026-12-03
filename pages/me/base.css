@@ -49,9 +49,9 @@ body { padding-bottom: var(--bar-h); } /* at the end the footer sits below the l
 .me-bar-copy { color: var(--text-soft); }
 .me-lang, .me-looks { display: flex; gap: var(--s3); }
 .me-bar-short { display: none; }
-.me-lang button::before, .me-looks button::before { content: "["; }
-.me-lang button::after, .me-looks button::after { content: "]"; }
-.me-lang button[aria-pressed="true"], .me-looks button[aria-pressed="true"] { color: var(--accent); }
+.me-lang button::before, .me-looks button::before, .me-music::before { content: "["; }
+.me-lang button::after, .me-looks button::after, .me-music::after { content: "]"; }
+.me-lang button[aria-pressed="true"], .me-looks button[aria-pressed="true"], .me-music[aria-pressed="true"] { color: var(--accent); }
 
 /* below 1180 px the section links don't fit beside both switches: the header
    keeps home and the switches, the footer takes the short link names */

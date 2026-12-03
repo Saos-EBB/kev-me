@@ -13,6 +13,7 @@ export const de = {
   "bar.warum": "[warum]",
   "bar.kontakt": "[kontakt]",
   "bar.looks": "Farbwelt",
+  "bar.music": "Musik",
   "bar.lang": "Sprache",
   // footer
   "bar.more": "Mehr",
