@@ -1,6 +1,9 @@
 // The four colorways (tokens.css). The page's <head> already applied the
 // saved one before first paint; this adds the switch in the header.
-const LOOKS = ["gift", "welle", "blood", "paper"] as const;
+// The header offers only gift and paper; welle and blood stay in the page
+// (tokens, shader scenes) and are still reached with ?look=welle / ?look=blood
+// or a look saved earlier, just not linked.
+const LOOKS = ["gift", "paper"] as const;
 const KEY = "kev-look";
 
 export function initLookSwitch(nav: HTMLElement | null) {
