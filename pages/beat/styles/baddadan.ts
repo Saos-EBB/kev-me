@@ -118,7 +118,7 @@ const S_FILL = [0, 0, 0, 0, 1, 0, 0, 0.25, 0, 0, 0, 0, 1, 0, 0.5, 0.6];
 // --- 1: the straight translation ---------------------------------------------
 // 174 bpm, two-step (kick on 1 and the "and" of 3, snare on 2 and 4), 8th
 // hats, a sub under each bar, the horn bass in short calls with gaps between.
-{
+addStyle("baddadan-1", () => {
   const s: Style = { bpm: [160, 180, 174], swing: 0, dark: 15, chords: F_MINOR, tracks: {} };
   const kick = kickSynth(0.3, -4);
   const snare = snareSynth(-6);
@@ -132,15 +132,15 @@ const S_FILL = [0, 0, 0, 0, 1, 0, 0, 0.25, 0, 0, 0, 0, 1, 0, 0.5, 0.6];
     sub: track("Sub", fourBars<null>((t) => sub.triggerAttackRelease(chordAt(s, t).root, "2n.", t), ["0:0:0", "1:0:0", "2:0:0", "3:0:0"].map((at) => [at, null]))),
     bass: track("Horn-Bass", fourBars<{ note: string; len: string }>((t, ev) => bass(ev.note, ev.len, t), CALL_A.map(([time, note, len]) => ({ time, note, len })))),
   };
-  addStyle("baddadan-1", s);
-}
+  return s;
+});
 
 // --- 2: the groove audible ---------------------------------------------------
 // drums through a bus compressor; the snare 10 dB up with a body; hats and a
 // shaker high-passed low enough to pass the master filter; ghost snares; the
 // horn follows the key and swells a little slower; 8 bars: the second four
 // vary and bar 8 ends on a small fill.
-{
+addStyle("baddadan-2", () => {
   const s: Style = { bpm: [160, 180, 174], swing: 0, dark: 15, chords: [...F_MINOR, ...F_MINOR], tracks: {} };
   const bus = new Tone.Compressor({ threshold: -18, ratio: 4, attack: 0.005, release: 0.12 }).connect(dark);
   const kick = kickSynth(0.28, -4, bus);
@@ -159,8 +159,8 @@ const S_FILL = [0, 0, 0, 0, 1, 0, 0, 0.25, 0, 0, 0, 0, 1, 0, 0.5, 0.6];
     sub: track("Sub", fourBars<null>((t) => sub.triggerAttackRelease(chordAt(s, t).root, "2n.", t), ["0:0:0", "1:0:0", "2:0:0", "3:0:0"].map((at) => [at, null]))),
     bass: track("Horn-Bass", loopBars<{ note: string; len: string; vel: number }>(8, (t, ev) => bass(ev.note, ev.len, t, ev.vel), CALL_A.map(([time, note, len]) => ({ time, note, len })))),
   };
-  addStyle("baddadan-2", s);
-}
+  return s;
+});
 
 // --- 3: room to breathe ----------------------------------------------------
 // 16 bars: the horn calls for 8, rests for 4 (drums and sub only: the space
@@ -174,7 +174,7 @@ const skankSynth = (vol: number, cutoff: number) => {
   k.volume.value = vol;
   return k;
 };
-{
+addStyle("baddadan-3", () => {
   const s: Style = { bpm: [160, 180, 174], swing: 0, dark: 15, chords: [...F_MINOR, ...F_MINOR, ...F_MINOR, ...F_MINOR], tracks: {} };
   // drum bus: a soft clipper (tanh) instead of a compressor: it glues and
   // saturates like a drum bus and its output can never pass 0.55
@@ -203,8 +203,8 @@ const skankSynth = (vol: number, cutoff: number) => {
       [...shift(CALL_A, 0, 1), ...shift(CALL_B, 4, 1), ...shift(CALL_B, 12, 0.7)])),
     skank: track("Skank", steps([0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 0, 0, 1, 0], (t) => skank.triggerAttackRelease(SKANK[chordAt(s, t).root], "32n", t, 0.6))),
   };
-  addStyle("baddadan-3", s);
-}
+  return s;
+});
 
 // --- 4: the long cycle -------------------------------------------------------
 // 32 bars (about 44 s at 174): 16 bars two-step (horn A, B, rest, B soft),
@@ -250,7 +250,7 @@ type LongOpts = {
   snare: number; snareBody: number; snareBand: number; hat: number; shaker: number | null;
   horn: number; swell: number; hornLfo: [number, number]; sub: number; ceiling: number; skank: number;
 };
-const longCycle = (key: string, o: LongOpts) => {
+const longCycle = (o: LongOpts) => {
   const s: Style = { bpm: [160, 180, 174], swing: 0, dark: 15, chords: range(0, 8).flatMap(() => F_MINOR), tracks: {} };
   const bus = softBus(o.ceiling, 0.3);
   const kick = kickSynth(0.28, -4, bus);
@@ -289,9 +289,9 @@ const longCycle = (key: string, o: LongOpts) => {
     s.tracks.shaker = track("Shaker", loopBars<number>(32, (t, v) => shaker.triggerAttackRelease("32n", t, v),
       sev([0.6, 0.3, 0, 0.3, 0.6, 0.3, 0, 0.3, 0.6, 0.3, 0, 0.3, 0.6, 0.3, 0, 0.3], [...two, ...fills])));
   }
-  addStyle(key, s);
+  return s;
 };
-longCycle("baddadan-4", { snare: 2, snareBody: -4, snareBand: 1800, hat: -5, shaker: -11, horn: -15.5, swell: -17, hornLfo: [700, 2200], sub: -9, ceiling: 0.5, skank: -13 });
+addStyle("baddadan-4", () => longCycle({ snare: 2, snareBody: -4, snareBand: 1800, hat: -5, shaker: -11, horn: -15.5, swell: -17, hornLfo: [700, 2200], sub: -9, ceiling: 0.5, skank: -13 }));
 
 // --- 5: the background cut ----------------------------------------------------
 // version 4 with the peaks taken out and the signature brought forward: the
@@ -299,4 +299,4 @@ longCycle("baddadan-4", { snare: 2, snareBody: -4, snareBand: 1800, hat: -5, sha
 // fewer peaks), no shaker (unheard anyway, one less 16th layer), hats 2 dB
 // down, a lower drum-bus ceiling, the horn 2 dB up and its drifting filter
 // never fully closed.
-longCycle("baddadan-5", { snare: -4, snareBody: 0, snareBand: 1500, hat: -7, shaker: null, horn: -13.5, swell: -15.5, hornLfo: [900, 2200], sub: -10.5, ceiling: 0.45, skank: -12 });
+addStyle("baddadan-5", () => longCycle({ snare: -4, snareBody: 0, snareBand: 1500, hat: -7, shaker: null, horn: -13.5, swell: -15.5, hornLfo: [900, 2200], sub: -10.5, ceiling: 0.45, skank: -12 }));

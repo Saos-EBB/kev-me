@@ -48,7 +48,7 @@ const voices = (n: number, make: () => Tone.Synth | Tone.MonoSynth) => {
 };
 
 // --- 1: the template -------------------------------------------------------
-{
+addStyle("sosa-1", () => {
   const s: Style = { bpm: [60, 75, 65], swing: 0, dark: 30, chords: [BM, BM, G, FSM], tracks: {} };
   const kick = new Tone.MembraneSynth({ pitchDecay: 0.025, octaves: 5, envelope: { attack: 0.001, decay: 0.25, sustain: 0, release: 0.05 } }).connect(dark);
   kick.volume.value = -6;
@@ -105,8 +105,8 @@ const voices = (n: number, make: () => Tone.Synth | Tone.MonoSynth) => {
     brass: track("Brass", fourBars<string>((t, len) => brass.play(chordAt(s, t).notes!, len, t, 0.7), BRASS)),
     bell: track("Glocke", fourBars<string>((t, n) => bell.triggerAttackRelease(n, "8n", t, 0.6), BELL)),
   };
-  addStyle("sosa-1", s);
-}
+  return s;
+});
 
 // --- 2: the mix fixed ------------------------------------------------------
 // v1 measured as an 808 with a kick: hats at -59 dB (the master low-pass ate
@@ -114,7 +114,7 @@ const voices = (n: number, make: () => Tone.Synth | Tone.MonoSynth) => {
 // tick around 4 kHz, not a hiss), brass and bell come up, a clap doubles the
 // snare, a 32nd snare roll closes every 4th bar, a soft crash opens bar 1,
 // and the 808 slides on its pickups.
-{
+addStyle("sosa-2", () => {
   const s: Style = { bpm: [60, 75, 65], swing: 0, dark: 20, chords: [BM, BM, EM, G], tracks: {} };
   const kick = new Tone.MembraneSynth({ pitchDecay: 0.025, octaves: 5, envelope: { attack: 0.001, decay: 0.25, sustain: 0, release: 0.05 } }).connect(dark);
   kick.volume.value = -6;
@@ -187,8 +187,8 @@ const voices = (n: number, make: () => Tone.Synth | Tone.MonoSynth) => {
     brass: track("Brass", fourBars<string>((t, len) => brass.play(chordAt(s, t).notes!, len, t, 0.7), BRASS)),
     bell: track("Glocke", fourBars<string>((t, n) => bell.triggerAttackRelease(n, "8n", t, 0.6), BELL)),
   };
-  addStyle("sosa-2", s);
-}
+  return s;
+});
 
 // --- 3: the 8-bar form -----------------------------------------------------
 // v2 put every element in every bar of a 4-bar loop. Here 8 bars: Bm Bm G G,
@@ -197,7 +197,7 @@ const voices = (n: number, make: () => Tone.Synth | Tone.MonoSynth) => {
 // through two vowel formants) holds the chords. Snare roll and crash only at
 // the 8-bar turn; ghost snares keep the drill "busy snare" in between. Hats
 // ~10 dB up from v2.
-{
+addStyle("sosa-3", () => {
   const s: Style = { bpm: [60, 75, 65], swing: 0, dark: 20, chords: [BM, BM, G, G, BM, BM, EM, FSM], tracks: {} };
   const kick = new Tone.MembraneSynth({ pitchDecay: 0.025, octaves: 5, envelope: { attack: 0.001, decay: 0.25, sustain: 0, release: 0.05 } }).connect(dark);
   kick.volume.value = -6;
@@ -292,8 +292,8 @@ const voices = (n: number, make: () => Tone.Synth | Tone.MonoSynth) => {
       [0, 2, 4, 6].map((b) => [`${b}:0:0`, null]))),
     bell: track("Glocke", bars<string>(8, (t, n) => bell.triggerAttackRelease(n, "8n", t, 0.6), BELL)),
   };
-  addStyle("sosa-3", s);
-}
+  return s;
+});
 
 // --- 4: 16 bars for reading ------------------------------------------------
 // v3 pumped 2 dB between odd and even bars, the choir stood next to the
@@ -302,7 +302,7 @@ const voices = (n: number, make: () => Tone.Synth | Tone.MonoSynth) => {
 // no bell; B, bars 9–16: the rattling 16ths and the bell), brass held softer
 // through the even bars, its low-pass breathing over 8 bars, choir further
 // back, ghosts audible.
-{
+addStyle("sosa-4", () => {
   const FORM = [BM, BM, G, G, BM, BM, EM, FSM];
   const s: Style = { bpm: [60, 75, 65], swing: 0, dark: 20, chords: [...FORM, ...FORM], tracks: {} };
   const kick = new Tone.MembraneSynth({ pitchDecay: 0.025, octaves: 5, envelope: { attack: 0.001, decay: 0.25, sustain: 0, release: 0.05 } }).connect(dark);
@@ -399,8 +399,8 @@ const voices = (n: number, make: () => Tone.Synth | Tone.MonoSynth) => {
     choir: track("Chor", bars<null>(2, (t) => choir.play(chordAt(s, t).notes!.slice(1).map(up), "2m", t, 0.5), [["0:0:0", null]])),
     bell: track("Glocke", bars<string>(16, (t, n) => bell.triggerAttackRelease(n, "8n", t, 0.6), BELL)),
   };
-  addStyle("sosa-4", s);
-}
+  return s;
+});
 
 // --- 5: the balance --------------------------------------------------------
 // v4 measured the 808 7 dB over the brass, the sub carrying nearly all the
@@ -409,7 +409,7 @@ const voices = (n: number, make: () => Tone.Synth | Tone.MonoSynth) => {
 // the snare roll while the 808 slides up the octave (the drill turn), all
 // back with the crash on the one; hat velocities wander a little, so the
 // 16ths don't read as a machine.
-{
+addStyle("sosa-5", () => {
   const FORM = [BM, BM, G, G, BM, BM, EM, FSM];
   const s: Style = { bpm: [60, 75, 65], swing: 0, dark: 20, chords: [...FORM, ...FORM], tracks: {} };
   const kick = new Tone.MembraneSynth({ pitchDecay: 0.025, octaves: 5, envelope: { attack: 0.001, decay: 0.25, sustain: 0, release: 0.05 } }).connect(dark);
@@ -513,5 +513,5 @@ const voices = (n: number, make: () => Tone.Synth | Tone.MonoSynth) => {
     choir: track("Chor", bars<null>(2, (t) => choir.play(chordAt(s, t).notes!.slice(1).map(up), "2m", t, 0.5), [["0:0:0", null]])),
     bell: track("Glocke", bars<string>(16, (t, note) => bell.triggerAttackRelease(note, "8n", t, 0.6), BELL)),
   };
-  addStyle("sosa-5", s);
-}
+  return s;
+});

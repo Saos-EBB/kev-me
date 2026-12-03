@@ -22,6 +22,7 @@ const semis = (root: string, st: number) => Tone.Frequency(root).transpose(st).t
 // 72 bpm on a 16th grid (= 144 half time), kick and 808 together, clap on 2
 // and 4, 8th hats with rolls, the 808 stutters into each bar's end, a cold
 // bell motif with the b2.
+addStyle("mantis-1", () => {
 const m1: Style = { bpm: [64, 80, 72], swing: 0, dark: 30, chords: CHORDS, tracks: {} };
 {
   const kick = new Tone.MembraneSynth({ pitchDecay: 0.02, octaves: 5, envelope: { attack: 0.001, decay: 0.22, sustain: 0, release: 0.05 } }).connect(dark);
@@ -73,13 +74,15 @@ const m1: Style = { bpm: [64, 80, 72], swing: 0, dark: 30, chords: CHORDS, track
     bell: track("Glocke", fourBars<{ note: string }>((t, ev) => bell.triggerAttackRelease(ev.note, "8n", t, 0.7), BELL.map(([time, note]) => ({ time, note })))),
   };
 }
-addStyle("mantis-1", m1);
+return m1;
+});
 
 // --- mantis 2: pockets of silence ------------------------------------------
 // The 808 gets grit that small speakers hear (a sine driven hard, then
 // darkened), stutters in 32nds in the middle of bar 2, and bar 4 falls
 // silent after beat 2: only the clap's room and the keys ring there. Quieter
 // 8th hats with one roll, and dusty minor-second keys instead of the bell.
+addStyle("mantis-2", () => {
 const m2: Style = { bpm: [64, 80, 72], swing: 0, dark: 30, chords: CHORDS, tracks: {} };
 {
   const kick = new Tone.MembraneSynth({ pitchDecay: 0.02, octaves: 5, envelope: { attack: 0.001, decay: 0.2, sustain: 0, release: 0.05 } }).connect(dark);
@@ -137,7 +140,8 @@ const m2: Style = { bpm: [64, 80, 72], swing: 0, dark: 30, chords: CHORDS, track
     keys: track("Tasten", fourBars<string[]>((t, notes) => keys.triggerAttackRelease(notes, "4n", t, 0.6), KEYS)),
   };
 }
-addStyle("mantis-2", m2);
+return m2;
+});
 
 // --- mantis 3: a balanced mix, a cold room ---------------------------------
 // Every part now reaches the ear: hats sit in the band the master low-pass
@@ -145,6 +149,7 @@ addStyle("mantis-2", m2);
 // drone fills the pocket with cold air instead of nothing, the drums get a
 // little swing (underground, not quantized), and the 808 slides from the
 // phrygian Ab down to G at the end of bar 3.
+addStyle("mantis-3", () => {
 const m3: Style = { bpm: [64, 80, 72], swing: 12, dark: 15, chords: CHORDS, tracks: {} };
 {
   const kick = new Tone.MembraneSynth({ pitchDecay: 0.02, octaves: 5, envelope: { attack: 0.001, decay: 0.2, sustain: 0, release: 0.05 } }).connect(dark);
@@ -210,7 +215,8 @@ const m3: Style = { bpm: [64, 80, 72], swing: 12, dark: 15, chords: CHORDS, trac
     pad: track("Fläche", fourBars<null>((t) => pad.triggerAttackRelease(["G2", "D3"], "4m", t, 0.6), [["0:0:0", null]])),
   };
 }
-addStyle("mantis-3", m3);
+return m3;
+});
 
 // --- mantis 4: eight bars, call and answer ---------------------------------
 // The loop doubles to 8 bars so it repeats half as often: the second half
@@ -224,6 +230,7 @@ const eightBars = <T,>(cb: (t: number, ev: T) => void, events: any[]) => {
   return p;
 };
 const CHORDS8 = [...CHORDS, CHORDS[0], { name: "Cm", notes: ["C4", "Eb4", "G4"], root: "C2" }, CHORDS[2], CHORDS[3]];
+addStyle("mantis-4", () => {
 const m4: Style = { bpm: [64, 80, 72], swing: 12, dark: 15, chords: CHORDS8, tracks: {} };
 {
   const kick = new Tone.MembraneSynth({ pitchDecay: 0.02, octaves: 5, envelope: { attack: 0.001, decay: 0.2, sustain: 0, release: 0.05 } }).connect(dark);
@@ -306,7 +313,8 @@ const m4: Style = { bpm: [64, 80, 72], swing: 12, dark: 15, chords: CHORDS8, tra
     pad: track("Fläche", fourBars<null>((t) => pad.triggerAttackRelease(["G2", "D3"], "4m", t, 0.6), [["0:0:0", null]])),
   };
 }
-addStyle("mantis-4", m4);
+return m4;
+});
 
 // --- mantis 5: a slow breath over 16 bars ----------------------------------
 // Built for minutes of reading: the 8 bars of mantis 4 play twice, but the
@@ -316,6 +324,7 @@ addStyle("mantis-4", m4);
 // bar's end: the mantis twitches, at random, so no two passes match.
 // The low end steps back a little, the keys and pad forward, and the whole
 // mix sits a little higher than mantis 4.
+addStyle("mantis-5", () => {
 const m5: Style = { bpm: [64, 80, 72], swing: 12, dark: 15, chords: CHORDS8, tracks: {} };
 {
   const sixteenBars = <T,>(cb: (t: number, ev: T) => void, events: any[]) => {
@@ -423,4 +432,5 @@ const m5: Style = { bpm: [64, 80, 72], swing: 12, dark: 15, chords: CHORDS8, tra
     pad: track("Fläche", fourBars<null>((t) => pad.triggerAttackRelease(["G2", "D3"], "4m", t, 0.6), [["0:0:0", null]])),
   };
 }
-addStyle("mantis-5", m5);
+return m5;
+});

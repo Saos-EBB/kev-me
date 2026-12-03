@@ -22,7 +22,7 @@ const load = async (raw: AudioContext) => {
   Tone.setContext(raw);
   const core = await import("../beat/core");
   await files[`../beat/styles/${file}.ts`]();
-  const s = core.STYLES[key];
+  const s = core.getStyle(key);
   core.transport.bpm.value = s.bpm[2];
   core.transport.swing = s.swing / 100;
   // the same curve as /beat's "Dunkel" knob

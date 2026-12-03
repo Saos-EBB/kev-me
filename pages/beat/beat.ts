@@ -25,7 +25,7 @@
 import * as Tone from "tone";
 import "./beat.css";
 
-import { addStyle, BAR, chordAt, dark, fourBars, gate, hp, out, room, steps, STYLES, track, transport } from "./core";
+import { addStyle, BAR, chordAt, dark, fourBars, gate, getStyle, hp, out, room, steps, STYLES, track, transport } from "./core";
 import type { Style, Track } from "./core";
 // every file in styles/ registers its own styles on import
 import.meta.glob("./styles/*.ts", { eager: true });
@@ -344,7 +344,11 @@ const trap: Style = {
 }
 
 // --- UI --------------------------------------------------------------------
-Object.entries({ lofi, tekk, deep, abyss, trap }).forEach(([k, s]) => addStyle(k, s));
+// these five are built right here: muted until picked, like a built recipe
+Object.entries({ lofi, tekk, deep, abyss, trap }).forEach(([k, s]) => {
+  Object.values(s.tracks).forEach((t) => (t.mute = true));
+  addStyle(k, () => s);
+});
 let style: Style = lofi;
 
 const play = document.querySelector<HTMLButtonElement>(".beat-play")!;
@@ -377,7 +381,8 @@ const set = (input: HTMLInputElement) => {
 };
 document.querySelectorAll<HTMLInputElement>(".beat-knobs input").forEach((input) => input.addEventListener("input", () => set(input)));
 
-const useStyle = (s: Style) => {
+const useStyle = (key: string) => {
+  const s = getStyle(key);
   Object.values(style.tracks).forEach((t) => (t.mute = true));
   style = s;
   [bpm.min, bpm.max, bpm.value] = s.bpm.map(String);
@@ -387,7 +392,7 @@ const useStyle = (s: Style) => {
   box.innerHTML = "<legend>Spuren</legend>" + Object.entries(s.tracks)
     .map(([k, t]) => `<label><input type="checkbox" name="${k}" checked /> ${t.label}</label>`).join("");
   Object.values(s.tracks).forEach((t) => (t.mute = false));
-  document.querySelectorAll<HTMLButtonElement>(".beat-style button").forEach((b) => b.setAttribute("aria-pressed", String(STYLES[b.value] === s)));
+  document.querySelectorAll<HTMLButtonElement>(".beat-style button").forEach((b) => b.setAttribute("aria-pressed", String(b.value === key)));
 };
 box.addEventListener("change", (e) => {
   const input = e.target as HTMLInputElement;
@@ -401,9 +406,9 @@ switcher.innerHTML = Object.entries(groups).map(([g, keys]) => `<div class="beat
   keys.map((k) => `<button type="button" value="${k}">${g ? k.slice(g.length + 1) : k}</button>`).join("")}</div>`).join("");
 switcher.addEventListener("click", (e) => {
   const b = (e.target as HTMLElement).closest("button");
-  if (b) useStyle(STYLES[b.value]);
+  if (b) useStyle(b.value);
 });
-useStyle(lofi);
+useStyle("lofi");
 
 // --- drop ------------------------------------------------------------------
 // From the next bar: 4 bars build-up (kick and bass out: kick, bass, sub, reese, a noise riser

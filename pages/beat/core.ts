@@ -37,9 +37,14 @@ export const track = (label: string, part: { mute: boolean }): Track => ({ label
 
 
 // every style by key; a key's part before "-" groups the buttons
-// ("baddadan-3" sits in the baddadan row). A style starts muted until picked.
-export const STYLES: Record<string, Style> = {};
-export const addStyle = (key: string, s: Style) => {
-  STYLES[key] = s;
+// ("baddadan-3" sits in the baddadan row). A style is only a recipe until
+// it's first picked: getStyle() builds its synths then (building all 30 at
+// once took a second or more), muted until useStyle unmutes them.
+export const STYLES: Record<string, () => Style> = {};
+export const addStyle = (key: string, build: () => Style) => { STYLES[key] = build; };
+const built: Record<string, Style> = {};
+export const getStyle = (key: string) => built[key] ??= (() => {
+  const s = STYLES[key]();
   Object.values(s.tracks).forEach((t) => (t.mute = true));
-};
+  return s;
+})();

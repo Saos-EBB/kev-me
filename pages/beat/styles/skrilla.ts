@@ -59,7 +59,7 @@ const KEYS = [
 // --- 1: the sketch -----------------------------------------------------------
 // everything the research named, at face value: half-time drums, an 808 on
 // the kick, 8th hats with a roll, a piano motif and a pad
-{
+addStyle("skrilla-1", () => {
   const s: Style = { bpm: [130, 155, 144], swing: 0, dark: 20, chords: CHORDS, tracks: {} };
   const kick = new Tone.MembraneSynth({ pitchDecay: 0.025, octaves: 5, envelope: { attack: 0.001, decay: 0.2, sustain: 0, release: 0.05 } }).connect(dark);
   kick.volume.value = -6;
@@ -97,15 +97,15 @@ const KEYS = [
     keys: track("Keys", bars<string[]>(4, (t, [, note, len]) => keys.triggerAttackRelease(note, len, t, 0.7), KEYS.map((ev) => [ev[0], ev]))),
     pad: track("Fläche", bars<null>(1, (t) => pad.triggerAttackRelease(chordAt(s, t).notes!, "1m", t, 0.5), [["0:0:0", null]])),
   };
-  addStyle("skrilla-1", s);
-}
+  return s;
+});
 
 // --- 2: balance --------------------------------------------------------------
 // 1 was nearly all 808 (808 -14 dB RMS, clap -47, keys -43, hats -58): on a
 // laptop speaker only a hum would have been left. Here the 808 is quieter
 // and driven harder, so its overtones carry it on small speakers; kick,
 // clap, hats and keys come up to sit within reach of it.
-{
+addStyle("skrilla-2", () => {
   const s: Style = { bpm: [130, 155, 144], swing: 0, dark: 20, chords: CHORDS, tracks: {} };
   const kick = new Tone.MembraneSynth({ pitchDecay: 0.02, octaves: 6, envelope: { attack: 0.001, decay: 0.16, sustain: 0, release: 0.04 } }).connect(dark);
   kick.volume.value = -2;
@@ -147,8 +147,8 @@ const KEYS = [
     keys: track("Keys", bars<string[]>(4, (t, [, note, len]) => keys.triggerAttackRelease(note, len, t, 0.7), KEYS.map((ev) => [ev[0], ev]))),
     pad: track("Fläche", bars<null>(1, (t) => pad.triggerAttackRelease(chordAt(s, t).notes!, "1m", t, 0.5), [["0:0:0", null]])),
   };
-  addStyle("skrilla-2", s);
-}
+  return s;
+});
 
 // --- 3: bounce and breath ------------------------------------------------------
 // 2 balanced the parts but was the same bar over and over: kick and 808 on
@@ -157,7 +157,7 @@ const KEYS = [
 // after it) and change every 4th bar; the keys play 8 bars, then rest for
 // 8 with a single answering note, so the ear gets a break; hats move in
 // velocity; clap 3 dB down.
-{
+addStyle("skrilla-3", () => {
   const s: Style = { bpm: [130, 155, 144], swing: 0, dark: 25, chords: CHORDS, tracks: {} };
   const kick = new Tone.MembraneSynth({ pitchDecay: 0.02, octaves: 6, envelope: { attack: 0.001, decay: 0.16, sustain: 0, release: 0.04 } }).connect(dark);
   kick.volume.value = -2;
@@ -222,8 +222,8 @@ const KEYS = [
     keys: track("Keys", bars<string[]>(16, (t, [, note, len]) => keys.triggerAttackRelease(note, len, t, 0.7), KEYS3.map((ev) => [ev[0], ev]))),
     pad: track("Fläche", bars<null>(1, (t) => pad.triggerAttackRelease(chordAt(s, t).notes!, "1m", t, 0.5), [["0:0:0", null]])),
   };
-  addStyle("skrilla-3", s);
-}
+  return s;
+});
 
 // --- 4: headroom and menace ----------------------------------------------------
 // 3 bounced and breathed, but where kick and 808 land together the master
@@ -231,7 +231,7 @@ const KEYS = [
 // had nothing on top. Here the kick ducks the 808 for a moment (sidechain)
 // and is 3 dB lower, and a cold, quiet bell (own notes) answers in the keys'
 // rest: the dark edge the track has, without a hook to listen to.
-{
+addStyle("skrilla-4", () => {
   const s: Style = { bpm: [130, 155, 144], swing: 0, dark: 25, chords: CHORDS, tracks: {} };
   const duck = new Tone.Gain(1).connect(dark);
   const kick = new Tone.MembraneSynth({ pitchDecay: 0.02, octaves: 6, envelope: { attack: 0.001, decay: 0.16, sustain: 0, release: 0.04 } }).connect(dark);
@@ -310,8 +310,8 @@ const KEYS = [
     bell: track("Glocke", bars<string[]>(16, (t, [, note]) => bell.triggerAttackRelease(note, "8n", t, 0.6), BELL4.map((ev) => [ev[0], ev]))),
     pad: track("Fläche", bars<null>(1, (t) => pad.triggerAttackRelease(chordAt(s, t).notes!, "1m", t, 0.5), [["0:0:0", null]])),
   };
-  addStyle("skrilla-4", s);
-}
+  return s;
+});
 
 // --- 5: a longer form -----------------------------------------------------------
 // 4 had headroom (peak -5 dB) and a balanced mix, but the bell sat 13 dB
@@ -320,7 +320,7 @@ const KEYS = [
 // (53 s): keys, bell, keys an octave lower and sparser, then 8 bars where the
 // hats thin to quarters and only the bell's last note rings, a breather before
 // the loop starts over; hats vary a little in strength; bell up 5 dB.
-{
+addStyle("skrilla-5", () => {
   const s: Style = { bpm: [130, 155, 144], swing: 0, dark: 25, chords: CHORDS, tracks: {} };
   const duck = new Tone.Gain(1).connect(dark);
   const kick = new Tone.MembraneSynth({ pitchDecay: 0.02, octaves: 6, envelope: { attack: 0.001, decay: 0.16, sustain: 0, release: 0.04 } }).connect(dark);
@@ -409,5 +409,5 @@ const KEYS = [
     bell: track("Glocke", bars<string[]>(32, (t, [, note]) => bell.triggerAttackRelease(note, "8n", t, 0.6), BELL5.map((ev) => [ev[0], ev]))),
     pad: track("Fläche", bars<null>(1, (t) => pad.triggerAttackRelease(chordAt(s, t).notes!, "1m", t, 0.5), [["0:0:0", null]])),
   };
-  addStyle("skrilla-5", s);
-}
+  return s;
+});

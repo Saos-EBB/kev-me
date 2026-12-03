@@ -49,7 +49,7 @@ const cowbell = (dest: Tone.InputNode) => {
 
 // --- high-1 ------------------------------------------------------------------
 // the first sketch: 75 bpm, everything that defines the sound at once
-{
+addStyle("high-1", () => {
   const s: Style = { bpm: [66, 84, 75], swing: 0, dark: 40, chords: CHORDS, tracks: {} };
   const kick = new Tone.MembraneSynth({ pitchDecay: 0.05, octaves: 5, envelope: { attack: 0.001, decay: 0.35, sustain: 0, release: 0.1 } }).connect(dark);
   kick.volume.value = -4;
@@ -93,14 +93,14 @@ const cowbell = (dest: Tone.InputNode) => {
     keys: track("Keys", fourBars<string>((t, n) => keys.triggerAttackRelease(n, "8n", t, 0.6), KEYS)),
     tape: { label: "Band", get mute() { return hiss.mute; }, set mute(v) { hiss.mute = v; } },
   };
-  addStyle("high-1", s);
-}
+  return s;
+});
 
 // --- high-2 ------------------------------------------------------------------
 // from high-1's numbers: the kick and 808 no longer stack (short punchy kick,
 // a shorter 808 with grit so it reads on small speakers), hats in a band the
 // "Dunkel" low-pass lets through, cowbell up, a clave, a little tape drive
-{
+addStyle("high-2", () => {
   const s: Style = { bpm: [66, 84, 75], swing: 0, dark: 30, chords: CHORDS, tracks: {} };
   // tape: everything tonal runs through a soft drive, like a hot cassette dub
   const tape = new Tone.Distortion({ distortion: 0.15, wet: 0.35 }).connect(dark);
@@ -147,15 +147,15 @@ const cowbell = (dest: Tone.InputNode) => {
     keys: track("Keys", fourBars<string>((t, n) => keys.triggerAttackRelease(n, "8n", t, 0.6), KEYS)),
     tape: { label: "Band", get mute() { return hiss.mute; }, set mute(v) { hiss.mute = v; } },
   };
-  addStyle("high-2", s);
-}
+  return s;
+});
 
 // --- high-3 ------------------------------------------------------------------
 // from high-2: louder snare with a body, the 808 grittier so it reaches
 // laptop speakers, kick/808 in a two-bar pattern, and an eight-bar phrase
 // (the motif answers itself in bars 5–8, a soft snare roll leads back to bar 1)
 // so the loop is twice as long before it repeats
-{
+addStyle("high-3", () => {
   const s: Style = { bpm: [66, 84, 75], swing: 0, dark: 30, chords: CHORDS, tracks: {} };
   const tape = new Tone.Distortion({ distortion: 0.15, wet: 0.35 }).connect(dark);
   const kick = new Tone.MembraneSynth({ pitchDecay: 0.03, octaves: 4, envelope: { attack: 0.001, decay: 0.2, sustain: 0, release: 0.05 } }).connect(dark);
@@ -213,15 +213,15 @@ const cowbell = (dest: Tone.InputNode) => {
     keys: track("Keys", loopBars<string>(8, (t, n) => keys.triggerAttackRelease(n, "8n", t, 0.6), KEYS)),
     tape: { label: "Band", get mute() { return hiss.mute; }, set mute(v) { hiss.mute = v; } },
   };
-  addStyle("high-3", s);
-}
+  return s;
+});
 
 // --- high-4 ------------------------------------------------------------------
 // from high-3: the 808 fully through its distortion so it reads between 80
 // and 250 Hz on small speakers, everything a little louder, the snare softer
 // on top (a low-pass after the crusher), cowbell and hats vary over two and
 // four bars
-{
+addStyle("high-4", () => {
   const s: Style = { bpm: [66, 84, 75], swing: 0, dark: 30, chords: CHORDS, tracks: {} };
   const tape = new Tone.Distortion({ distortion: 0.15, wet: 0.35 }).connect(dark);
   const kick = new Tone.MembraneSynth({ pitchDecay: 0.03, octaves: 4, envelope: { attack: 0.001, decay: 0.2, sustain: 0, release: 0.05 } }).connect(dark);
@@ -282,8 +282,8 @@ const cowbell = (dest: Tone.InputNode) => {
     keys: track("Keys", loopBars<string>(8, (t, n) => keys.triggerAttackRelease(n, "8n", t, 0.6), KEYS)),
     tape: { label: "Band", get mute() { return hiss.mute; }, set mute(v) { hiss.mute = v; } },
   };
-  addStyle("high-4", s);
-}
+  return s;
+});
 
 // --- high-5 ------------------------------------------------------------------
 // from high-4, for minutes of reading: a sixteen-bar form where the motif
@@ -291,7 +291,7 @@ const cowbell = (dest: Tone.InputNode) => {
 // there too; the 808 swells in 12 ms after the kick; a light 16th swing
 // leans the kick, clave and 808 into the hats' triplets; the dry sounds share
 // a gently compressed bus, so the style sits ~1.5 dB louder with lower peaks
-{
+addStyle("high-5", () => {
   const s: Style = { bpm: [66, 84, 75], swing: 25, dark: 30, chords: CHORDS, tracks: {} };
   // the dry bus: a gentle compressor (tape glue) takes the stacked
   // transients off before the lift; the room send gets no lift
@@ -357,5 +357,5 @@ const cowbell = (dest: Tone.InputNode) => {
     keys: track("Keys", loopBars<string>(16, (t, n) => keys.triggerAttackRelease(n, "8n", t, 0.6), KEYS)),
     tape: { label: "Band", get mute() { return hiss.mute; }, set mute(v) { hiss.mute = v; } },
   };
-  addStyle("high-5", s);
-}
+  return s;
+});
