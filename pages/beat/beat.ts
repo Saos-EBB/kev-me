@@ -386,7 +386,8 @@ play.addEventListener("click", async () => {
   if (on) transport.start(); else transport.pause();
   play.setAttribute("aria-pressed", String(on));
   play.textContent = on ? "❚❚ pause" : "▶ start";
-  dropBtn.disabled = !on || dropping;
+  if (!on) stopDrop(); // a paused drop would hang half-done
+  dropBtn.disabled = !on;
 });
 
 const knobs: Record<string, (v: number) => void> = {
@@ -451,49 +452,70 @@ new Tone.Loop((t) => {
   if (tick >= dropFrom - 2 && tick < dropTo - 2) dropBass.triggerAttackRelease(chordAt(style, t).root, Tone.Time("1m").toSeconds() * 0.95, t);
 }, "1m").start(0);
 
+// a running drop: its scheduled events and the tracks it took out
+let run: { ids: number[]; cut: Track[] } | null = null;
 const lock = (on: boolean) => {
   dropping = on;
-  dropBtn.disabled = on;
+  dropBtn.textContent = on ? "drop ✕" : "drop ↓";
+  dropBtn.setAttribute("aria-pressed", String(on));
   document.querySelectorAll<HTMLButtonElement>(".beat-style button").forEach((b) => (b.disabled = on));
 };
+// the off switch: drop everything still scheduled and put the mix back now
+function stopDrop() {
+  if (!run) return;
+  run.ids.forEach((id) => transport.clear(id));
+  run.cut.forEach((t) => (t.mute = false));
+  run = null;
+  dropFrom = Infinity;
+  dropTo = -Infinity;
+  const now = Tone.now();
+  riser.stop(now);
+  dropBass.triggerRelease(now);
+  [riserBand.frequency, riser.volume, hp.frequency, gate.gain].forEach((p) => p.cancelScheduledValues(now));
+  hp.frequency.rampTo(20, 0.05);
+  gate.gain.rampTo(1, 0.05);
+  lock(false);
+}
 dropBtn.addEventListener("click", () => {
-  if (dropping || transport.state !== "started") return;
+  if (dropping) return stopDrop();
+  if (transport.state !== "started") return;
   lock(true);
   const s = style;
   // the next bar, or the one after if the next starts too soon to schedule
   const b = Math.floor(transport.ticks / BAR) + (transport.ticks % BAR > BAR * 0.8 ? 2 : 1);
   const tick = (bars: number) => Math.round((b + bars) * BAR);
-  const at = (ticks: number) => `${ticks}i`;
-  const cut = ["kick", "bass", "sub", "reese"].filter((k) => s.tracks[k] && !s.tracks[k].mute);
   const build = Tone.Time("4m").toSeconds();
+  const r: { ids: number[]; cut: Track[] } = { ids: [], cut: ["kick", "bass", "sub", "reese"].map((k) => s.tracks[k]).filter((t) => t && !t.mute) };
+  run = r;
+  const at = (ticks: number, cb: (t: number) => void) => r.ids.push(transport.scheduleOnce(cb, `${ticks}i`));
 
-  transport.scheduleOnce((t) => {
-    cut.forEach((k) => (s.tracks[k].mute = true));
+  at(tick(0), (t) => {
+    r.cut.forEach((tr) => (tr.mute = true));
     riserBand.frequency.setValueAtTime(400, t).exponentialRampToValueAtTime(9000, t + build);
     riser.volume.setValueAtTime(-30, t).linearRampToValueAtTime(-8, t + build);
     riser.start(t);
     hp.frequency.setValueAtTime(20, t).exponentialRampToValueAtTime(600, t + build);
-  }, at(tick(0)));
+  });
   [4, 8, 16, 32].forEach((n, bar) => {
     for (let i = 0; i < n * 0.75 || (bar < 3 && i < n); i++) {
       const v = 0.25 + 0.65 * ((bar + i / n) / 4);
-      transport.scheduleOnce((t) => roll.triggerAttackRelease("32n", t, v), at(tick(bar) + Math.round((i * BAR) / n)));
+      at(tick(bar) + Math.round((i * BAR) / n), (t) => roll.triggerAttackRelease("32n", t, v));
     }
   });
   // the last beat: silence. Kick and bass come back now (unheard behind the
   // closed gate), so their sequences already play the drop's first hit.
-  transport.scheduleOnce((t) => {
+  at(tick(3) + transport.PPQ * 3, (t) => {
     gate.gain.setValueAtTime(0, t);
     riser.stop(t);
-    cut.forEach((k) => (s.tracks[k].mute = false));
-  }, at(tick(3) + transport.PPQ * 3));
-  transport.scheduleOnce((t) => {
+    r.cut.forEach((tr) => (tr.mute = false));
+  });
+  at(tick(4), (t) => {
     gate.gain.setValueAtTime(1, t);
     hp.frequency.cancelScheduledValues(t).setValueAtTime(20, t);
     crash.triggerAttackRelease("1n", t);
     wobbleLfo.frequency.setValueAtTime(Tone.Time("8n").toFrequency(), t);
-  }, at(tick(4)));
+  });
   dropFrom = tick(4);
   dropTo = tick(12);
-  transport.scheduleOnce((t) => Tone.getDraw().schedule(() => lock(false), t), at(tick(12)));
+  at(tick(12), (t) => Tone.getDraw().schedule(() => { run = null; lock(false); }, t));
 });
