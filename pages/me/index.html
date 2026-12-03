@@ -1,17 +1,30 @@
 <!doctype html>
+<!--
+   ┌─────────────────────────────────────────────────────┐
+   │  我  KEVIN SCHABERL                    SAØSGØNE     │
+   │     Junior Software Developer · Raum Linz / remote  │
+   │                                                     │
+   │  Du schaust dir den Code an? Dann reden wir.        │
+   │  Looking at the source? Let's talk.                 │
+   │                                                     │
+   │  ✉  kevin.schaberl.work@gmail.com                   │
+   │  ⌥  github.com/Saos-EBB                             │
+   │  ⇩  /cv/lebenslauf-kevin-schaberl-dark.pdf          │
+   └─────────────────────────────────────────────────────┘
+-->
 <!-- class="plates": blocks sit on plates over the moving background (base.css),
      set here so the hero's plate (padding, border) is there from the first paint -->
 <html lang="de" class="plates">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/svg+xml" href="/favicon-gift.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <title>Kevin Schaberl</title>
+    <title>KevinSchaberl | SAØSGØNE</title>
     <!-- not released yet: lives at /me until it replaces the start page -->
     <meta name="robots" content="noindex" />
     <!-- colorway before first paint (see pages/me/look.ts) -->
-    <script>try{var l=new URLSearchParams(location.search).get("look")||localStorage.getItem("kev-look");if(/^(gift|welle|blood|paper)$/.test(l))document.documentElement.dataset.look=l}catch(e){}</script>
+    <script>try{var l=new URLSearchParams(location.search).get("look")||localStorage.getItem("kev-look");if(/^(gift|welle|blood|paper)$/.test(l)){document.documentElement.dataset.look=l;if(l=="paper")document.querySelector("link[rel=icon]").href="/favicon-paper.svg"}}catch(e){}</script>
     <!-- LITE (cheaper on phones and tablets) before first paint (see pages/me/lite.ts) -->
     <script>try{var q=new URLSearchParams(location.search),m=function(s){return matchMedia(s).matches};if(q.has("lite")||!q.has("full")&&(m("(max-width: 900px)")||m("(hover: none) and (pointer: coarse)")))document.documentElement.classList.add("lite")}catch(e){}</script>
   </head>
@@ -27,6 +40,7 @@
         <a href="#kontakt" data-i18n="bar.kontakt">[kontakt]</a>
       </nav>
       <div class="me-bar-end">
+        <span class="me-music-box"><button type="button" class="me-music" aria-pressed="false" aria-label="Musik" data-i18n-attr="aria-label:bar.music">♪</button></span>
         <nav class="me-lang" aria-label="Sprache" data-i18n-attr="aria-label:bar.lang"></nav>
         <nav class="me-looks" aria-label="Farbwelt" data-i18n-attr="aria-label:bar.looks"></nav>
       </div>
@@ -189,7 +203,7 @@
               <ul>
                 <li data-i18n="proj.baukasten.b1">Modular: aus denselben Modulen entsteht Dating-App, Community oder Vereinsplattform</li>
                 <li data-i18n="proj.baukasten.b2">Neuer Mandant = neue Config, kein neuer Code</li>
-                <li data-i18n="proj.baukasten.b3">~450 h, Katalog mit 198 Endpunkten</li>
+                <li data-i18n="proj.baukasten.b3">rund 700–800 h, Katalog mit 198 Endpunkten</li>
                 <li data-i18n="proj.baukasten.b4">Starkes Admin-Tool: eine eigene Mandanten-Console mit Status-Übersicht, tenant.json-Editor mit Prüfung und Auto-Commit, Farb-Tokens mit Live-Vorschau und WCAG-Kontrastcheck, Logo-Upload samt Favicon, Neustart und Analytics (KPIs, Funnel, Heatmap, jede Grafik auch als Tabelle)</li>
                 <li data-i18n="proj.baukasten.b5">Barrierefreiheit von Anfang an mitgedacht (WCAG-orientiert): Leichte Sprache, Kontrast- und Schriftgrößen-Optionen, ein Mandant mit hohem Kontrast. Noch nicht fertig: jeder Mandant unterschreitet AA in mindestens einem Modus, der Kontrastcheck der Console zeigt wo</li>
               </ul>
@@ -389,7 +403,7 @@
           <article class="proj proj--wide" data-panel="tschobbo">
             <div class="proj-manga">
               <p class="sec-kicker" data-i18n="proj.tschobbo.kicker">Bewerbungs-Bot</p>
-              <h3>TschoBBo</h3>
+              <h3 id="tschobbo-title">TschoBBo</h3>
               <div class="bubble">
                 <h4 data-i18n="proj.annoyed">Was mich genervt hat</h4>
                 <p data-i18n="proj.tschobbo.annoyed">Erst wollte ich mit einem LLM filtern – viel zu langsam, also Regex. Dann bin ich auf JEV gestoßen, ein kleines lokales Modell, hab's ausprobiert und optimiert. Jetzt bewerte ich die gefilterten Jobs selbst: Damit wird JEV besser, und mit denselben Bewertungen schärfe ich den Regex nach, weil der immer noch viel schneller ist.</p>
@@ -623,7 +637,13 @@
         </header>
         <div class="contact-body">
           <div class="contact-offer">
-            <p data-i18n="contact.offer">Was ich für dich bauen kann: Plattformen auf Basis von YourBrand · Produktseiten · Automatisierung wie Tschobbo</p>
+            <h3 class="offer-title" data-i18n="contact.offer">Was ich für dich bauen kann</h3>
+            <ol class="offer-list">
+              <li><a href="#yourbrand-title" data-i18n="contact.offer1">Plattformen auf Basis von YourBrand</a></li>
+              <li><span data-i18n="contact.offer2">Produktseiten</span></li>
+              <li><a href="#tschobbo-title" data-i18n="contact.offer3">Automatisierung wie TschoBBo</a></li>
+            </ol>
+            <p class="offer-open" data-i18n="contact.open">Und für neue Challenges bin ich immer offen: schreib mir.</p>
             <p><span data-i18n="contact.demos">Produkt-Demo: YourBrand-Konzept, die White-Label-Community-Plattform als Konzeptseite –</span> <a class="proj-link" href="https://yourbrand-concept.vercel.app" target="_blank" rel="noopener">yourbrand-concept.vercel.app</a></p>
           </div>
           <div class="contact-grid">

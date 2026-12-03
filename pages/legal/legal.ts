@@ -7,6 +7,7 @@
 import "../me/base.css";
 import "./legal.css";
 import { applyLang, currentLang, initLangSwitch, LANG_EVENT } from "../me/i18n";
+import { hasConsent, revokeConsent } from "../me/consent";
 
 const TITLES: Record<string, Record<string, string>> = {
   IMPRESSUM: { de: "Impressum", en: "Legal notice" },
@@ -24,7 +25,7 @@ function show() {
       else row.id = row.dataset.anchor!;
     });
   });
-  document.title = `${TITLES[document.body.dataset.doc!][lang]} — Kevin Schaberl`;
+  document.title = `${TITLES[document.body.dataset.doc!][lang]} | KevinSchaberl | SAØSGØNE`;
 }
 
 document.addEventListener(LANG_EVENT, show);
@@ -34,3 +35,17 @@ applyLang();
 // got its id just now (English), so the browser's own jump may have missed it
 const target = location.hash.length > 1 ? document.getElementById(decodeURIComponent(location.hash.slice(1))) : null;
 target?.scrollIntoView({ block: "center" });
+
+// /datenschutz: the YouTube consent's state in this browser, and its withdrawal
+const STATE = { de: ["nicht erteilt", "erteilt"], en: ["not given", "given"] } as const;
+const showConsent = () => document.querySelectorAll<HTMLElement>(".legal-consent").forEach((row) => {
+  const on = hasConsent();
+  row.querySelector("[data-consent-state]")!.textContent = STATE[row.closest<HTMLElement>("[data-legal]")!.dataset.legal as "de" | "en"][Number(on)];
+  row.querySelector<HTMLButtonElement>("[data-consent-revoke]")!.disabled = !on;
+});
+document.addEventListener("click", (e) => {
+  if (!(e.target as HTMLElement).closest("[data-consent-revoke]")) return;
+  revokeConsent();
+  showConsent();
+});
+showConsent();

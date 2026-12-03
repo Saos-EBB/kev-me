@@ -8,6 +8,7 @@ import "./tempo"; // the page's one tempo as CSS custom properties (--t-*, --eas
 import { lite } from "./lite";
 import "./base.css";
 import { initLookSwitch } from "./look";
+import { initMusic } from "./music";
 import { applyLang, initLangSwitch } from "./i18n";
 import { initBars } from "./bars";
 import { fillHolos } from "./holo";
@@ -21,6 +22,8 @@ import { mountWhy, whyFx } from "./why";
 import { mountContact } from "./contact";
 import { initKanjiCards } from "./kanji";
 import { protectMedia } from "./protect";
+import { initContextMenu } from "./ctxmenu";
+import { devtoolsCard } from "./card";
 import { liteAnchors } from "./scroll";
 import "./lite.css"; // last: the LITE overrides come after the styles they override
 
@@ -36,10 +39,12 @@ mountHero(page);
 applyLang();
 initLangSwitch(document.querySelector(".me-lang"));
 initLookSwitch(document.querySelector(".me-looks"));
+initMusic(document.querySelector(".me-music"));
 initBars();
 // LITE: the anchors home in on sections that are laid out on the way (scroll.ts)
 if (lite) liteAnchors();
 afterPaint(() => {
+  devtoolsCard();
   mountScenes(page);
   mountJourney(page);
   mountProjects(page);
@@ -49,6 +54,8 @@ afterPaint(() => {
   mountContact(page);
   initKanjiCards(); // after everything that renders kanji (holograms, the seal)
   protectMedia();
+  // after protectMedia: on pictures its "no menu" wins (ctxmenu.ts)
+  if (!lite) initContextMenu();
   // the scroll effects (Lenis, GSAP + ScrollTrigger: fx.ts) as their own chunk,
   // once the sections are filled in. Not with reduced motion, and not under
   // LITE (lite.ts): phones scroll natively, their entrances are CSS

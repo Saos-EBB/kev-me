@@ -20,7 +20,8 @@ Full license texts ship with each package in `node_modules/<package>/`.
 | File | Font | License |
 |---|---|---|
 | `public/fonts/urban-sign.woff2` | Urban Sign (Anggi Hermawan / Forberas Type Foundry), converted from OTF to WOFF2 | Free for personal use (commercial license at creativemarket.com/forberas); used non-commercially on this personal portfolio, not redistributed for other use |
-| `public/favicon.svg`, `public/apple-touch-icon.png` | "kev" glyph outlines from Don Graffiti (Juan Miguel Castillo / Don Marciano), converted to SVG paths | Freeware — designer: "If the License is 'Free' do what ever you want with it, even for commercial use" (fontspace.com/don-graffiti-font-f31465) |
+| `public/favicon.svg`, `public/favicon-gift.svg`, `public/favicon-paper.svg` | the 我 glyph outline from Noto Sans JP Bold, converted to an SVG path and colored | OFL-1.1 (see `@fontsource/noto-sans-jp` above) |
+| `public/apple-touch-icon.png` | "kev" glyph outlines from Don Graffiti (Juan Miguel Castillo / Don Marciano), converted to SVG paths | Freeware — designer: "If the License is 'Free' do what ever you want with it, even for commercial use" (fontspace.com/don-graffiti-font-f31465) |
 
 ## Images and sounds
 
