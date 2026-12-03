@@ -55,6 +55,12 @@ export function initMusic(button: HTMLButtonElement | null) {
   };
   mark(false);
   hint(button);
+  // one sound at a time: a song from the commit clock (contact.ts) turns the beat off
+  document.addEventListener("me:yt-play", () => {
+    if (button.getAttribute("aria-pressed") !== "true") return;
+    mark(false);
+    ready?.then(({ Tone }) => { Tone.getTransport().pause(); void ctx!.suspend(); });
+  });
   box.addEventListener("click", async (e) => {
     const b = (e.target as HTMLElement).closest<HTMLButtonElement>("button");
     if (!b) return;
@@ -65,7 +71,7 @@ export function initMusic(button: HTMLButtonElement | null) {
     mark(on);
     // "playback": a bigger buffer, less CPU; nothing here needs a fast reaction
     ctx ??= new AudioContext({ latencyHint: "playback" });
-    if (on) void ctx.resume();
+    if (on) { void ctx.resume(); document.dispatchEvent(new Event("me:beat-play")); }
     const { Tone, core } = await (ready ??= load(ctx));
     if (on) {
       const mine = pick;
