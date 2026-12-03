@@ -19,7 +19,7 @@ export function initContextMenu() {
   const items = () => [
     [tHtml("bar.looks"), [...document.querySelectorAll<HTMLButtonElement>(".me-looks button")]],
     [tHtml("bar.lang"), [...document.querySelectorAll<HTMLButtonElement>(".me-lang button")]],
-    [tHtml("bar.music"), [...document.querySelectorAll<HTMLButtonElement>(".me-music")]],
+    [tHtml("bar.music"), [...document.querySelectorAll<HTMLButtonElement>(".me-music-box button")]],
   ] as const;
   let targets: HTMLButtonElement[] = [];
   const fill = () => {

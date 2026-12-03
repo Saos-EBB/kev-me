@@ -49,9 +49,9 @@ body { padding-bottom: var(--bar-h); } /* at the end the footer sits below the l
 .me-bar-copy { color: var(--text-soft); }
 .me-lang, .me-looks { display: flex; gap: var(--s3); }
 .me-bar-short { display: none; }
-.me-lang button::before, .me-looks button::before, .me-music::before { content: "["; }
-.me-lang button::after, .me-looks button::after, .me-music::after { content: "]"; }
-.me-lang button[aria-pressed="true"], .me-looks button[aria-pressed="true"], .me-music[aria-pressed="true"] { color: var(--accent); }
+.me-lang button::before, .me-looks button::before, .me-music-box button::before { content: "["; }
+.me-lang button::after, .me-looks button::after, .me-music-box button::after { content: "]"; }
+.me-lang button[aria-pressed="true"], .me-looks button[aria-pressed="true"], .me-music-box button[aria-pressed="true"] { color: var(--accent); }
 
 /* below 1180 px the section links don't fit beside both switches: the header
    keeps home and the switches, the footer takes the short link names */
@@ -119,3 +119,10 @@ body { padding-bottom: var(--bar-h); } /* at the end the footer sits below the l
 .me-ctx button::before { content: "["; } .me-ctx button::after { content: "]"; }
 .me-ctx button[aria-checked="true"] { color: var(--accent); }
 .me-ctx button:hover, .me-ctx button:focus-visible { color: var(--accent); outline: none; text-decoration: underline; }
+
+/* [♪] and, while it plays, [»] and the row [1]–[5] (music.ts); the row only
+   where the header has room, [»] everywhere */
+.me-music-box { display: flex; gap: var(--s2); }
+.me-music-tracks { display: flex; gap: var(--s1); }
+.me-music-box:not(.is-on) .me-music-skip, .me-music-box:not(.is-on) .me-music-tracks { display: none; }
+@media (max-width: 760px) { .me-music-tracks { display: none !important; } }
