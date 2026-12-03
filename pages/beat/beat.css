@@ -17,3 +17,5 @@ body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 ui-m
 .beat-style { display: flex; gap: 8px; margin-bottom: 16px; }
 .beat-style button { font: inherit; padding: 6px 14px; background: none; color: var(--soft); border: 1px solid var(--soft); cursor: pointer; }
 .beat-style button[aria-pressed="true"] { color: var(--accent); border-color: var(--accent); }
+.beat-drop { font: inherit; font-size: 18px; padding: 12px 28px; margin-left: 8px; background: none; color: var(--accent); border: 2px solid var(--accent); cursor: pointer; }
+.beat-drop:disabled { opacity: 0.35; cursor: default; }

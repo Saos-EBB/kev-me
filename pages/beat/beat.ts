@@ -7,6 +7,8 @@
 // the knobs reach every track at once.
 // - lofi dark: 4 bars in C minor, Cm9 – Abmaj7 – Fm9 – G7(b9), 72 bpm,
 //   swung 16ths.
+// The drop button works in every style: 4 bars build-up, a beat of silence,
+// then the drop on the one.
 // - tekk: 4 bars in A minor, Am – F – C – G, 155 bpm, straight: distorted
 //   four-to-the-floor kick, rolling bass between the kicks, offbeat hats,
 //   a supersaw lead arpeggio.
@@ -21,9 +23,13 @@ const transport = Tone.getTransport();
 transport.swingSubdivision = "16n";
 const BAR = transport.PPQ * 4;
 
-// master: everything → low-pass → volume → speakers
-const out = new Tone.Volume(Tone.gainToDb(0.7)).toDestination();
-const dark = new Tone.Filter(1300, "lowpass").connect(out);
+// master: everything → low-pass → high-pass → gate → volume → limiter → speakers. The
+// high-pass and the gate stay open; only the drop moves them.
+// a limiter at the end: no style and no drop can clip
+const out = new Tone.Volume(Tone.gainToDb(0.7)).chain(new Tone.Limiter(-1), Tone.getDestination());
+const gate = new Tone.Gain(1).connect(out);
+const hp = new Tone.Filter(20, "highpass").connect(gate);
+const dark = new Tone.Filter(1300, "lowpass").connect(hp);
 const room = new Tone.Reverb({ decay: 3.5, wet: 0.35 }).connect(dark);
 
 const chordAt = (s: Style, t: number) => s.chords[Math.floor(transport.getTicksAtTime(t) / BAR) % s.chords.length];
@@ -72,11 +78,11 @@ const lofi: Style = {
     .chain(new Tone.FeedbackDelay("8n.", 0.3), room);
   lead.volume.value = -12;
   // vinyl: a quiet hiss plus random crackles
-  const hiss = new Tone.Noise("brown").connect(new Tone.Filter(2500, "lowpass").connect(out));
+  const hiss = new Tone.Noise("brown").connect(new Tone.Filter(2500, "lowpass").connect(gate));
   hiss.volume.value = -34;
   hiss.sync().start(0);
   const crackle = new Tone.NoiseSynth({ noise: { type: "white" }, envelope: { attack: 0.0005, decay: 0.004, sustain: 0 } })
-    .chain(new Tone.Filter(2000, "highpass"), out);
+    .chain(new Tone.Filter(2000, "highpass"), gate);
   crackle.volume.value = -22;
   const crackles = new Tone.Loop((t) => crackle.triggerAttackRelease("64n", t, Math.random()), "16n").start(0);
   crackles.probability = 0.25;
@@ -166,6 +172,7 @@ play.addEventListener("click", async () => {
   if (on) transport.start(); else transport.pause();
   play.setAttribute("aria-pressed", String(on));
   play.textContent = on ? "❚❚ pause" : "▶ start";
+  dropBtn.disabled = !on || dropping;
 });
 
 const knobs: Record<string, (v: number) => void> = {
@@ -201,3 +208,78 @@ document.querySelector(".beat-style")!.addEventListener("click", (e) => {
   if (b) useStyle(STYLES[b.value as keyof typeof STYLES]);
 });
 useStyle(lofi);
+
+// --- drop ------------------------------------------------------------------
+// From the next bar: 4 bars build-up (kick and bass out, a noise riser
+// opens, a snare roll speeds up from quarters to 32nds, a high-pass thins
+// everything), the last beat silent, then the drop on the one: everything
+// back, a crash, and a distorted wobble bass on the chords' roots for 8 bars.
+const dropBtn = document.querySelector<HTMLButtonElement>(".beat-drop")!;
+let dropping = false;
+let dropFrom = Infinity;
+let dropTo = -Infinity;
+
+const riserBand = new Tone.Filter({ type: "bandpass", frequency: 400, Q: 2 }).connect(gate);
+const riser = new Tone.Noise("white").connect(riserBand);
+const roll = new Tone.NoiseSynth({ noise: { type: "pink" }, envelope: { attack: 0.001, decay: 0.1, sustain: 0 } })
+  .chain(new Tone.Filter(1800, "bandpass"), room);
+roll.volume.value = 0;
+const crash = new Tone.NoiseSynth({ noise: { type: "white" }, envelope: { attack: 0.001, decay: 2.5, sustain: 0 } })
+  .chain(new Tone.Filter(3000, "highpass"), room);
+crash.volume.value = -16;
+const wobble = new Tone.Filter(400, "lowpass");
+const wobbleLfo = new Tone.LFO(4, 80, 1400).connect(wobble.frequency).start();
+const dropBass = new Tone.Synth({ oscillator: { type: "sawtooth" }, envelope: { attack: 0.01, decay: 0.2, sustain: 0.9, release: 0.3 } })
+  .chain(wobble, new Tone.Distortion(0.5), gate);
+dropBass.volume.value = -13;
+new Tone.Loop((t) => {
+  const tick = transport.getTicksAtTime(t);
+  if (tick >= dropFrom - 2 && tick < dropTo - 2) dropBass.triggerAttackRelease(chordAt(style, t).root, Tone.Time("1m").toSeconds() * 0.95, t);
+}, "1m").start(0);
+
+const lock = (on: boolean) => {
+  dropping = on;
+  dropBtn.disabled = on;
+  document.querySelectorAll<HTMLButtonElement>(".beat-style button").forEach((b) => (b.disabled = on));
+};
+dropBtn.addEventListener("click", () => {
+  if (dropping || transport.state !== "started") return;
+  lock(true);
+  const s = style;
+  // the next bar, or the one after if the next starts too soon to schedule
+  const b = Math.floor(transport.ticks / BAR) + (transport.ticks % BAR > BAR * 0.8 ? 2 : 1);
+  const tick = (bars: number) => Math.round((b + bars) * BAR);
+  const at = (ticks: number) => `${ticks}i`;
+  const cut = ["kick", "bass"].filter((k) => s.tracks[k] && !s.tracks[k].mute);
+  const build = Tone.Time("4m").toSeconds();
+
+  transport.scheduleOnce((t) => {
+    cut.forEach((k) => (s.tracks[k].mute = true));
+    riserBand.frequency.setValueAtTime(400, t).exponentialRampToValueAtTime(9000, t + build);
+    riser.volume.setValueAtTime(-30, t).linearRampToValueAtTime(-8, t + build);
+    riser.start(t);
+    hp.frequency.setValueAtTime(20, t).exponentialRampToValueAtTime(600, t + build);
+  }, at(tick(0)));
+  [4, 8, 16, 32].forEach((n, bar) => {
+    for (let i = 0; i < n * 0.75 || (bar < 3 && i < n); i++) {
+      const v = 0.25 + 0.65 * ((bar + i / n) / 4);
+      transport.scheduleOnce((t) => roll.triggerAttackRelease("32n", t, v), at(tick(bar) + Math.round((i * BAR) / n)));
+    }
+  });
+  // the last beat: silence. Kick and bass come back now (unheard behind the
+  // closed gate), so their sequences already play the drop's first hit.
+  transport.scheduleOnce((t) => {
+    gate.gain.setValueAtTime(0, t);
+    riser.stop(t);
+    cut.forEach((k) => (s.tracks[k].mute = false));
+  }, at(tick(3) + transport.PPQ * 3));
+  transport.scheduleOnce((t) => {
+    gate.gain.setValueAtTime(1, t);
+    hp.frequency.cancelScheduledValues(t).setValueAtTime(20, t);
+    crash.triggerAttackRelease("1n", t);
+    wobbleLfo.frequency.setValueAtTime(Tone.Time("8n").toFrequency(), t);
+  }, at(tick(4)));
+  dropFrom = tick(4);
+  dropTo = tick(12);
+  transport.scheduleOnce((t) => Tone.getDraw().schedule(() => lock(false), t), at(tick(12)));
+});
