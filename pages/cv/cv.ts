@@ -10,6 +10,8 @@ import en from "../../data/cv/lebenslauf.en.json";
 const lang = new URLSearchParams(location.search).get("lang") === "en" ? "en" : "de";
 const cv = lang === "en" ? en : de;
 document.documentElement.lang = lang;
+// the PDF's title comes from here
+document.title = `${lang === "en" ? "CV" : "Lebenslauf"} | KevinSchaberl | SAØSGØNE`;
 const H = {
   de: { contact: "Kontakt", skills: "Kenntnisse", langs: "Sprachen", certs: "Zertifikate", profile: "Profil", projects: "Projekte", edu: "Ausbildung", work: "Berufserfahrung" },
   en: { contact: "Contact", skills: "Skills", langs: "Languages", certs: "Certificates", profile: "Profile", projects: "Projects", edu: "Education", work: "Experience" },

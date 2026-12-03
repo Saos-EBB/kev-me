@@ -25,7 +25,7 @@ function show() {
       else row.id = row.dataset.anchor!;
     });
   });
-  document.title = `${TITLES[document.body.dataset.doc!][lang]} — Kevin Schaberl`;
+  document.title = `${TITLES[document.body.dataset.doc!][lang]} | KevinSchaberl | SAØSGØNE`;
 }
 
 document.addEventListener(LANG_EVENT, show);
