@@ -20,6 +20,7 @@ const PAGES: Record<string, string> = {
   impressum: "pages/legal/impressum",
   datenschutz: "pages/legal/datenschutz",
   herkunft: "pages/legal/herkunft", // how the pictures were made (AI transparency)
+  beat: "pages/beat", // prototype: a lofi beat from code, not linked
 };
 
 // dev serves the sources (pages/<folder>/index.html), preview the build (dist/<name>.html)
